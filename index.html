@@ -1,0 +1,1496 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>永齡希望小學東華分校｜東華小航站</title>
+<style>
+:root{
+  /* 🌿 花蓮山林綠：淺綠底、白色面板、森林綠標題列、稻穗黃點綴 */
+  --bg:#EEF5EC; --panel:#FFFFFF; --panel2:#E3EFE0; --ink:#1F3326; --muted:#5B7362;
+  --line:#1F3326; --accent:#F2C14E; --danger:#D64550; --head:#2F7D4A; --head-ink:#FFFFFF;
+  --s-teach:#4fc3f7; --s-pend:#ffb74d; --s-borrow:#ba68c8; --s-done:#81c784;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{
+  background:var(--bg); color:var(--ink);
+  font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
+  line-height:1.55;
+  background-image:radial-gradient(#d6e7d1 1px,transparent 1px); background-size:8px 8px;
+}
+a{color:inherit}
+.pxbox{
+  background:var(--panel); border:4px solid var(--line);
+  box-shadow:inset -4px -4px 0 rgba(47,125,74,.12), inset 4px 4px 0 rgba(255,255,255,.9);
+}
+
+/* ===== 頂部常駐功能列 ===== */
+.topbar{
+  position:sticky; top:0; z-index:30;
+  display:flex; flex-wrap:wrap; gap:10px; align-items:center; justify-content:space-between;
+  padding:10px 16px; background:var(--head); color:var(--head-ink); border-bottom:4px solid var(--line);
+}
+.brand{display:flex; align-items:center; gap:10px; font-weight:800; letter-spacing:.04em}
+.brand small{display:block; font-weight:400; color:#d6ecd9; font-size:12px; letter-spacing:0}
+.logo{
+  width:28px; height:28px; flex:none;
+  background:
+    linear-gradient(var(--accent),var(--accent)) 8px 4px/12px 4px no-repeat,
+    linear-gradient(var(--accent),var(--accent)) 4px 8px/20px 12px no-repeat,
+    linear-gradient(#5aa469,#5aa469) 4px 20px/20px 4px no-repeat;
+  border:3px solid var(--line); background-color:#7fc4e8;
+}
+/* 自己的 LOGO 圖片：載入失敗時自動換回像素小標誌 */
+.logo-img{height:30px; width:auto; max-width:120px; flex:none; display:block; object-fit:contain}
+.logo-img + .logo{display:none}
+.logo-img.broken{display:none}
+.logo-img.broken + .logo{display:block}
+.tools{display:flex; flex-wrap:wrap; gap:8px; align-items:center}
+/* 我的人物：像素框頭像＋提示泡泡 */
+.me{position:relative; flex:none}
+.me-btn{
+  display:block; width:42px; height:42px; padding:0; cursor:pointer; overflow:hidden;
+  background:var(--panel2); border:3px solid var(--line); border-radius:8px; box-shadow:0 3px 0 var(--line);
+}
+.me-btn:focus-visible{outline:3px dashed var(--accent); outline-offset:3px}
+.me-btn img{width:100%; height:100%; object-fit:cover; display:block}
+.me-btn img.broken{display:none}
+.me-btn .me-alt{display:none; width:100%; height:100%}
+.me-btn img.broken + .me-alt{display:block}
+.me-tip{
+  position:absolute; top:calc(100% + 10px); right:0; z-index:40; width:max-content; max-width:min(240px,70vw);
+  background:#fff; color:var(--ink); border:3px solid var(--line); padding:6px 10px; font-size:13px; font-weight:700; line-height:1.45;
+  box-shadow:4px 4px 0 rgba(31,51,38,.25); opacity:0; visibility:hidden; transform:translateY(-4px); transition:opacity .15s, transform .15s;
+}
+.me-tip::before{content:""; position:absolute; top:-9px; right:14px; border:6px solid transparent; border-bottom-color:var(--line); border-top:0}
+.me:hover .me-tip, .me-btn:focus-visible + .me-tip, .me.show .me-tip{opacity:1; visibility:visible; transform:none}
+/* 手機版：頭像換到左邊，提示泡泡改成往右展開，才不會超出螢幕 */
+@media (max-width:640px){ .me-tip{right:auto; left:0} .me-tip::before{right:auto; left:14px} }
+.pxbtn{
+  font:inherit; font-weight:800; font-size:15px; color:#1a1a1a; background:var(--accent);
+  border:3px solid var(--line); padding:8px 14px; cursor:pointer;
+  box-shadow:0 4px 0 var(--line); transform:translateY(-2px);
+  text-decoration:none; display:inline-flex; align-items:center; gap:6px;
+}
+.pxbtn:hover{filter:brightness(1.08)}
+.pxbtn:active{transform:translateY(2px); box-shadow:0 0 0 var(--line)}
+.pxbtn:focus-visible{outline:3px dashed var(--accent); outline-offset:3px}
+.pxbtn.danger{background:var(--danger); color:#fff}
+.pxbtn.ghost{background:var(--panel2); color:var(--ink)}
+
+/* ===== 主版面 ===== */
+main{max-width:1200px; margin:0 auto; padding:16px; display:grid; gap:18px}
+.war{display:grid; grid-template-columns:minmax(0,1fr) 300px; gap:16px; align-items:start}
+@media (max-width:920px){ .war{grid-template-columns:1fr} }
+.stage{overflow:hidden}
+/* 小航站上方：今天日期、星期、時間 */
+.datebar{
+  display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:4px 12px;
+  padding:8px 12px; background:var(--panel2); border-bottom:4px solid var(--line); font-weight:800;
+}
+.datebar .date{font-size:16px; letter-spacing:.04em}
+.datebar .now{font-family:ui-monospace,Menlo,Consolas,monospace; font-size:20px; color:var(--head)}
+/* 飛機拖的公告布條（原本的跑馬燈） */
+.sky-banner{
+  position:absolute; z-index:2; transform:translateY(-50%); pointer-events:none; white-space:nowrap;
+  background:#fffaf0; color:var(--ink); border:2px solid var(--line); border-left-width:4px;
+  font-size:clamp(10px,1.45vw,14px); font-weight:800; padding:1px 8px; box-shadow:2px 2px 0 rgba(31,51,38,.25);
+}
+@media (max-width:480px){ .datebar .date{font-size:14px} .datebar .now{font-size:17px} }
+.stage-head{
+  display:flex; justify-content:space-between; align-items:center; gap:8px;
+  padding:8px 12px; background:var(--head); color:var(--head-ink); border-bottom:4px solid var(--line); font-weight:800;
+}
+.live{color:#ffe08a; font-size:13px; font-weight:700}
+.live::before{content:"● "; animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{opacity:0}}
+.canvas-wrap{position:relative; width:100%; aspect-ratio:16/9}
+canvas{display:block; width:100%; height:100%; image-rendering:pixelated; image-rendering:crisp-edges; cursor:pointer}
+.zlabel{
+  position:absolute; transform:translate(-50%,-50%);
+  font-size:clamp(9px,1.35vw,13px); font-weight:800;
+  background:rgba(255,255,255,.92); color:var(--ink); border:2px solid var(--line); padding:0 6px;
+  white-space:nowrap; pointer-events:none;
+}
+.tip{
+  position:absolute; z-index:5; pointer-events:none; display:none;
+  transform:translate(-50%,calc(-100% - 10px));
+  background:#fff; color:var(--ink); border:3px solid var(--line); padding:4px 8px; font-size:13px; white-space:nowrap; box-shadow:4px 4px 0 rgba(31,51,38,.25);
+}
+.tip b{display:block}
+.stage-foot{padding:6px 12px; font-size:12px; color:var(--muted); border-top:4px solid var(--line); background:var(--panel2)}
+
+.side{display:flex; flex-direction:column; gap:12px}
+.side section{padding:12px 14px}
+h2{font-size:15px; margin:0 0 8px; letter-spacing:.03em}
+.legend{list-style:none; margin:0; padding:0; display:grid; gap:6px}
+.legend li{display:flex; align-items:center; gap:8px; font-size:14px}
+.legend .sw{width:14px; height:14px; border:3px solid var(--line); flex:none}
+.legend .n{margin-left:auto; font-family:ui-monospace,monospace; font-weight:800; font-size:16px}
+.log{list-style:none; margin:0; padding:0; font-size:13px; display:grid; gap:4px; max-height:220px; overflow:auto}
+.log li{border-left:4px solid var(--muted); padding:1px 0 1px 8px; color:var(--ink)}
+.log time{font-family:ui-monospace,monospace; color:var(--muted); margin-right:4px}
+.scale{display:grid; grid-template-columns:repeat(3,1fr); gap:6px; text-align:center}
+.scale div{background:var(--panel2); border:3px solid var(--line); padding:6px 2px}
+.scale b{display:block; font-size:20px; font-family:ui-monospace,monospace; color:var(--head)}
+.scale span{font-size:12px; color:var(--muted)}
+
+/* ===== 兩扇大門 ===== */
+.doors-title{text-align:center; margin:2px 0 0; font-size:16px; letter-spacing:.08em; color:var(--head)}
+.doors{display:grid; grid-template-columns:1fr; gap:12px}
+@media (max-width:920px) and (min-width:641px){ .doors{grid-template-columns:1fr 1fr} .doors-title{grid-column:1 / -1} .door.ref{grid-column:1 / -1} }
+.door{
+  display:flex; gap:14px; align-items:center; padding:12px; text-decoration:none;
+  transition:transform .12s steps(2);
+}
+.door:hover{transform:translateY(-3px)}
+button.door{width:100%; font:inherit; color:inherit; text-align:left; cursor:pointer}
+.door:focus-visible{outline:4px dashed var(--accent); outline-offset:4px}
+.frame{
+  flex:none; width:72px; height:104px; background:#3b2a1d; border:4px solid var(--line);
+  padding:6px 6px 0; perspective:500px;
+}
+.leaf{
+  height:100%; position:relative; transform-origin:left center; transition:transform .25s steps(4);
+  border:3px solid var(--line); border-bottom:0;
+  background:repeating-linear-gradient(90deg,#b07a47 0 14px,#946339 14px 16px);
+}
+.door.right .leaf{background:repeating-linear-gradient(90deg,#3f9a5f 0 14px,#2f7d4a 14px 16px)}
+.plaque{ /* 像素門牌：門一是紙和筆、門二是老師 */
+  position:absolute; top:8px; left:50%; transform:translateX(-50%);
+  width:36px; height:36px; padding:3px; background:var(--accent); border:3px solid var(--line); display:block;
+}
+.leaf::after{ /* 門把 */
+  content:""; position:absolute; right:8px; top:56%; width:10px; height:10px; background:var(--accent); border:3px solid var(--line);
+}
+.door:hover .leaf, .door:focus-visible .leaf{transform:rotateY(-28deg)}
+.door .txt h3{margin:0 0 4px; font-size:17px; line-height:1.35}
+.door .txt p{margin:0 0 6px; color:var(--muted); font-size:13px}
+.door .go{font-weight:800; color:var(--head); font-size:14px}
+.door .path{font-family:ui-monospace,monospace; font-size:12px; color:var(--muted)}
+
+footer{max-width:1200px; margin:0 auto; padding:8px 16px 28px; color:var(--muted); font-size:12px; text-align:center}
+
+/* ===== 彈窗 ===== */
+dialog{
+  width:min(680px,calc(100vw - 24px)); max-height:calc(100vh - 40px); padding:0; color:var(--ink);
+  background:var(--panel); border:4px solid var(--line); box-shadow:8px 8px 0 rgba(31,51,38,.35);
+}
+dialog::backdrop{background:rgba(31,51,38,.55)}
+.dlg-head{display:flex; justify-content:space-between; align-items:center; padding:10px 14px; background:var(--head); color:var(--head-ink); border-bottom:4px solid var(--line); position:sticky; top:0; z-index:1}
+.dlg-head h2{margin:0; font-size:17px}
+.dlg-body{padding:14px}
+.xbtn{font:inherit; font-weight:900; background:var(--panel2); color:var(--ink); border:3px solid var(--line); width:36px; height:36px; cursor:pointer}
+.calls{display:grid; gap:10px}
+.call{
+  display:flex; align-items:center; justify-content:space-between; gap:10px; padding:12px 14px;
+  background:var(--panel2); border:3px solid var(--line); text-decoration:none; box-shadow:0 4px 0 var(--line);
+}
+.call:active{transform:translateY(4px); box-shadow:none}
+.call b{font-size:16px}
+.call small{display:block; color:var(--muted)}
+.call .num{font-family:ui-monospace,monospace; font-size:18px; font-weight:800; color:var(--head); white-space:nowrap}
+.call.red{background:#FBE3E5}
+.call.red .num{color:var(--danger)}
+.call-row{display:grid; grid-template-columns:1fr 1fr; gap:10px}
+.note{font-size:12px; color:var(--muted); margin:10px 0 0}
+
+.tabs{display:flex; gap:6px; flex-wrap:wrap; margin-bottom:12px}
+.tab{font:inherit; font-weight:800; background:var(--panel2); color:var(--ink); border:3px solid var(--line); padding:6px 12px; cursor:pointer}
+.tab[aria-selected="true"]{background:var(--accent); color:#1a1a1a}
+.pane[hidden]{display:none}
+table{width:100%; border-collapse:collapse; font-size:14px}
+th,td{border:2px solid var(--line); padding:6px 8px; text-align:left; vertical-align:top}
+th{background:var(--head); color:var(--head-ink)}
+td .chip{display:inline-block; background:var(--panel2); border:2px solid var(--line); padding:0 6px; margin:2px 4px 2px 0; font-size:13px}
+.info-grid{display:grid; gap:10px}
+.info-card{background:var(--panel2); border:3px solid var(--line); padding:10px 12px}
+.info-card h3{margin:0 0 4px; font-size:15px; color:var(--head)}
+.rooms{display:flex; flex-wrap:wrap; gap:6px; margin-top:6px}
+.rooms span{font-family:ui-monospace,monospace; font-weight:800; background:#fff; border:2px solid var(--line); padding:2px 10px}
+.search{width:100%; font:inherit; font-size:16px; padding:10px 12px; background:#fff; color:var(--ink); border:3px solid var(--line); margin-bottom:10px}
+.rules{list-style:none; margin:0; padding:0; display:grid; gap:8px}
+.rules li{background:var(--panel2); border:3px solid var(--line); padding:8px 12px}
+.rules .tag{display:inline-block; font-size:12px; font-weight:800; background:var(--accent); color:#1a1a1a; padding:0 6px; margin-right:6px}
+.rules mark{background:var(--accent); color:#1a1a1a}
+.empty{color:var(--muted); text-align:center; padding:12px}
+
+@media (prefers-reduced-motion:reduce){ *{animation:none!important; transition:none!important} }
+/* ===== 16-bit 故事風（暖色水彩）預覽 ===== */
+:root{ --line:#5b3424; --accent:#ee7f2d; --head:#c2492a; --ink:#5b3424; --muted:#8a6a52; --panel:#fff7ea; --panel2:#f9e6c8;
+  --cocoa:#5b3424; --orange:#ee7f2d; --brick:#c9452f; --apricot:#f7c38d; --sage:#c4ddcd; --cream:#fff7ea; }
+body{
+  font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif; font-weight:500; color:var(--ink);
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .32 0 0 0 0 .2 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E"),
+    radial-gradient(ellipse 45% 35% at 8% 12%, rgba(168,206,196,.55), transparent 70%),
+    radial-gradient(ellipse 40% 40% at 95% 85%, rgba(150,196,212,.5), transparent 70%),
+    radial-gradient(ellipse 50% 30% at 70% 5%, rgba(247,195,141,.45), transparent 70%),
+    radial-gradient(ellipse 35% 35% at 15% 95%, rgba(247,195,141,.4), transparent 70%),
+    #fbf0dc;
+}
+.pxbox{
+  position:relative; background:
+    linear-gradient(#ee7f2d,#ee7f2d) left 9px top 9px/6px 6px no-repeat,
+    linear-gradient(#ee7f2d,#ee7f2d) right 9px top 9px/6px 6px no-repeat,
+    linear-gradient(#ee7f2d,#ee7f2d) left 9px bottom 9px/6px 6px no-repeat,
+    linear-gradient(#ee7f2d,#ee7f2d) right 9px bottom 9px/6px 6px no-repeat,
+    var(--cream);
+  border:4px solid var(--cocoa);
+  box-shadow: inset 0 0 0 3px #fffdf6, inset 0 0 0 6px var(--apricot), inset 0 0 0 8px var(--cocoa), 0 6px 0 var(--cocoa), 0 6px 0 3px rgba(91,52,36,.15);
+}
+.topbar{
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .18 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E"),
+    linear-gradient(100deg, #a9d0c5 0%, #9fc8d0 55%, #b3d3c8 100%);
+  color:var(--cocoa); border-bottom:4px solid var(--cocoa);
+  box-shadow: inset 0 -4px 0 #fffdf6, inset 0 -7px 0 var(--apricot), 0 4px 0 var(--cocoa);
+  padding:12px 20px 16px;
+}
+.brand{ font-size:24px; color:var(--orange); letter-spacing:.06em;
+  text-shadow: 3px 0 #fff, -3px 0 #fff, 0 3px #fff, 0 -3px #fff, 2px 2px #fff, -2px 2px #fff, 2px -2px #fff, -2px -2px #fff, 0 6px 0 rgba(91,52,36,.35); }
+.brand small{ display:inline-block; color:var(--brick); text-shadow:none; font-size:13px; margin-top:6px; letter-spacing:.06em;
+  background:#d7e9dc; border:2px solid var(--cocoa); border-radius:20px; padding:1px 12px; box-shadow:0 3px 0 var(--cocoa) }
+.logo-img{ height:46px; max-width:none; background:#fff; border-radius:50%; border:3px solid var(--cocoa); box-shadow:0 0 0 3px #fff, 0 4px 0 3px rgba(91,52,36,.3); }
+.me-btn{ width:48px; height:48px; border-radius:6px; background:#fff; border:3px solid var(--cocoa); box-shadow: inset 0 0 0 2px var(--apricot), 0 4px 0 var(--cocoa); }
+.pxbtn, .pxbtn.ghost{
+  font-weight:800; font-size:16px; color:#fff; border-radius:0;
+  background:linear-gradient(#ffad62, #ee7f2d); border:3px solid var(--cocoa);
+  text-shadow: 2px 2px 0 #b45318;
+  box-shadow: inset 0 -4px 0 #c9621f, inset 0 3px 0 #ffd2a3, 0 4px 0 var(--cocoa);
+}
+main{ padding-top:22px }
+.stage{ padding:12px; overflow:visible }
+.datebar{ background:var(--brick); border:3px solid var(--cocoa); margin:0 0 10px; color:#fff7ea;
+  box-shadow: inset 0 0 0 2px #e8735a, inset 0 -4px 0 #a8372a; text-shadow:2px 2px 0 #8a2c20 }
+.datebar .date{ font-size:18px }
+.datebar .now{ font-family:ui-monospace,Menlo,Consolas,monospace; font-weight:800; font-size:22px; color:var(--cocoa); background:#fff7ea; padding:0 10px; border:2px solid var(--cocoa); text-shadow:none }
+.canvas-wrap{ border:4px solid var(--cocoa); box-shadow:0 0 0 3px #fffdf6; overflow:hidden }   /* 飛機布條飛出畫面時會被裁掉，不會跑到框外 */
+.stage-foot{ margin-top:10px; border:3px solid var(--cocoa); background:var(--panel2); color:var(--muted); font-size:13px }
+.zlabel{ font-weight:800 !important; background:#fff7ea !important; color:var(--brick) !important; border:2px solid var(--cocoa) !important; border-radius:10px !important; box-shadow: 2px 2px 0 var(--cocoa) !important; }
+.sky-banner{ font-weight:800; background:#fffaf0; color:var(--orange); border:2px solid var(--cocoa); border-left:6px solid var(--brick); }
+.side section{ padding:18px 18px 16px }
+.side h2{ font-size:17px; text-align:center; color:#fff7ea; background:var(--orange); border:3px solid var(--cocoa); border-radius:20px;
+  box-shadow: inset 0 -3px 0 #c9621f, 0 3px 0 var(--cocoa); margin:0 0 14px; padding:4px 0; text-shadow: 2px 2px 0 #b45318 }
+.legend li{ font-size:15px; display:grid; grid-template-columns:auto 1fr auto; gap:4px 8px; }
+.legend .sw{ width:16px; height:16px; border:2px solid var(--cocoa); box-shadow: inset -3px -3px 0 rgba(0,0,0,.2), inset 2px 2px 0 rgba(255,255,255,.55) }
+.legend .n{ font-family:ui-monospace,Menlo,Consolas,monospace; font-weight:800; font-size:18px; color:var(--brick) }
+.legend .bar{ grid-column:1 / -1; height:10px; background:#ecd6b4; border:2px solid var(--cocoa); display:block }
+.legend .bar i{ display:block; height:100%; box-shadow: inset 0 2px 0 rgba(255,255,255,.5), inset 0 -2px 0 rgba(0,0,0,.2) }
+.side .doors-title{ background:none; border:0; box-shadow:none; padding:0; margin:4px 0 0; border-radius:0 }
+.doors-title{ font-size:19px; color:var(--orange); letter-spacing:.1em;
+  font-weight:900; text-shadow: 0 2px 0 rgba(91,52,36,.25) }
+.doors-title::after{ content:""; display:block; height:18px; margin:4px auto 0; width:80%;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 18' shape-rendering='crispEdges'%3E%3Cg fill='%23c9452f'%3E%3Crect x='0' y='12' width='4' height='2'/%3E%3Crect x='9' y='11' width='4' height='2'/%3E%3Crect x='18' y='12' width='4' height='2'/%3E%3Crect x='27' y='13' width='4' height='2'/%3E%3Crect x='36' y='12' width='4' height='2'/%3E%3Crect x='45' y='10' width='4' height='2'/%3E%3Crect x='54' y='8' width='4' height='2'/%3E%3Crect x='63' y='9' width='4' height='2'/%3E%3Crect x='72' y='11' width='4' height='2'/%3E%3Crect x='81' y='10' width='4' height='2'/%3E%3Crect x='90' y='8' width='4' height='2'/%3E%3C/g%3E%3Cpath d='M98 8 L118 1 L106 15 L104 10 Z' fill='%23fff7ea' stroke='%235b3424' stroke-width='1.5'/%3E%3Cpath d='M104 10 L118 1' stroke='%235b3424' stroke-width='1'/%3E%3C/svg%3E") center/contain no-repeat }
+.door{ padding:26px 14px 14px !important; margin-top:12px }
+.door::before{
+  content:"GO!"; position:absolute; top:-16px; left:14px; z-index:2;
+  font-weight:800; font-size:20px; color:#fff; letter-spacing:.06em;
+  background:var(--brick); padding:2px 12px; border:3px solid var(--cocoa); border-radius:14px; box-shadow:0 3px 0 var(--cocoa);
+  text-shadow: 2px 2px 0 #8a2c20;
+}
+.door .frame{ background:var(--cocoa) !important; border:3px solid var(--apricot) !important; box-shadow:0 0 0 2px var(--cocoa) }
+.door .leaf, .door.right .leaf{ background:repeating-linear-gradient(90deg,#9a6a46 0 12px,#86583a 12px 14px) !important }
+.door .txt h3{ font-size:18px; color:var(--cocoa) }
+.door .txt p{ color:var(--muted); font-size:13px }
+.door .go{ display:inline-block; color:#fff; background:linear-gradient(#ffad62,#ee7f2d); border:3px solid var(--cocoa); padding:2px 10px; text-shadow:2px 2px 0 #b45318; box-shadow: inset 0 -3px 0 #c9621f, 0 3px 0 var(--cocoa) }
+.door .path{ color:#a8876c }
+.hearts{ color:#e0473a; font-size:14px; letter-spacing:2px; text-shadow:1px 1px 0 var(--cocoa); margin-top:6px }
+.slogan{ text-align:center; color:var(--brick); font-size:17px; letter-spacing:.12em; margin:6px 0 0 }
+.slogan::after{ content:" ‧‧‧‧ ✈"; color:var(--orange) }
+footer{ color:var(--muted) }
+
+
+/* ===== 手機版頂部與日期列（2026-11-30 依執秘標註調整） =====
+   1. 手機版不顯示右上角的人物頭像（左邊 LOGO 已經是同一位飛行員）
+   2.「分校快查」移到副標題「課輔行政系統｜入口分流頁」的右邊，同一排
+   3. 時間移到日期的右邊，同一排 */
+@media (max-width:640px){
+  .me{ display:none; }
+  .logo-img{ height:40px; }
+  .brand{ font-size:21px; gap:8px; }
+  .brand small{ font-size:12px; padding:1px 10px; }
+  .tools{ position:absolute; right:12px; bottom:15px; }
+  .pxbtn, .pxbtn.ghost{ font-size:14px; padding:5px 10px; }
+  .datebar{ flex-wrap:nowrap; }
+  .datebar .date{ font-size:15px; white-space:nowrap; }
+  .datebar .now{ font-size:18px; padding:0 8px; flex:none; }
+}
+@media (max-width:380px){
+  .logo-img{ height:34px; }
+  .brand{ font-size:19px; gap:6px; }
+  .brand small{ font-size:11px; padding:1px 7px; letter-spacing:.02em; }
+  .pxbtn, .pxbtn.ghost{ font-size:13px; padding:4px 7px; }
+  .tools{ right:8px; }
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <!-- 🖼️ LOGO 圖片：放在 assets 資料夾，檔名 logo.png（找不到圖時會自動顯示像素小標誌） -->
+    <img class="logo-img" src="./assets/logo.png" alt="永齡希望小學東華分校 LOGO" onerror="this.classList.add('broken')">
+    <div class="logo" aria-hidden="true"></div>
+    <div>永齡希望小學東華分校
+      <small>課輔行政系統｜入口分流頁</small>
+    </div>
+  </div>
+  <div class="tools">
+    <!-- 🙋 我的人物：放在 assets 資料夾，檔名 me.png（找不到圖時會顯示像素小人）；提示文字在下面 ME_TIP 修改 -->
+    <div class="me" id="me">
+      <button class="me-btn" type="button" aria-describedby="meTip" aria-label="執行秘書">
+        <img src="./assets/me.png" alt="" onerror="this.classList.add('broken')">
+        <svg class="me-alt" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true">
+          <rect width="12" height="12" fill="#bfe1f4"/>
+          <rect x="3" y="1" width="6" height="2" fill="#3a2a1d"/><rect x="3" y="3" width="6" height="4" fill="#f1c27d"/>
+          <rect x="2" y="2" width="1" height="4" fill="#3a2a1d"/><rect x="9" y="2" width="1" height="4" fill="#3a2a1d"/>
+          <rect x="4" y="4" width="1" height="1" fill="#1F3326"/><rect x="7" y="4" width="1" height="1" fill="#1F3326"/>
+          <rect x="5" y="6" width="2" height="1" fill="#c9785a"/>
+          <rect x="2" y="8" width="8" height="4" fill="#2F7D4A"/><rect x="5" y="8" width="2" height="1" fill="#fff"/><rect x="5" y="9" width="2" height="2" fill="#F2C14E"/>
+        </svg>
+      </button>
+      <div class="me-tip" id="meTip" role="tooltip"></div>
+    </div>
+    <button class="pxbtn ghost" type="button" data-open="dlgRef">📖 分校快查</button>
+  </div>
+</header>
+
+<main>
+  <div class="war">
+    <section class="pxbox stage" aria-label="東華小航站即時畫面">
+      <div class="datebar">
+        <span class="date" id="today">📅 ---</span>
+        <span class="now" id="clock">--:--</span>
+      </div>
+      <div class="canvas-wrap" id="wrap">
+        <canvas id="scene" width="384" height="216" role="img" aria-label="像素風東華小航站：山腳下的永齡辦公室、合作國小與野餐休憩區，小人代表課輔老師的即時狀態"></canvas>
+        <div class="tip" id="tip"></div>
+      </div>
+      <div class="stage-foot">點一下小人可查看狀態。目前為模擬資料，之後會改接 checkin 模組的實際打卡紀錄。</div>
+    </section>
+
+    <aside class="side">
+      <section class="pxbox">
+        <h2>即時狀態</h2>
+        <ul class="legend" id="legend"></ul>
+      </section>
+      <nav class="doors" aria-label="系統分流">
+        <h2 class="doors-title">✦ 選擇你的故事 ✦</h2>
+    <!-- ① 課輔紀錄系統：督導維護的獨立系統（學生資料都在那邊），這裡只放連結，不合併程式 -->
+    <a class="pxbox door left" href="https://ndhuyl.github.io/kefu/">
+      <div class="frame" aria-hidden="true"><div class="leaf">
+          <svg class="plaque" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true">
+            <rect x="1" y="0" width="8" height="11" fill="#1F3326"/><rect x="2" y="1" width="6" height="9" fill="#fff"/>
+            <rect x="3" y="3" width="4" height="1" fill="#8fa89a"/><rect x="3" y="5" width="4" height="1" fill="#8fa89a"/><rect x="3" y="7" width="3" height="1" fill="#8fa89a"/>
+            <rect x="11" y="1" width="1" height="1" fill="#ef8fa8"/><rect x="10" y="2" width="1" height="2" fill="#2F7D4A"/><rect x="9" y="3" width="1" height="2" fill="#2F7D4A"/>
+            <rect x="8" y="4" width="1" height="2" fill="#2F7D4A"/><rect x="7" y="5" width="1" height="2" fill="#2F7D4A"/><rect x="6" y="7" width="1" height="1" fill="#1F3326"/>
+          </svg>
+        </div></div>
+      <div class="txt">
+        <h3>課輔紀錄系統</h3>
+        <p>教學流程、課後紀錄、點名與月出席（登入後依身分顯示）</p>
+        <div class="go">進入 ▶</div><div class="hearts">♥♥♥♥♥</div>
+        <div class="path">ndhuyl.github.io/kefu ↗</div>
+      </div>
+    </a>
+    <!-- ② 簽到退與教具借還 -->
+    <a class="pxbox door right" href="./checkin/">
+      <div class="frame" aria-hidden="true"><div class="leaf">
+          <svg class="plaque" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true">
+            <rect x="4" y="0" width="4" height="1" fill="#3a2a1d"/><rect x="3" y="1" width="6" height="2" fill="#3a2a1d"/>
+            <rect x="4" y="2" width="4" height="4" fill="#f1c27d"/><rect x="3" y="3" width="1" height="2" fill="#3a2a1d"/><rect x="8" y="3" width="1" height="2" fill="#3a2a1d"/>
+            <rect x="5" y="3" width="1" height="1" fill="#1F3326"/><rect x="7" y="3" width="1" height="1" fill="#1F3326"/><rect x="5" y="5" width="2" height="1" fill="#c9785a"/>
+            <rect x="3" y="6" width="6" height="5" fill="#2F7D4A"/><rect x="5" y="6" width="2" height="1" fill="#fff"/><rect x="5" y="7" width="2" height="2" fill="#F2C14E"/>
+            <rect x="2" y="7" width="1" height="3" fill="#2F7D4A"/><rect x="2" y="10" width="1" height="1" fill="#f1c27d"/>
+            <rect x="9" y="7" width="1" height="2" fill="#2F7D4A"/><rect x="10" y="7" width="1" height="1" fill="#f1c27d"/><rect x="11" y="5" width="1" height="2" fill="#8d5a2b"/>
+            <rect x="4" y="11" width="1" height="1" fill="#1F3326"/><rect x="7" y="11" width="1" height="1" fill="#1F3326"/>
+          </svg>
+        </div></div>
+      <div class="txt">
+        <h3>現場簽到退 ＆ 教具借還</h3>
+        <p>QR Code 打卡、補打卡、A～I 櫃教具借還</p>
+        <div class="go">進入 ▶</div><div class="hearts">♥♥♥♥♥</div>
+        <div class="path">./checkin/</div>
+      </div>
+    </a>
+    <!-- ③ 分校快查：打開首頁原有的「分校快查」彈窗 -->
+    <button class="pxbox door ref" type="button" data-open="dlgRef">
+      <div class="frame" aria-hidden="true"><div class="leaf">
+          <svg class="plaque" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true">
+            <rect x="1" y="1" width="5" height="10" fill="#2F7D4A"/><rect x="6" y="1" width="5" height="10" fill="#3f9a5f"/>
+            <rect x="2" y="2" width="3" height="8" fill="#fff"/><rect x="7" y="2" width="3" height="8" fill="#fff"/>
+            <rect x="3" y="3" width="2" height="1" fill="#8fa89a"/><rect x="3" y="5" width="2" height="1" fill="#8fa89a"/><rect x="3" y="7" width="2" height="1" fill="#8fa89a"/>
+            <rect x="7" y="3" width="2" height="1" fill="#8fa89a"/><rect x="7" y="5" width="2" height="1" fill="#8fa89a"/><rect x="7" y="7" width="2" height="1" fill="#8fa89a"/>
+            <rect x="5" y="1" width="2" height="10" fill="#1F3326"/>
+          </svg>
+        </div></div>
+      <div class="txt">
+        <h3>分校快查</h3>
+        <p>專員責任學校、會議與教室、新任老師規範</p>
+        <div class="go">打開 ▶</div><div class="hearts">♥♥♥♥♥</div>
+      </div>
+    </button>
+      </nav>
+    </aside>
+  </div>
+
+</main>
+
+<p class="slogan">每一段陪伴，都是故事的全新篇章</p>
+<footer>
+  國立東華大學 永齡希望小學東華分校 ｜ 本頁不含任何老師個資；薪資與帳號資料僅於執秘電腦本機離線處理。
+</footer>
+
+<!-- ===== 分校快查彈窗 ===== -->
+<dialog id="dlgRef" aria-labelledby="refTitle">
+  <div class="dlg-head">
+    <h2 id="refTitle">📖 分校快查</h2>
+    <button class="xbtn" type="button" data-close aria-label="關閉">✕</button>
+  </div>
+  <div class="dlg-body">
+    <div class="tabs" role="tablist">
+      <button class="tab" role="tab" aria-selected="true" data-pane="pStaff">專員責任學校</button>
+      <button class="tab" role="tab" aria-selected="false" data-pane="pMeet">會議與教室</button>
+      <button class="tab" role="tab" aria-selected="false" data-pane="pRule">新任老師規範快搜</button>
+    </div>
+    <div class="pane" id="pStaff" role="tabpanel">
+      <table>
+        <thead><tr><th style="width:5em">專員</th><th>責任學校／班別</th></tr></thead>
+        <tbody id="staffBody"></tbody>
+      </table>
+      <p class="note" id="staffNote"></p>
+    </div>
+    <div class="pane" id="pMeet" role="tabpanel" hidden>
+      <div class="info-grid" id="meetGrid"></div>
+    </div>
+    <div class="pane" id="pRule" role="tabpanel" hidden>
+      <input class="search" id="ruleSearch" type="search" placeholder="輸入關鍵字，例如：請假、集點、檢測、逾期" aria-label="搜尋規範">
+      <ul class="rules" id="ruleList"></ul>
+    </div>
+  </div>
+</dialog>
+
+<script>
+/* =====================================================================
+   【全系統共用資料結構 SCHEMA】
+   之後的 checkin、payroll 等模組請沿用同一份內容，修改時各檔一起更新。
+   ※ 此處只放公開的行政規則，不可放入老師身分證字號、帳號等個資。
+   ===================================================================== */
+const SCHEMA = {
+  version: "2026-11-29",
+  org: {
+    name: "永齡希望小學東華分校",
+    host: "國立東華大學",
+    office: "B402",
+    scale: { schools: 17, classes: 36, cases: 213, teachers: "約 67～80" }
+  },
+
+  /* 6 位專員責任學校（unit = 名冊上的班別／學校名稱） */
+  staff: [
+    { id: "zhiying",  name: "芷盈", units: ["忠孝英數", "鑄強", "嘉里"] },
+    { id: "zhiqi",    name: "誌棋", units: ["吉安", "南華", "太昌英數"] },
+    { id: "yuqin",    name: "妤芩", units: ["溪口", "光華"] },
+    { id: "wanxuan",  name: "婉瑄", units: ["忠孝國數", "太昌國數", "化仁"] },
+    { id: "fanyi",    name: "汎儀", units: ["光華國數", "豐裡國數", "中正", "佳民"] },
+    { id: "xiuzhen",  name: "秀貞", units: ["中城", "樂合", "源城", "卓楓", "富里"] }
+  ],
+
+
+
+  /* 教具借還規則 */
+  loans: {
+    slots: ["A","B","C","D","E","F","G","H","I"],
+    types: {
+      teachingAid:   { label: "教具",     days: 60  },
+      boardGame:     { label: "桌遊",     days: 30  },
+      teacherManual: { label: "教師手冊", days: 180 }
+    },
+    overdueFeePerDay: 5
+  },
+
+  meeting: { when: "每週二中午", teamRooms: ["A429", "C405", "A437", "B412", "C403"] },
+
+  emergency: [
+    { label: "東華校安專線", tel: "03-8906995" },
+    { label: "東華校安專線（手機）", tel: "0937-295995" },
+    { label: "報案", tel: "110", red: true },
+    { label: "消防／救護", tel: "119", red: true }
+  ],
+
+  rules: [
+    { tag: "檢測", q: "月檢測幾分及格？", a: "月檢測 80 分及格。" },
+    { tag: "集點", q: "學生集點有上限嗎？", a: "集點上限 320 點。" },
+    { tag: "請假", q: "老師請假要多早提出？", a: "請假需於一週前提出，代課核准後鐘點費與油資會轉計給代課老師。" },
+    { tag: "會議", q: "團隊會議什麼時候？", a: "每週二中午，團隊教室：A429、C405、A437、B412、C403。" },
+    { tag: "教具", q: "教具、桌遊、教師手冊可以借多久？", a: "教具 60 天、桌遊 30 天、教師手冊 180 天；逾期每日 5 元。" },
+    { tag: "教具", q: "教具倉庫在哪些櫃位？", a: "倉庫分 A～I 共 9 個櫃位，借還請至「門二」掃碼登記。" },
+    { tag: "薪資", q: "為什麼這個月少了半堂？", a: "每月只發整數堂，0.5 堂會留到下個月合併；學期末剩下的 0.5 堂會無條件進位為 1 堂。" }
+  ]
+};
+
+/* =====================================================================
+   班別判斷規則：由班級名稱判斷是英數班還是國數班
+   - 國數班：名稱後面接年級，例如「忠孝三甲」「太昌二甲」→ 按「節」計薪
+             （名稱寫「忠孝國數」這類的，也算國數班）
+   - 英數班：學校名＋英文字母，例如「鑄強A」「嘉里B」，
+             或只寫學校名稱，例如「吉安」→ 按「時」計薪
+   ===================================================================== */
+const GRADE_RE = /[一二三四五六][甲乙丙丁戊己庚辛壬癸]$/;
+function classifyClass(name){
+  const n = String(name).normalize("NFKC").trim();
+  return (GRADE_RE.test(n) || /國數$/.test(n)) ? "period" : "hour";
+}
+SCHEMA.classifyClass = classifyClass;
+
+/* 由班別名稱推出學校名（去掉英數／國數、年級班別、英文字母）、班別類型與對應專員 */
+const schoolOf = n => String(n).normalize("NFKC").trim().replace(/(英數|國數)$/, "").replace(GRADE_RE, "").replace(/[A-Za-z]+$/, "");
+SCHEMA.schoolOf = schoolOf;
+SCHEMA.units = SCHEMA.staff.flatMap(s =>
+  s.units.map(u => ({ unit: u, school: schoolOf(u), billing: classifyClass(u), staffId: s.id, staff: s.name }))
+);
+SCHEMA.schools = [...new Set(SCHEMA.units.map(u => u.school))];
+function staffFor(school, billing){
+  const list = SCHEMA.units.filter(u => u.school === school);
+  return (list.find(u => u.billing === billing) || list[0] || {}).staff || "";
+}
+SCHEMA.staffFor = staffFor;
+
+/* ===== 115-1 學期 36 班：班級 → 主責專員（依 1151 清冊整理，不含任何老師個資） =====
+   ※「中城AB」這種寫法會自動拆成中城A、中城B；全形字母（Ｃ）會自動轉半形。 */
+const CLASSES = {
+  "芷盈": ["嘉里A", "嘉里B", "鑄強A", "忠孝A", "忠孝B", "忠孝C"],
+  "婉瑄": ["忠孝三甲", "化仁二甲", "化仁三甲", "化仁五甲", "太昌三甲", "太昌三乙"],
+  "誌棋": ["南華A", "南華B", "吉安A", "太昌A"],
+  "妤芩": ["光華A", "光華B", "光華C", "溪口A"],
+  "汎儀": ["中正A", "中正B", "豐裡二甲", "光華二甲", "光華三甲", "佳民二甲"],
+  "秀貞": ["中城A", "中城B", "卓楓A", "樂合A", "源城A", "源城B", "源城C", "富里二甲", "富里三甲", "源城二甲"]
+};
+const normCls = s => String(s ?? "").normalize("NFKC").trim();
+/* 把清冊上的「化仁二甲/光華Ｃ」「中城AB」拆成一個一個班 */
+function splitClasses(s){
+  return normCls(s).split(/[\/、,，]/).map(x => x.trim()).filter(Boolean).flatMap(x => {
+    const m = x.match(/^(.*?)([A-Z]{2,})$/);
+    return m ? [...m[2]].map(L => m[1] + L) : [x];
+  });
+}
+SCHEMA.classes = Object.entries(CLASSES).flatMap(([staff, list]) => list.map(c => ({ cls: c, school: schoolOf(c), billing: classifyClass(c), staff })));
+const CLASS_STAFF = new Map(SCHEMA.classes.map(c => [c.cls, c.staff]));
+const staffOfClass = (cls, school) => { const c = normCls(cls); return CLASS_STAFF.get(c) || staffFor(school || schoolOf(c), classifyClass(c)); };
+SCHEMA.staffOfClass = staffOfClass; SCHEMA.splitClasses = splitClasses;
+
+/* ===================== 介面：時鐘、彈窗、快查 ===================== */
+const $ = s => document.querySelector(s);
+const pad = n => String(n).padStart(2, "0");
+const hhmm = d => pad(d.getHours()) + ":" + pad(d.getMinutes());
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;" }[c]));
+
+/* 🙋 我的人物提示文字：滑鼠移過去或點一下頭像時出現，想換句子改這裡就好 */
+const ME_TIP = "哈囉 👋<br>網站還在測試中喔！";
+$("#meTip").innerHTML = ME_TIP;
+$("#me .me-btn").addEventListener("click", e => { e.stopPropagation(); $("#me").classList.toggle("show"); });
+document.addEventListener("click", () => $("#me").classList.remove("show"));   // 點其他地方就收起來
+document.addEventListener("keydown", e => { if (e.key === "Escape") $("#me").classList.remove("show"); });
+
+/* 小航站上方的日期、星期、時間（不顯示年份） */
+const WEEK = ["日", "一", "二", "三", "四", "五", "六"];
+function tick(){
+  const d = new Date();
+  $("#today").textContent = `📅 ${d.getMonth() + 1} 月 ${d.getDate()} 日　星期${WEEK[d.getDay()]}`;
+  $("#clock").textContent = hhmm(d);
+}
+tick(); setInterval(tick, 5000);   // 每 5 秒檢查一次，換分鐘時最多慢 5 秒
+
+/* 📢 公告（飛機後面的布條會輪流顯示）：要換公告，改下面這個清單就好，每一句用逗號隔開 */
+const MARQUEE = [
+  "上班路上請注意行車安全", "提早出門 小心騎車"
+];
+
+document.querySelectorAll("[data-open]").forEach(b =>
+  b.addEventListener("click", () => document.getElementById(b.dataset.open).showModal()));
+document.querySelectorAll("dialog").forEach(d => {
+  d.querySelectorAll("[data-close]").forEach(x => x.addEventListener("click", () => d.close()));
+  d.addEventListener("click", e => { if (e.target === d) d.close(); });   // 點背景關閉
+});
+
+// 專員責任學校
+$("#staffBody").innerHTML = SCHEMA.staff.map(s => {
+  const list = SCHEMA.classes.filter(c => c.staff === s.name);
+  return `<tr><th>${esc(s.name)}</th><td>${s.units.map(u => `<span class="chip">${esc(u)}</span>`).join("")}
+    <div style="margin-top:4px;font-size:13px;color:var(--muted)">${list.map(c => esc(c.cls)).join("、")}（${list.length} 班）</div></td></tr>`;
+}).join("");
+$("#staffNote").textContent =
+  `共 ${SCHEMA.staff.length} 位專員、${SCHEMA.schools.length} 所學校、${SCHEMA.classes.length} 個班級（115-1 學期）。`;
+
+// 會議與教室
+$("#meetGrid").innerHTML = `
+  <div class="info-card"><h3>📅 團隊會議</h3>${esc(SCHEMA.meeting.when)}</div>
+  <div class="info-card"><h3>🏫 團隊教室</h3><div class="rooms">${SCHEMA.meeting.teamRooms.map(r => `<span>${r}</span>`).join("")}</div></div>
+  <div class="info-card"><h3>🏢 分校辦公室</h3><div class="rooms"><span>${SCHEMA.org.office}</span></div></div>`;
+
+// 規範快搜
+function renderRules(q){
+  q = q.trim();
+  const hit = SCHEMA.rules.filter(r => !q || (r.tag + r.q + r.a).includes(q));
+  const hl = t => q ? esc(t).split(esc(q)).join(`<mark>${esc(q)}</mark>`) : esc(t);
+  $("#ruleList").innerHTML = hit.length
+    ? hit.map(r => `<li><span class="tag">${esc(r.tag)}</span><b>${hl(r.q)}</b><div>${hl(r.a)}</div></li>`).join("")
+    : `<li class="empty">找不到「${esc(q)}」相關規範，請洽主責專員。</li>`;
+}
+$("#ruleSearch").addEventListener("input", e => renderRules(e.target.value));
+renderRules("");
+
+// 分頁切換
+document.querySelectorAll(".tab").forEach(t => t.addEventListener("click", () => {
+  document.querySelectorAll(".tab").forEach(x => x.setAttribute("aria-selected", x === t));
+  document.querySelectorAll(".pane").forEach(p => p.hidden = p.id !== t.dataset.pane);
+}));
+
+/* ===================== 像素小航站（Canvas） ===================== */
+const W = 384, H = 216;
+const cv = $("#scene"), ctx = cv.getContext("2d");
+ctx.imageSmoothingEnabled = false;
+
+const STATUS = {
+  teach:  { label: "上課中",     color: "#4fc3f7", zone: "class"  },
+  pend:   { label: "待補件",     color: "#ffb74d", zone: "office" },
+  done:   { label: "已完成簽退", color: "#81c784", zone: "picnic" }
+};
+// 各區域「小人可以站的範圍」
+const ZONES = {
+  office: { x0: 20,  x1: 106, y0: 153, y1: 162 },
+  class:  { x0: 138, x1: 258, y0: 151, y1: 162 },
+  picnic: { x0: 160, x1: 252, y0: 184, y1: 206 }
+};
+
+const R = (x, y, w, h, c) => { ctx.fillStyle = c; ctx.fillRect(x, y, w, h); };
+const rnd = (a, b) => a + Math.random() * (b - a);
+
+/* ---- 背景：只畫一次，存成離屏畫布 ---- */
+const bg = document.createElement("canvas"); bg.width = W; bg.height = H;
+(function drawBackground(){
+  const g = bg.getContext("2d");
+  const r = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(x, y, w, h); };
+
+  // ===== 16-bit：天空漸層＋拜耳抖色 =====
+  const BAYER = [[0,8,2,10],[12,4,14,6],[3,11,1,9],[15,7,13,5]];
+  const dither = (x, y, t) => t * 16 > BAYER[y % 4][x % 4] + 0.5;
+  const SKY = ["#7fb8cc", "#96c6d1", "#b0d4d6", "#c9e1d9", "#e6ebd8", "#fbecd2"];
+  for (let y = 0; y < 92; y++){
+    const f = y / 92 * (SKY.length - 1), i = Math.floor(f), t = f - i;
+    for (let x = 0; x < W; x++) r(x, y, 1, 1, dither(x, y, t) ? SKY[Math.min(i + 1, SKY.length - 1)] : SKY[i]);
+  }
+  // 太陽＋光暈
+  for (let y = -12; y <= 12; y++) for (let x = -12; x <= 12; x++){
+    const d = x * x + y * y;
+    if (d <= 30) r(48 + x, 22 + y, 1, 1, d <= 12 ? "#fffbe6" : d <= 22 ? "#ffef9e" : "#ffd75e");
+    else if (d <= 90 && dither(48 + x, 22 + y, 0.5)) r(48 + x, 22 + y, 1, 1, "rgba(255,240,180,.55)");
+    else if (d <= 144 && dither(48 + x, 22 + y, 0.2)) r(48 + x, 22 + y, 1, 1, "rgba(255,240,180,.35)");
+  }
+  // 遠山：受光面／背光面＋雪線＋山腳霧氣
+  const far = x => Math.round(44 + 13*Math.sin(x*0.028) + 8*Math.sin(x*0.071+1.3) + 3*Math.sin(x*0.21));
+  for (let x = 0; x < W; x++){
+    const top = far(x), lit = far(x + 1) >= top;           // 太陽在左邊：往右下降的坡面受光
+    for (let y = top; y < 96; y++){
+      let c = y - top < 5 ? (lit ? "#a9c6cf" : "#7896a8") : (lit ? "#93b3c0" : "#8099ab");
+      if (y > 76 && dither(x, y, (y - 76) / 20)) c = "#c8dcd6";
+      r(x, y, 1, 1, c);
+    }
+    if (top < 37){ const sn = Math.min(5, 37 - top + 1); r(x, top, 1, sn, lit ? "#ffffff" : "#c9d7e4"); if (dither(x, top + sn, .5)) r(x, top + sn, 1, 1, lit ? "#e8eef2" : "#b4c6d6"); }
+    r(x, top, 1, 1, lit ? "#f1f6f4" : "#6a879a");
+  }
+  // 近山：森林質感（樹冠點點）＋受光邊
+  const near = x => Math.round(66 + 9*Math.sin(x*0.043+2) + 5*Math.sin(x*0.12+0.4));
+  for (let x = 0; x < W; x++){
+    const top = near(x), lit = near(x + 1) >= top;
+    for (let y = top; y < 96; y++){
+      let c = lit ? "#76a676" : "#5f8c66";
+      if (y - top < 3) c = lit ? "#a5cc8e" : "#76a676";
+      if ((x * 7 + y * 13) % 11 === 0) c = "#4d7656";
+      if ((x * 5 + y * 3) % 17 === 0 && y - top > 2) c = "#93c084";
+      r(x, y, 1, 1, c);
+    }
+    r(x, top, 1, 1, "#4a6e52");
+  }
+  // 地面：兩種草色的大色塊＋抖色交界＋小草叢
+  for (let y = 92; y < H; y++) for (let x = 0; x < W; x++){
+    const n = Math.sin(x * 0.05 + y * 0.09) + Math.sin(x * 0.013 - y * 0.05) * 1.3;
+    r(x, y, 1, 1, dither(x, y, (n + 2.3) / 4.6) ? "#a9cf72" : "#98c164");
+  }
+  for (let y = 95; y < H; y += 5) for (let x = (y * 3) % 9; x < W; x += 9){
+    r(x, y, 1, 2, "#c2e28c"); r(x + 1, y - 1, 1, 3, "#d6eea6"); r(x + 2, y, 1, 2, "#7fa856");
+  }
+  r(0, 92, W, 1, "#6f9a55"); for (let x = 0; x < W; x += 2) r(x, 93, 1, 1, "#83ad5f");
+  // 步道
+  r(0, 164, W, 9, "#4a2a1a"); r(0, 165, W, 7, "#e2b57e"); r(0, 165, W, 2, "#f3d3a0"); r(0, 171, W, 1, "#b0844f");
+  for (let x = 3; x < W; x += 11){ r(x, 168, 2, 1, "#c4955f"); r(x + 6, 169, 1, 1, "#fbe6c0"); }
+  r(202, 172, 8, 10, "#b08a5a");
+
+  // 物件下方的柔和陰影（抖色）
+  (function(){ const so = (cx, cy, rx, ry) => { for (let y = -ry; y <= ry; y++) for (let x = -rx; x <= rx; x++)
+    if (x * x / (rx * rx) + y * y / (ry * ry) <= 1 && dither(cx + x, cy + y, .5)) r(cx + x, cy + y, 1, 1, "#7fa856"); };
+    so(60, 153, 54, 4); so(196, 157, 72, 4); so(308, 152, 40, 3); so(324, 206, 58, 4); so(208, 204, 30, 3); so(157, 197, 8, 2); so(253, 199, 8, 2);
+  })();
+  // 建築物共用：屋頂＋牆
+  function building(x, y, w, h, wall, roof){
+    for (let i = 0; i < 8; i++){
+      const rw = w + 8 - (7 - i) * 2;
+      r(x - 4 + (w + 8 - rw) / 2, y + i, rw, 1, i === 0 ? "#4a2a1a" : roof);
+    }
+    r(x - 4, y + 7, w + 8, 1, "#4a2a1a");
+    r(x, y + 8, w, h - 8, wall);
+    r(x, y + h - 2, w, 2, "rgba(0,0,0,.25)");
+    r(x - 1, y + 8, 1, h - 8, "#4a2a1a"); r(x + w, y + 8, 1, h - 8, "#4a2a1a");
+  }
+  const win = (x, y, c = "#9fd3f0") => { r(x, y, 8, 7, "#4a2a1a"); r(x + 1, y + 1, 6, 5, c); r(x + 4, y + 1, 1, 5, "#4a2a1a"); };
+  const door = (x, y, c = "#6b4a2f") => { r(x, y, 8, 12, "#4a2a1a"); r(x + 1, y + 1, 6, 11, c); r(x + 5, y + 6, 1, 1, "#ffd166"); };
+
+  // 永齡辦公室：東華大學大樓（像素版）——左邊低樓＋右邊八角形高塔
+  // 左側低樓：上方灰色窗帶、下方磚紅色牆面
+  r(12, 116, 50, 36, "#4a2a1a");                         // 外框
+  r(13, 117, 48, 3, "#cfc9c2");                          // 屋頂女兒牆
+  r(13, 120, 48, 9, "#b9b2ab");                          // 灰色窗帶
+  [16, 27, 38, 49].forEach(x => { r(x, 121, 8, 7, "#3c4247"); r(x + 1, 122, 2, 5, "#566069"); });
+  r(13, 129, 48, 22, "#c98f7c");                         // 磚紅牆
+  r(13, 129, 48, 1, "#a56f5e");
+  for (let y = 133; y < 151; y += 4) r(13, y, 48, 1, "#bf8573");   // 淡淡的磚紋
+  r(54, 129, 7, 22, "#8a5a46");                          // 轉角陰影面
+  // 八角形塔樓（四層樓）：三個看得到的面＋橘色樓層帶
+  const T = { x0: 58, x1: 106, top: 106, base: 152 };   // 四層樓
+  r(T.x0, T.top, T.x1 - T.x0, T.base - T.top, "#4a2a1a");          // 外框
+  for (let y = T.top + 6; y < T.base - 1; y += 10){
+    r(T.x0 + 1, y, 9, 7, "#6d7780");  r(T.x0 + 10, y, 28, 7, "#86929c");  r(T.x0 + 38, y, 9, 7, "#5f6870");   // 玻璃
+    r(T.x0 + 1, y + 7, 9, 3, "#b8774f"); r(T.x0 + 10, y + 7, 28, 3, "#d9905f"); r(T.x0 + 38, y + 7, 9, 3, "#a86b47"); // 橘色樓層帶
+    r(T.x0 + 14, y + 1, 1, 5, "#a7b3bc"); r(T.x0 + 26, y + 1, 1, 5, "#a7b3bc");                                       // 玻璃反光
+  }
+  r(T.x0 + 1, T.top + 1, T.x1 - T.x0 - 2, 5, "#5a4a42");           // 深色屋簷
+  // 白色柱子（含柱頭）
+  [T.x0 + 1, T.x0 + 9, T.x0 + 37, T.x0 + 45].forEach(x => {
+    r(x, T.top + 1, 2, T.base - T.top - 1, "#d8d2cc"); r(x + 1, T.top + 1, 1, T.base - T.top - 1, "#b3aca5");
+    r(x - 1, T.top - 2, 4, 3, "#4a2a1a"); r(x, T.top - 1, 2, 2, "#e6e1dc");
+  });
+  // 屋頂（灰綠色、往上收）
+  for (let i = 0; i < 8; i++){
+    const w = T.x1 - T.x0 - 6 - i * 4;
+    r(T.x0 + 3 + i * 2, T.top - 2 - i, w, 1, i === 7 ? "#4a2a1a" : (i < 3 ? "#7f8c88" : "#97a39f"));
+  }
+  // 大門
+  r(T.x0 + 18, 140, 12, 12, "#4a2a1a"); r(T.x0 + 19, 141, 10, 11, "#9fd3f0"); r(T.x0 + 24, 141, 1, 11, "#4a2a1a");
+  r(T.x0 + 16, 138, 16, 2, "#5a4a42");
+  // 門口的小樹（尖尖的）
+  const cone = (x, y) => { r(x + 2, y + 10, 1, 3, "#5a3b22"); for (let k = 0; k < 5; k++) r(x + 2 - (k >> 1), y + k * 2, 1 + (k >> 1) * 2, 2, k % 2 ? "#8fac5f" : "#a5bf72"); };
+  cone(16, 139); cone(28, 139); cone(40, 139);
+
+  // 合作國小：繪本風小學（像素版）——打開的書本上有學校、鉛筆、書本和花叢
+  const ink = "#4a2a1a";
+  // 鉛筆（筆身＋削好的木頭筆尖＋筆芯）
+  const pencil = (x, top, base, c, light, dark) => {
+    r(x - 1, top + 9, 10, base - top - 9, ink);
+    r(x, top + 10, 8, base - top - 10, c); r(x, top + 10, 2, base - top - 10, light); r(x + 6, top + 10, 2, base - top - 10, dark);
+    for (let k = 0; k < 9; k++){
+      const w = Math.min(8, 1 + k), x0 = x + 4 - Math.ceil(w / 2);
+      r(x0 - 1, top + 1 + k, w + 2, 1, ink);
+      r(x0, top + 1 + k, w, 1, k < 3 ? "#3a3a46" : "#e8c48f");
+    }
+    for (let i = 0; i < 4; i++) r(x + i * 2, top + 9, 2, 1, i % 2 ? "#e8c48f" : c);   // 削過的波浪邊
+  };
+  pencil(140, 98, 146, "#f2d25c", "#f8e48e", "#d9b43e");   // 黃鉛筆
+  pencil(151, 90, 146, "#8fb3e6", "#b6cff0", "#6d92c8");   // 藍鉛筆
+  pencil(236, 100, 146, "#ef9fa8", "#f7c3c8", "#d9808a");  // 粉紅鉛筆
+  // 後排深綠樹叢
+  const blob = (cx, cy, rad, c) => { for (let y = -rad; y <= rad; y++) for (let x = -rad; x <= rad; x++) if (x * x + y * y <= rad * rad + rad) r(cx + x, cy + y, 1, 1, c); };
+  const bush = (x, y, w, c, hi) => {                               // 圓圓蓬蓬的樹叢
+    const n = Math.max(2, Math.round(w / 7)), step = (w - 8) / (n - 1);
+    for (let i = 0; i < n; i++) blob(Math.round(x + 4 + i * step), y + 5 + (i % 2), 5, ink);
+    r(x, y + 6, w, 6, ink);
+    for (let i = 0; i < n; i++) blob(Math.round(x + 4 + i * step), y + 5 + (i % 2), 4, c);
+    r(x + 1, y + 6, w - 2, 5, c);
+    for (let i = 0; i < n; i++) r(Math.round(x + 3 + i * step), y + 3 + (i % 2), 2, 1, hi);
+  };
+  bush(160, 128, 14, "#4f8a3c", "#6aa64e"); bush(222, 128, 12, "#4f8a3c", "#6aa64e");
+  // 兩側紅屋頂小翼
+  [[164, 14], [218, 14]].forEach(([x, w]) => {
+    r(x - 1, 121, w + 2, 24, ink);
+    r(x, 125, w, 19, "#e8c995"); r(x, 122, w, 3, "#d9483b"); r(x, 124, w, 1, "#a8322a");
+    r(x + 4, 129, 6, 5, "#9fd3f0");
+  });
+  // 主建築
+  r(175, 111, 42, 34, ink);
+  r(176, 112, 40, 32, "#e2bf8a"); r(212, 112, 4, 32, "#c9a26f");
+  for (let i = 0; i < 16; i++){                                   // 紅色三角屋頂
+    const w = 6 + i * 3, x0 = 196 - Math.floor(w / 2);
+    r(x0 - 1, 96 + i, w + 2, 1, ink);
+    r(x0, 96 + i, w, 1, i === 15 ? "#a8322a" : "#d9483b");
+  }
+  r(178, 112, 36, 4, "#e2bf8a");
+  for (let y = -4; y <= 4; y++) for (let x = -4; x <= 4; x++){   // 山牆上的時鐘
+    const d = x * x + y * y;
+    if (d <= 20) r(196 + x, 104 + y, 1, 1, d >= 13 ? "#e8892f" : "#ffffff");
+  }
+  r(196, 101, 1, 3, "#1F3326"); r(196, 104, 3, 1, "#1F3326");     // 時針、分針
+  r(181, 114, 6, 1, "#8d6b43"); r(205, 114, 6, 1, "#8d6b43");     // 屋簷下的木條
+  [181, 192, 203].forEach(x => { r(x - 1, 118, 10, 8, "#f3ead8"); r(x, 119, 8, 6, "#9fd3f0"); r(x + 4, 119, 1, 6, "#f3ead8"); });   // 藍色窗戶
+  r(189, 131, 14, 13, "#f3ead8"); r(190, 132, 12, 12, "#8d5a2b"); r(196, 132, 1, 12, "#6b4423"); r(194, 138, 1, 1, "#ffd166"); r(198, 138, 1, 1, "#ffd166");   // 大門
+  // 屋頂上的紅旗（紙飛機圖案）
+  r(195, 80, 1, 17, "#2d2d3a");
+  r(196, 80, 12, 8, ink); r(196, 81, 11, 6, "#d9483b");
+  r(199, 82, 5, 1, "#ffffff"); r(200, 83, 3, 1, "#ffffff"); r(201, 84, 1, 2, "#ffffff");
+  // 打開的書本（大家站在書頁上）
+  r(128, 152, 136, 5, ink); r(129, 152, 134, 4, "#d9483b"); r(129, 155, 134, 1, "#a8322a");   // 紅色書皮
+  for (let y = 143; y < 153; y++){                                  // 書頁：兩邊微微翹起
+    const lift = y < 146 ? 3 - (y - 143) : 0;
+    r(132 + lift * 3, y, 62 - lift * 3, 1, "#f4e6c0"); r(198, y, 62 - lift * 3, 1, "#f4e6c0");
+  }
+  r(132, 143, 62, 1, ink); r(198, 143, 62, 1, ink);
+  r(194, 143, 4, 10, "#d8c08c");                                    // 書背中線
+  [147, 150].forEach(y => { r(138, y, 50, 1, "#e6d3a6"); r(204, y, 50, 1, "#e6d3a6"); });
+  // 右邊疊起來的書
+  r(225, 133, 18, 11, ink); r(226, 134, 16, 9, "#6f9bd1"); r(226, 138, 16, 1, "#ffffff"); r(239, 134, 3, 9, "#5a85bd");
+  r(227, 128, 14, 6, ink); r(228, 129, 12, 4, "#ef9fa8"); r(228, 131, 12, 1, "#ffffff");
+  // 前排花叢（綠色＋小白花）
+  const flowers = (x, y, w) => {
+    bush(x, y, w, "#5d9a46", "#7fb85a");
+    for (let i = x + 3; i < x + w - 2; i += 6){ r(i, y + 4 + (i % 3), 1, 1, "#ffffff"); r(i + 1, y + 4 + (i % 3), 1, 1, "#ffd166"); }
+  };
+  flowers(133, 135, 26); flowers(158, 139, 14); flowers(236, 136, 24);
+  // ===== 合作國小更豐富：屋瓦、彩旗串、窗台花箱、門燈、爬藤、ABC 積木、地球儀、蘋果、紙飛機、蝴蝶 =====
+  for (let i = 3; i < 15; i += 3){ const w = 6 + i * 3, x0 = 196 - Math.floor(w / 2); for (let x = x0 + 3; x < x0 + w - 2; x += 4) r(x, 96 + i, 2, 1, "#b8372a"); }   // 屋瓦紋
+  // 從旗桿拉到兩側屋頂的彩色三角旗
+  const bunt = (x1, y1, x2, y2) => { const n = Math.abs(x2 - x1);
+    for (let k = 0; k <= n; k++){ const x = x1 + Math.sign(x2 - x1) * k, y = Math.round(y1 + (y2 - y1) * k / n + Math.sin(k / n * Math.PI) * 3); r(x, y, 1, 1, "#5b3424");
+      if (k % 5 === 2){ const c = ["#ee7f2d", "#ffd166", "#4fc3f7", "#ef8fa8", "#7fb85a"][(k / 5 | 0) % 5]; r(x - 1, y + 1, 3, 1, c); r(x, y + 2, 1, 1, c); } } };
+  bunt(195, 90, 166, 120); bunt(196, 90, 228, 120);
+  // 窗台花箱
+  [181, 192, 203].forEach((x, k) => { r(x - 1, 126, 10, 2, "#8d5a2b"); r(x - 1, 126, 10, 1, "#a8743f");
+    for (let i = 0; i < 4; i++) r(x + i * 2, 125, 1, 1, ["#ef476f", "#ffd166", "#ffffff", "#ef8fa8"][(i + k) % 4]); });
+  // 門燈＋門前台階
+  r(186, 132, 3, 4, "#4a2a1a"); r(187, 133, 1, 2, "#ffd166"); r(206, 132, 3, 4, "#4a2a1a"); r(207, 133, 1, 2, "#ffd166");
+  r(187, 144, 18, 1, "#4a2a1a"); r(188, 144, 16, 1, "#e6d3a6");
+  // 兩側小翼：窗簾＋左邊爬藤
+  [[168, 129], [222, 129]].forEach(([x, y]) => { r(x, y, 1, 5, "#ef8fa8"); r(x + 5, y, 1, 5, "#ef8fa8"); r(x, y, 6, 1, "#ffffff"); });
+  for (let y = 123; y < 145; y++){ const x = 164 + Math.round(Math.sin(y / 3) * 1.5) + 1; r(x, y, 1, 1, "#4f8a3c"); if (y % 3 === 0) r(x + 1, y, 1, 1, "#7fb85a"); }
+  // ABC 積木（門左前方）
+  const block = (x, y, c, letter) => { r(x, y, 7, 7, "#4a2a1a"); r(x + 1, y + 1, 5, 5, c); r(x + 1, y + 1, 5, 1, "rgba(255,255,255,.45)"); r(x + 5, y + 2, 1, 4, "rgba(0,0,0,.18)");
+    letter.forEach(([dx, dy]) => r(x + 2 + dx, y + 2 + dy, 1, 1, "#ffffff")); };
+  block(174, 138, "#d24a36", [[0,2],[0,1],[1,0],[2,1],[2,2],[1,1]]);          // A
+  block(180, 138, "#4f8fd0", [[0,0],[0,1],[0,2],[1,0],[1,1],[1,2],[2,0],[2,2]]);   // B
+  block(177, 132, "#f2c14e", [[0,0],[1,0],[2,0],[0,1],[0,2],[1,2],[2,2]]);   // C
+  // 地球儀（門右前方）
+  r(212, 143, 7, 1, "#4a2a1a"); r(213, 142, 5, 1, "#8d5a2b"); r(215, 140, 1, 2, "#8d5a2b");
+  for (let y = -3; y <= 3; y++) for (let x = -3; x <= 3; x++){ const d = x * x + y * y;
+    if (d <= 12) r(215 + x, 136 + y, 1, 1, d > 9 ? "#4a2a1a" : (x + y * 2 + 9) % 5 < 2 ? "#7fb85a" : "#6fb0e0"); }
+  r(214, 134, 1, 1, "#e9f6fb");
+  // 書堆上的蘋果
+  r(231, 123, 5, 5, "#4a2a1a"); r(232, 124, 3, 3, "#d24a36"); r(232, 124, 1, 1, "#f07a5f"); r(233, 122, 1, 2, "#5a3b22"); r(234, 122, 2, 1, "#7fb85a");
+  // 書頁上的小紙飛機
+  r(140, 147, 6, 1, "#ffffff"); r(141, 148, 4, 1, "#ffffff"); r(143, 149, 2, 1, "#dfe6ec"); r(146, 146, 1, 1, "#ffffff");
+  for (let k = 0; k < 4; k++) r(136 - k * 3, 149 + (k % 2), 1, 1, "#c9452f");
+  // 花叢旁的蝴蝶
+  r(160, 131, 1, 1, "#ef8fa8"); r(162, 131, 1, 1, "#ef8fa8"); r(161, 132, 1, 1, "#4a2a1a");
+  r(252, 132, 1, 1, "#ffd166"); r(254, 132, 1, 1, "#ffd166"); r(253, 133, 1, 1, "#4a2a1a");
+
+  // 右側草地：只留最右邊幾棵樹，空出來的地方是施工中的新大樓
+  const pine = (x, y) => {
+    r(x + 4, y + 13, 3, 5, "#5a3b22");
+    for (let k = 0; k < 4; k++){
+      r(x + 3 - k, y + k * 3 + 1, 5 + k * 2, 3, "#4a2a1a");
+      r(x + 4 - k, y + k * 3 + 1, 3 + k * 2, 2, "#5f9a58"); r(x + 4 - k, y + k * 3 + 1, 1 + k, 1, "#8cc070"); r(x + 5, y + k * 3 + 2, 1 + k, 1, "#4a7f4a");
+    }
+    r(x + 5, y, 1, 1, "#4a2a1a");
+  };
+  [[352, 104], [368, 116], [356, 130], [372, 138]].forEach(([x, y]) => pine(x, y));
+  [[348, 156], [366, 150], [376, 158]].forEach(([x, y], k) => { r(x, y, 1, 1, ["#ffd166", "#ffffff", "#ef8fa8"][k % 3]); });
+
+  // 🚧 施工中：新大樓（灰色鋼筋水泥骨架＋鷹架＋黃色吊車＋圍籬＋三角錐）
+  r(276, 150, 66, 3, "#8d6b43");                                   // 翻開的泥土地
+  for (let x = 277; x < 341; x += 4) r(x, 151, 2, 1, "#a8845a");
+  // 骨架：三層樓板＋柱子，最上層還沒蓋完
+  [[280, 150], [280, 138], [280, 126]].forEach(([x, y], i) => {
+    r(x, y, 46 - (i === 2 ? 14 : 0), 2, "#9aa3ad"); r(x, y + 1, 46 - (i === 2 ? 14 : 0), 1, "#7d858e");
+  });
+  [281, 293, 305, 317].forEach((x, k) => {
+    const top = k === 3 ? 128 : 116;
+    r(x, top, 3, 150 - top, "#b4bcc4"); r(x + 2, top, 1, 150 - top, "#8a929a");
+    if (top === 116) { r(x, 113, 1, 3, "#5a4a42"); r(x + 2, 112, 1, 4, "#5a4a42"); }   // 冒出來的鋼筋
+  });
+  r(280, 114, 34, 2, "#9aa3ad");
+  // 鷹架（橘色斜撐）
+  for (let k = 0; k < 10; k++){ r(326 + (k % 2), 118 + k * 3, 1, 3, "#e8892f"); }
+  r(325, 116, 1, 34, "#e8892f"); r(329, 116, 1, 34, "#e8892f");
+  [120, 132, 144].forEach(y => r(325, y, 5, 1, "#e8892f"));
+  // 吊車（黃色塔身＋吊臂＋吊鉤，吊著一根鋼樑）
+  r(336, 82, 4, 68, "#4a2a1a"); r(337, 82, 2, 68, "#f2c14e");
+  for (let y = 84; y < 150; y += 4) r(337 + ((y / 4) % 2), y, 1, 1, "#4a2a1a");
+  r(298, 80, 52, 3, "#4a2a1a"); r(299, 81, 50, 1, "#f2c14e");
+  for (let x = 300; x < 348; x += 3) r(x, 80, 1, 1, "#f2c14e");
+  r(344, 83, 6, 4, "#5a6470");                                      // 配重
+  r(333, 76, 8, 4, "#4a2a1a"); r(334, 77, 6, 2, "#9fd3f0");         // 駕駛室
+  r(304, 83, 1, 22, "#2d2d3a");                                     // 吊索
+  r(302, 105, 5, 2, "#2d2d3a"); r(296, 107, 18, 2, "#c94b3b");      // 吊鉤＋鋼樑
+  // 圍籬：橘白相間＋中間的施工告示牌
+  for (let x = 274, k = 0; x < 344; x += 6, k++) { r(x, 144, 6, 6, k % 2 ? "#ff8a3d" : "#ffffff"); r(x, 144, 6, 1, "#4a2a1a"); r(x, 146, 6, 1, k % 2 ? "#ffffff" : "#ff8a3d"); }
+  r(274, 150, 70, 1, "#4a2a1a");
+  r(301, 136, 16, 11, "#4a2a1a"); r(302, 137, 14, 9, "#f2c14e");    // 告示牌
+  for (let i = 0; i < 4; i++) r(303 + i * 4, 144, 2, 2, "#4a2a1a"); // 黑黃警示條紋
+  r(305, 139, 1, 3, "#4a2a1a"); r(304, 139, 3, 1, "#4a2a1a");       // 小鐵鎚圖示
+  r(310, 139, 3, 1, "#4a2a1a"); r(311, 139, 1, 4, "#4a2a1a");       // 小扳手圖示
+  r(308, 147, 2, 4, "#5a3b22");
+  // 三角錐
+  const cone2 = (x, y) => { r(x + 2, y, 1, 1, "#ff8a3d"); r(x + 1, y + 1, 3, 1, "#ffffff"); r(x + 1, y + 2, 3, 1, "#ff8a3d"); r(x, y + 3, 5, 1, "#ff8a3d"); r(x - 1, y + 4, 7, 1, "#2d2d3a"); };
+  cone2(268, 147); cone2(345, 147); cone2(352, 160);
+
+  // 野餐休憩區
+  r(183, 185, 50, 18, "#4a2a1a");                                    // 紅白格子野餐墊
+  for (let y = 186; y < 202; y++) for (let x = 184; x < 232; x++){
+    const a = Math.floor((x - 184) / 4) % 2, b = Math.floor((y - 186) / 4) % 2;
+    r(x, y, 1, 1, a && b ? "#c9452f" : a || b ? "#ef8a72" : "#fff2e0");
+  }
+  const tree = (x, y) => {
+    r(x + 4, y + 10, 3, 8, "#5a3b22");
+    r(x, y - 1, 11, 13, "rgba(0,0,0,0)");
+    r(x + 2, y - 1, 7, 1, "#4a2a1a"); r(x, y + 3, 1, 6, "#4a2a1a"); r(x + 10, y + 3, 1, 6, "#4a2a1a"); r(x + 1, y + 11, 9, 1, "#4a2a1a");
+    r(x + 1, y + 2, 9, 9, "#5f9a58"); r(x, y + 4, 11, 5, "#5f9a58"); r(x + 3, y, 5, 3, "#5f9a58");
+    r(x + 6, y + 5, 4, 5, "#4a7f4a"); r(x + 2, y + 2, 4, 3, "#8cc070"); r(x + 3, y + 1, 2, 1, "#b2d98e");
+  };
+  tree(152, 178); tree(248, 180);
+  // 野餐桌＋陽傘
+  r(196, 190, 22, 3, "#8d5a2b"); r(198, 193, 2, 6, "#6b4423"); r(214, 193, 2, 6, "#6b4423");
+  r(194, 197, 26, 2, "#8d5a2b");
+  r(206, 178, 1, 12, "#cfd6de");
+  for (let i = 0; i < 4; i++) r(199 - i * 2 + 2, 178 + i, 16 + i * 4 - 4, 1, i % 2 ? "#ffd166" : "#ef476f");
+
+  // 🚚 行動餐車區（野餐區右邊，直接停在草地上）：熱狗車、飲料車、漢堡車，每台都有老闆顧店
+  for (let x = 270; x < 378; x++) r(x, 179 + Math.round(Math.sin((x - 270) / 18 * Math.PI) * 1.5), 1, 1, "#5a4a42");   // 三角旗串
+  for (let x = 274, k = 0; x < 374; x += 7, k++){
+    const y = 181 + Math.round(Math.sin((x - 270) / 18 * Math.PI) * 1.5), c = ["#ef476f", "#ffd166", "#4fc3f7", "#9ff5cf"][k % 4];
+    r(x, y, 4, 1, c); r(x + 1, y + 1, 2, 1, c);
+  }
+  const truck = (x, y, o) => {
+    r(x - 1, y - 1, 34, 21, "#4a2a1a");
+    r(x, y, 32, 19, o.body); r(x, y, 32, 1, "rgba(255,255,255,.45)");
+    r(x + 24, y + 3, 7, 6, "#4a2a1a"); r(x + 25, y + 4, 5, 4, "#9fd3f0");      // 駕駛座窗戶
+    r(x + 3, y + 7, 18, 8, "#4a2a1a"); r(x + 4, y + 8, 16, 6, "#5a4636");      // 販賣窗（店內）
+    // 老闆：帽子＋臉＋圍裙
+    const ox = x + 10;
+    o.hat(ox, y);
+    r(ox, y + 9, 4, 3, "#f1c27d"); r(ox + 1, y + 10, 1, 1, "#4a2a1a"); r(ox + 3, y + 10, 1, 1, "#4a2a1a");
+    r(ox - 1, y + 12, 6, 2, o.shirt); r(ox + 1, y + 12, 2, 2, "#ffffff");    // 衣服＋白圍裙
+    r(x + 2, y + 14, 20, 2, "#f3ead8"); r(x + 2, y + 15, 20, 1, "#cbbf9f");   // 櫃台
+    o.item(x + 4, y + 13);                                                    // 櫃台上的商品
+    for (let i = 0; i < 7; i++){ r(x + 1 + i * 3, y + 2, 3, 4, i % 2 ? o.awnA : o.awnB); r(x + 1 + i * 3, y + 6, 3, 1, i % 2 ? o.awnB : o.awnA); }  // 遮陽棚
+    r(x, y + 17, 32, 2, o.dark);
+    [x + 5, x + 23].forEach(wx => { r(wx, y + 18, 5, 5, "#4a2a1a"); r(wx + 1, y + 19, 3, 3, "#3a3a46"); r(wx + 2, y + 20, 1, 1, "#9aa3ad"); });
+    o.sign(x, y);                                                             // 車頂招牌
+  };
+  const signBox = (x, y, w) => { r(x, y - 8, w, 8, "#4a2a1a"); r(x + 1, y - 7, w - 2, 6, "#fffaf0"); r(x + Math.floor(w / 2), y - 1, 1, 1, "#4a2a1a"); };
+  // 🌭 熱狗車
+  truck(272, 183, { body: "#f2d25c", dark: "#c9a33a", awnA: "#d9483b", awnB: "#ffffff", shirt: "#d9483b",
+    hat: (ox, y) => { r(ox, y + 8, 4, 1, "#d9483b"); r(ox + 4, y + 8, 2, 1, "#a8322a"); },            // 紅色鴨舌帽
+    item: (x, y) => { r(x, y, 5, 1, "#e8b56a"); r(x + 13, y, 3, 1, "#c4553a"); },
+    sign: (x, y) => { signBox(x + 9, y, 14); r(x + 11, y - 5, 10, 3, "#e8b56a"); r(x + 10, y - 4, 12, 1, "#c4553a"); for (let i = 0; i < 4; i++) r(x + 12 + i * 2, y - 5 + (i % 2), 1, 1, "#f2d25c"); } });
+  // 🧋 飲料車
+  truck(309, 183, { body: "#9ff5cf", dark: "#5fbfa0", awnA: "#9b7d42", awnB: "#f3ead8", shirt: "#2f7d4a",
+    hat: (ox, y) => { r(ox, y + 8, 4, 1, "#2f7d4a"); r(ox - 1, y + 8, 1, 1, "#1f5a35"); },            // 綠色帽子
+    item: (x, y) => { r(x, y - 2, 2, 3, "#f3e3c3"); r(x, y + 0, 2, 1, "#3a2a1d"); r(x + 1, y - 3, 1, 1, "#d9483b"); r(x + 13, y - 2, 2, 3, "#ffffff"); r(x + 13, y - 1, 2, 1, "#ef8fa8"); },
+    sign: (x, y) => { signBox(x + 10, y, 12); r(x + 14, y - 6, 4, 5, "#f3e3c3"); r(x + 14, y - 3, 4, 2, "#3a2a1d"); r(x + 17, y - 8, 1, 3, "#d9483b"); r(x + 15, y - 6, 2, 1, "#ffffff"); } });
+  // 🍔 漢堡車
+  truck(346, 183, { body: "#e8664f", dark: "#b8473a", awnA: "#ffd166", awnB: "#ffffff", shirt: "#ffd166",
+    hat: (ox, y) => { r(ox, y + 7, 4, 2, "#ffffff"); r(ox - 1, y + 6, 6, 1, "#ffffff"); r(ox, y + 5, 4, 1, "#ffffff"); },   // 白色廚師帽
+    item: (x, y) => { r(x, y - 1, 4, 1, "#e8b56a"); r(x, y, 4, 1, "#6b4423"); r(x + 13, y - 1, 3, 2, "#ffd166"); },
+    sign: (x, y) => { signBox(x + 9, y, 14); r(x + 12, y - 7, 8, 2, "#e8b56a"); r(x + 13, y - 7, 1, 1, "#fff4d6"); r(x + 11, y - 5, 10, 1, "#7fb85a"); r(x + 11, y - 4, 10, 1, "#ffd166"); r(x + 11, y - 3, 10, 1, "#6b4423"); r(x + 12, y - 2, 8, 1, "#e8b56a"); } });
+
+  // ===== 16-bit 升級：地面陰影＋建築亮暗面＋反光 =====
+  const shadowOval = (cx, cy, rx, ry) => { for (let y = -ry; y <= ry; y++) for (let x = -rx; x <= rx; x++)
+    if (x * x / (rx * rx) + y * y / (ry * ry) <= 1 && dither(cx + x, cy + y, .45)) r(cx + x, cy + y, 1, 1, "rgba(74,42,26,.35)"); };
+  // 永齡辦公室：低樓左側受光、窗戶反光；塔樓玻璃上緣反光
+  r(13, 129, 2, 22, "#e3b09c"); r(13, 120, 2, 9, "#d8d2cc");
+  [16, 27, 38, 49].forEach(x => { r(x + 5, 122, 1, 1, "#e9f2f7"); r(x + 6, 123, 1, 1, "#b8c8d4"); });
+  [112, 122, 132].forEach(y => { r(68, y, 28, 1, "#b4c3cd"); r(70, y + 1, 1, 2, "#dfe9ef"); r(85, y + 2, 1, 1, "#dfe9ef"); });
+  r(59, 112, 9, 30, "rgba(74,42,26,.12)"); r(96, 112, 9, 30, "rgba(74,42,26,.22)");
+  // 合作國小：牆面左亮右暗、屋頂受光邊、書頁中縫陰影
+  r(176, 116, 3, 28, "#f2d7a8");
+  for (let i = 1; i < 15; i++){ const w = 6 + i * 3, x0 = 196 - Math.floor(w / 2); r(x0, 96 + i, 2, 1, "#f08066"); }
+  r(189, 144, 5, 8, "#e9d3a2"); r(198, 144, 5, 8, "#e9d3a2");
+  [181, 192, 203].forEach(x => { r(x + 1, 120, 1, 1, "#ffffff"); r(x + 2, 121, 1, 1, "#e9f6fb"); });
+  // 施工中：骨架受光面
+  [281, 293, 305].forEach(x => r(x, 116, 1, 34, "#dfe4e8"));
+  // 餐車：駕駛座反光
+  [272, 309, 346].forEach(x => { r(x + 25, 187, 2, 1, "#ffffff"); r(x + 25, 188, 1, 1, "#ffffff"); });
+  // 餐車前的小桌子
+  [[300, 207], [338, 207]].forEach(([x, y]) => { r(x, y, 6, 2, "#8d5a2b"); r(x + 2, y + 2, 2, 3, "#6b4423"); });
+})();
+
+/* ---- 區域標籤（HTML 疊在畫布上，中文才清楚） ---- */
+const wrap = $("#wrap");
+[
+  ["永齡辦公室", 62, 88], ["合作國小", 196, 72], ["野餐休憩區", 206, 212],
+  ["🚧 新大樓興建中", 312, 70], ["行動餐車區", 324, 212]
+].forEach(([t, x, y]) => {
+  const el = document.createElement("div");
+  el.className = "zlabel"; el.textContent = t;
+  el.style.left = (x / W * 100) + "%"; el.style.top = (y / H * 100) + "%";
+  wrap.appendChild(el);
+});
+
+/* ---- 模擬課輔老師 ---- */
+const HAIR = ["#2b1d14", "#4a3020", "#1a1a1a", "#6b4a2f", "#3a2a3a"];
+/* ---- 16-bit Q 版課輔老師：男女都有、髮型與服裝多樣（上衣主色＝狀態顏色） ---- */
+const HEADS = {
+  boyShort: ["...HHHHHH...","..HHHHHHHH..",".HHHHHHHHHH.",".HHhHHHHHHH.",".HSSSHHSSSH.",".HSWSSSSWSs.",".HSESSSSESs.","..SSSSSSSSs.","..SBSMMSBs..","...sSSSSs..."],
+  boySpiky: ["..H.HH.HH...",".HHHHHHHHHH.",".HHhHHHHHHHH",".HHHHHHHHHH.",".HSSHSSHSSH.",".HSWSSSSWSs.",".HSESSSSESs.","..SSSSSSSSs.","..SBSMMSBs..","...sSSSSs..."],
+  boyGlasses: ["...HHHHHH...","..HHHHHHHH..",".HHHHHHHHHH.",".HhHHHHHHHH.",".HSSSSSSSSH.",".SOWOSSOWOs.",".SOEOOOOEOs.","..SSSSSSSSs.","..SBSMMSBs..","...sSSSSs..."],
+  girlLong: ["...HHHHHH...","..HHHHHHHH..",".HHHHHHHQHH.",".HHhHHHHHHHH","HHSSSHHSSSHH","HHSWSSSSWSHH","HHSESSSSESHH","HHSSSSSSSsHH","HHSBSMMSBsHH","HH.sSSSSs.HH"],
+  girlPony: ["...HHHHHH...","..HHHHHHHHH.",".HHHHHHHHHHH",".HHhHHHHHHHH",".HSSSHHSSSHH",".HSWSSSSWSsH",".HSESSSSESs.","..SSSSSSSSs.","..SBSMMSBs..","...sSSSSs..."],
+  girlBob: ["...HHHHHH...","..HHHHHHHH..",".HHHHHHHHHH.","HHHhHHHHHHHH","HHSSSSSSSSHH","HHSWSSSSWSHH","HHSESSSSESHH","HHSSSSSSSsHH","..SBSMMSBs..","...sSSSSs..."],
+  girlGlasses: ["...HHHHHH...","..HHHHHHHH..",".HHQHHHHHHH.",".HHhHHHHHHHH","HHSSSSSSSSHH","HHOWOSSOWOHH","HHOEOOOOEOHH","HHSSSSSSSsHH","HHSBSMMSBsHH","HH.sSSSSs.HH"],
+  pilotBoy: ["...AAAAAA...","..AaAAAAAA..",".AGGGGGGGAA.",".AGgGGGgGAA.",".DSSSSSSSSD.",".DSWSSSSWSD.",".DSESSSSESD.",".YSSSSSSSsY.","..SBSMMSBs..","...sSSSSs..."],
+  pilotGirl: ["...AAAAAA...","..AaAAAAAA..",".AGGGGGGGAA.",".AGgGGGgGAA.","HDSSSSSSSSDH","HDSWSSSSWSDH","HDSESSSSESDH","HYSSSSSSSsYH","HHSBSMMSBsHH","Y..sSSSSs..Y"]
+};
+const BODIES = {
+  tee:      ["..LCCCCCCc..",".SLCCCCCCcS.",".SLCVVCCCcS.","...CCCCCc...","...PP..PP...","...PP..PP...","..KKK..KKK.."],
+  hoodie:   [".cLCCCCCCcc.",".CLCCZCCCcC.",".CLCCZCCCcC.",".S.CCZCCc.S.","...PP..PP...","...PP..PP...","..KKK..KKK.."],
+  shorts:   ["..LCCCCCCc..",".SLCCCCCCcS.",".SLCCCCCCcS.","...PPPPPP...","...SS..SS...","...SS..SS...","..KKK..KKK.."],
+  cardigan: ["..LCwwwwCc..",".SLCwwwwCcS.",".SLCwwwwCcS.","...CwwwwC...","...PP..PP...","...PP..PP...","..KKK..KKK.."],
+  overall:  ["..wwwwwwww..",".SwCwwwwCwS.",".SwCCCCCCwS.","...CCCCCc...","...CC..Cc...","...CC..Cc...","..KKK..KKK.."],
+  dress:    ["...LCCCCc...","..SLCCCCcS..","..SLCCCCcS..","..LCCCCCCc..",".LCCCCCCCCc.","....SS.SS...","...KK...KK.."],
+  skirt:    ["..LCCCCCCc..",".SLCCCCCCcS.",".SLCCCCCCcS.","..XXXXXXXx..",".XXXXXXXXXx.","....SS.SS...","...KK...KK.."]
+};
+// 每位老師的組合：[性別, 髮型, 服裝, 背包]
+const LOOKS = [
+  ["男", "boyShort", "hoodie", 1], ["女", "girlLong", "dress", 0], ["男", "pilotBoy", "tee", 1], ["女", "girlPony", "skirt", 0],
+  ["男", "boyGlasses", "cardigan", 0], ["女", "pilotGirl", "shorts", 1], ["男", "boySpiky", "tee", 0], ["女", "girlBob", "overall", 0],
+  ["女", "girlGlasses", "cardigan", 1], ["男", "boyShort", "overall", 0], ["女", "girlLong", "hoodie", 1], ["男", "pilotBoy", "shorts", 0],
+  ["女", "girlPony", "dress", 0], ["男", "boySpiky", "hoodie", 0], ["女", "pilotGirl", "skirt", 1]
+];
+const PANTS = ["#3b5f8c", "#4a3b33", "#2f4a6b", "#6b5a45", "#34495e"];
+const SKIRTS = ["#c9452f", "#5f8f9b", "#e8a23a", "#8a6ab0", "#d97a8a"];
+const SHOES = ["#5a2d1a", "#c9452f", "#2d2d3a", "#ffffff", "#3b5f8c"];
+const shade = (hex, k) => { const n = parseInt(hex.slice(1), 16); const f = v => Math.max(0, Math.min(255, Math.round(v * k))); return `rgb(${f(n >> 16)},${f((n >> 8) & 255)},${f(n & 255)})`; };
+const chibiCache = new Map();
+function chibiSprite(s, shirt, helmet){
+  const [, head, body, pack] = s.look, key = s.id + shirt + (helmet ? "h" : "");
+  if (chibiCache.has(key)) return chibiCache.get(key);
+  const map = [...HEADS[head], ...BODIES[body]].map(r => r.split(""));
+  if (head.startsWith("girlLong") || head === "girlGlasses"){ [10, 11].forEach(y => { map[y][0] = "H"; map[y][11] = "H"; }); }   // 長髮垂到肩膀
+  if (helmet){                                                                  // 🪖 安全帽（蓋住頭頂，前面有護目鏡片）
+    ["...TTTTTT...", "..TtTTTTTT..", ".TTTTTTTTTT.", ".TTTTTTTVVV."].forEach((row, y) => { map[y] = row.split(""); });
+    map[4][0] = map[4][0] === "." ? "." : map[4][0]; map[4][1] = "T"; map[4][10] = "T";
+  }
+  const pal = { H: s.hair, h: shade(s.hair, 1.7), S: "#fcd9be", s: "#ebb898", W: "#ffffff", E: "#2a160a", B: "#f29a9a", M: "#c9785a",
+    C: shirt, c: shade(shirt, .72), L: shade(shirt, 1.25), V: "#ffffff", Z: "#e8e8e8", w: "#fff7ea",
+    X: SKIRTS[s.id % SKIRTS.length], x: shade(SKIRTS[s.id % SKIRTS.length], .75), P: PANTS[s.id % PANTS.length], K: SHOES[s.id % SHOES.length],
+    O: "#5b3424", Q: "#ef8fa8", T: helmet ? helmet.helmet : "#fff", t: "#ffffff", V: helmet ? helmet.visor : "#000", A: "#9b7d42", a: "#c4a466", G: "#9ff5cf", g: "#ffffff", D: "#4a5656", Y: "#f2d25c" };
+  const w = 16, h = map.length + 2, c = document.createElement("canvas"); c.width = w; c.height = h;
+  const g = c.getContext("2d"), fill = (x, y, col) => { g.fillStyle = col; g.fillRect(x, y, 1, 1); };
+  if (pack){ for (let y = 10; y < 14; y++){ fill(1, y + 1, "#a8743f"); fill(2, y + 1, "#8a5a2e"); } fill(1, 11, "#c9915a"); }   // 背包（在身後）
+  const on = (x, y) => (y >= 0 && y < map.length && x >= 0 && x < 12 && map[y][x] !== ".") || (pack && x >= 0 && x <= 1 && y >= 10 && y < 14);
+  for (let y = -1; y <= map.length; y++) for (let x = -1; x <= 12; x++)
+    if (!on(x, y) && (on(x - 1, y) || on(x + 1, y) || on(x, y - 1) || on(x, y + 1))) fill(x + 2, y + 1, "#4a2a1a");
+  if (pack){ for (let y = 10; y < 14; y++){ fill(2, y + 1, "#a8743f"); fill(3, y + 1, "#8a5a2e"); } }
+  map.forEach((row, y) => row.forEach((k, x) => { if (k !== ".") fill(x + 2, y + 1, pal[k]); }));
+  if (pack){ fill(4, 11, "#6b4423"); fill(4, 12, "#6b4423"); }                                  // 背包肩帶
+  chibiCache.set(key, c); return c;
+}
+/* 🛵 機車族：每 3 個小人有 1 個騎機車，換地點時會騎上步道、沿路騎過去，到了再下車 */
+const SCOOTER = ["#ef476f", "#4fc3f7", "#ffd166", "#f4f4f4", "#9b7fd4"];
+const ROAD_Y = 171;   // 步道中間的高度
+const keys = Object.keys(STATUS);
+const sprites = Array.from({ length: 15 }, (_, i) => {
+  const u = SCHEMA.classes[(i * 7) % SCHEMA.classes.length];
+  const st = keys[Math.floor(Math.random() * keys.length)];
+  const s = { id: i + 1, name: `#${pad(i + 1)} ${u.cls}`, staff: u.staff, status: st,
+              hair: HAIR[i % HAIR.length], x: 0, y: 0, tx: 0, ty: 0, idle: 0, step: 0,
+              look: LOOKS[i % LOOKS.length], rider: i % 3 !== 1, model: i % 4, pilot: LOOKS[i % LOOKS.length][1].startsWith("pilot"), ride: false, route: [], dir: 1,
+              scooter: SCOOTER[i % SCOOTER.length],
+              since: new Date(), next: performance.now() + rnd(3000, 15000) };
+  placeIn(s, true);
+  return s;
+});
+
+function placeIn(s, jump){
+  const z = ZONES[STATUS[s.status].zone];
+  s.tx = rnd(z.x0, z.x1); s.ty = rnd(z.y0, z.y1);
+  if (jump){ s.x = s.tx; s.y = s.ty; }
+}
+
+const FLOW = { teach: ["done", "done", "pend"], pend: ["done", "teach"], done: ["teach", "teach", "pend"] };
+
+function changeStatus(s){
+  const opts = FLOW[s.status];
+  s.status = opts[Math.floor(Math.random() * opts.length)];
+  s.since = new Date();
+  placeIn(s, false);
+  if (s.rider && Math.abs(s.tx - s.x) > 20 && onRoad() < MAX_ON_ROAD){   // 機車族：先騎上步道 → 沿步道騎 → 再騎到目的地（路上滿 3 台就用走的）
+    s.model = randModel();
+    s.route = [[s.tx, ROAD_Y], [s.tx, s.ty]];
+    s.tx = s.x; s.ty = ROAD_Y; s.ride = true;
+  }
+}
+
+function renderLegend(){
+  const cnt = {}; keys.forEach(k => cnt[k] = 0); sprites.forEach(s => cnt[s.status]++);
+  $("#legend").innerHTML = keys.map(k =>
+    `<li><span class="sw" style="background:${STATUS[k].color}"></span>${STATUS[k].label}<span class="n">${cnt[k]}</span><span class="bar"><i style="width:${Math.round(cnt[k] / sprites.length * 100)}%;background:${STATUS[k].color}"></i></span></li>`).join("");
+}
+
+/* ---- 繪製小人 ---- */
+let selected = null;
+function drawSprite(s, t){
+  if (s.ride) return drawRider(s, t);
+  const x = Math.round(s.x), y = Math.round(s.y), col = STATUS[s.status].color;
+  R(x - 5, y, 11, 2, "rgba(42,22,10,.3)");                                  // 影子
+  const img = chibiSprite(s, col);
+  ctx.drawImage(img, x - 8, y - 18);
+  // 頭上狀態寶石
+  R(x - 2, y - 25, 5, 5, "#4a2a1a"); R(x - 1, y - 24, 3, 3, col); R(x - 1, y - 24, 1, 1, "#ffffff");
+}
+
+/* ---- 騎機車的小人（面向行進方向） ---- */
+/* ---- 🛵 四款機車（面向右邊，預先畫好＋可可色外框） ---- */
+const SCOOTERS = [
+  { name: "復古偉士牌", helmet: "#fff7ea", visor: "#9ff5cf" },
+  { name: "城市電動車", helmet: "#4f8fd0", visor: "#2d2d3a" },
+  { name: "小狼打檔車", helmet: "#d24a36", visor: "#2d2d3a" },
+  { name: "外送小綿羊", helmet: "#f2c14e", visor: "#2d2d3a" },
+  { name: "粉紅花籃車", helmet: "#ef8fa8", visor: "#9ff5cf" }
+];
+SCOOTERS.forEach((m, k) => {
+  const c = document.createElement("canvas"); c.width = 30; c.height = 18;
+  const g = c.getContext("2d"), p = (x, y, w, h, col) => { g.fillStyle = col; g.fillRect(x + 2, y + 2, w, h); };
+  const wheel = (cx, cy, rad = 3) => { for (let y = -rad; y <= rad; y++) for (let x = -rad; x <= rad; x++){ const d = x * x + y * y;
+    if (d <= rad * rad + 1) p(cx + x, cy + y, 1, 1, d <= 1 ? "#cfd6de" : d <= 3 ? "#8a929a" : "#2d2d3a"); } };
+  if (k === 0){          // 復古偉士牌：薄荷綠圓屁股、奶油色座墊、圓頭燈
+    p(1, 5, 11, 6, "#9ff5cf"); p(2, 4, 8, 1, "#9ff5cf"); p(1, 5, 11, 1, "#d6fff0"); p(1, 10, 11, 1, "#62c9a3");
+    p(3, 3, 7, 2, "#f3e3c3"); p(3, 3, 7, 1, "#fff7ea");
+    p(11, 9, 6, 2, "#62c9a3"); p(16, 1, 3, 10, "#9ff5cf"); p(16, 1, 1, 10, "#d6fff0"); p(18, 1, 1, 10, "#62c9a3");
+    p(15, 0, 6, 1, "#cfd6de"); p(20, 1, 2, 2, "#fff3b0"); p(0, 6, 2, 3, "#d24a36");
+    wheel(5, 12); wheel(19, 12);
+  } else if (k === 1){   // 城市電動車：白色流線車身＋藍色線條＋LED 燈
+    p(0, 5, 15, 5, "#f4f4f4"); p(1, 4, 12, 1, "#f4f4f4"); p(0, 7, 15, 1, "#4f8fd0"); p(0, 9, 15, 1, "#c9d2d8");
+    p(2, 3, 9, 2, "#2d2d3a"); p(2, 3, 9, 1, "#5a5a6a");
+    p(12, 9, 5, 2, "#c9d2d8"); p(16, 2, 3, 9, "#f4f4f4"); p(17, 3, 1, 7, "#4f8fd0"); p(15, 1, 5, 1, "#2d2d3a"); p(19, 4, 2, 1, "#bfeee0");
+    p(0, 5, 1, 2, "#ef476f");
+    wheel(4, 12); wheel(19, 12);
+  } else if (k === 2){   // 小狼打檔車：紅色車架、銀色引擎、前面竹籃
+    p(2, 5, 9, 2, "#d24a36"); p(2, 5, 9, 1, "#f07a5f"); p(10, 5, 2, 5, "#d24a36"); p(11, 3, 6, 2, "#d24a36"); p(16, 3, 2, 8, "#8a929a");
+    p(2, 3, 8, 2, "#2d2d3a"); p(7, 8, 5, 3, "#9aa3ad"); p(7, 8, 5, 1, "#cfd6de"); p(0, 4, 3, 1, "#5a636c");
+    p(15, 1, 4, 1, "#cfd6de"); p(18, 3, 5, 4, "#c9915a"); p(18, 3, 5, 1, "#a8743f"); p(19, 5, 1, 1, "#a8743f"); p(21, 5, 1, 1, "#a8743f");
+    p(21, 1, 2, 2, "#fff3b0");
+    wheel(4, 12, 4); wheel(19, 12, 4);
+  } else if (k === 4){   // 粉紅花籃車：粉紅圓車身、奶油座墊、前面花籃
+    p(1, 5, 12, 5, "#f7a8b8"); p(2, 4, 9, 1, "#f7a8b8"); p(1, 5, 12, 1, "#ffd3dc"); p(1, 9, 12, 1, "#d98096");
+    p(3, 3, 8, 2, "#f3e3c3"); p(3, 3, 8, 1, "#fff7ea");
+    p(12, 9, 5, 2, "#d98096"); p(16, 2, 3, 9, "#f7a8b8"); p(16, 2, 1, 9, "#ffd3dc"); p(15, 1, 5, 1, "#cfd6de"); p(14, 0, 1, 2, "#cfd6de");
+    p(19, 3, 5, 4, "#c9915a"); p(19, 3, 5, 1, "#a8743f"); p(20, 2, 1, 1, "#ffffff"); p(22, 2, 1, 1, "#ffd166"); p(21, 1, 1, 1, "#ef476f");
+    wheel(5, 12); wheel(19, 12);
+  } else {               // 外送小綿羊：黃色車身＋後面的置物箱
+    p(1, 5, 12, 5, "#f2c14e"); p(1, 5, 12, 1, "#ffe08a"); p(1, 9, 12, 1, "#c9a33a");
+    p(3, 3, 8, 2, "#5a4636"); p(0, -1, 6, 5, "#5a636c"); p(0, -1, 6, 1, "#8a929a"); p(2, 1, 2, 1, "#f2c14e");
+    p(12, 9, 5, 2, "#c9a33a"); p(16, 2, 3, 9, "#f2c14e"); p(16, 2, 1, 9, "#ffe08a"); p(15, 1, 5, 1, "#2d2d3a"); p(19, 3, 2, 2, "#fff3b0");
+    wheel(5, 12); wheel(19, 12);
+  }
+  m.img = withOutline(c, "#4a2a1a");
+});
+const riderCache = new Map();
+function riderChibi(s, shirt){                                   // 騎車時一律戴安全帽（飛行員戴原本的飛行帽）
+  const key = s.id + shirt + "r" + s.model; if (riderCache.has(key)) return riderCache.get(key);
+  const m = SCOOTERS[s.model];
+  const look = [...s.look];
+  const img = chibiSprite({ ...s, look, id: s.id + 1000 + s.model * 100 }, shirt, s.pilot ? null : m);
+  riderCache.set(key, img); return img;
+}
+function drawScooterRider(x, y, dir, model, chibiImg, pants, shoe, t){
+  const bump = Math.floor(t / 160) % 2;
+  R(x - 11, y + 1, 23, 2, "rgba(74,42,26,.3)");                                 // 影子
+  ctx.save(); ctx.translate(x, y); if (dir < 0) ctx.scale(-1, 1);
+  ctx.drawImage(chibiImg, 0, 0, 16, 15, -9, -24 - bump, 16, 15);              // 坐在座墊上（頭＋上半身）
+  R(-2, -9 - bump, 6, 2, pants); R(3, -8 - bump, 2, 3, pants); R(3, -5 - bump, 3, 1, shoe);   // 彎起來的腳
+  ctx.drawImage(SCOOTERS[model].img, -14, -18 - bump);                          // 機車
+  ctx.restore();
+  return bump;
+}
+function drawRider(s, t){
+  const x = Math.round(s.x), y = Math.round(s.y), col = STATUS[s.status].color;
+  const bump = drawScooterRider(x, y, s.dir, s.model, riderChibi(s, col), PANTS[s.id % PANTS.length], SHOES[s.id % SHOES.length], t);
+  // 頭上狀態寶石
+  R(x - 3, y - 31 - bump, 5, 5, "#4a2a1a"); R(x - 2, y - 30 - bump, 3, 3, col); R(x - 2, y - 30 - bump, 1, 1, "#ffffff");
+  if (s === selected){ R(x - 12, y + 3, 25, 1, "#ffd166"); }
+}
+
+/* ---- 🛵 路過的機車：沿著步道一路騎過去，消失在畫面外（像飛機那樣） ---- */
+const MAX_ON_ROAD = 3;                                         // 路上同時最多 3 台機車
+const SHIRTS = ["#ee7f2d", "#5f8f9b", "#c9452f", "#7fb85a", "#8a6ab0", "#e8a23a"];
+const passers = [];
+let passerTimer = 3000;
+const onRoad = () => sprites.filter(s => s.ride).length + passers.length;
+const randModel = () => Math.floor(Math.random() * SCOOTERS.length);
+function spawnPasser(){
+  const dir = Math.random() < 0.5 ? 1 : -1, id = 3000 + Math.floor(Math.random() * 1e6);
+  const look = LOOKS[Math.floor(Math.random() * LOOKS.length)], model = randModel();
+  const fake = { id, look, hair: HAIR[id % HAIR.length], model, pilot: look[1].startsWith("pilot") };
+  passers.push({ x: dir > 0 ? -16 : W + 16, dir, model, img: riderChibi(fake, SHIRTS[id % SHIRTS.length]),
+                 pants: PANTS[id % PANTS.length], shoe: SHOES[id % SHOES.length] });
+}
+function updatePassers(t, dt){
+  if ((passerTimer -= dt) < 0){
+    passerTimer = rnd(4000, 9000);
+    if (onRoad() < MAX_ON_ROAD) spawnPasser();
+  }
+  for (let i = passers.length - 1; i >= 0; i--){
+    const p = passers[i]; p.x += p.dir * RIDE_SPEED * dt;
+    if (p.x < -20 || p.x > W + 20) passers.splice(i, 1);
+  }
+}
+
+/* ---- 飄過的雲 ---- */
+const clouds = [{ x: 90, y: 14, v: 0.004 }, { x: 230, y: 30, v: 0.0065 }];
+function drawCloud(c){
+  const x = Math.round(c.x), y = c.y;
+  R(x - 1, y, 24, 5, "#b9d3d6"); R(x + 3, y - 4, 14, 4, "#b9d3d6");
+  R(x, y, 22, 4, "#ffffff"); R(x + 4, y - 3, 12, 3, "#ffffff"); R(x + 2, y + 3, 18, 1, "#e3eeea"); R(x + 6, y - 2, 4, 1, "#fffdf2");
+}
+
+/* ---- ✈️ 飛行員元素：雙翼飛機（拖著公告布條）、紙飛機、風向袋 ---- */
+const AV = { cap: "#9b7d42", capDark: "#7a6132", capLight: "#b8995a", goggle: "#9ff5cf", strap: "#4a5656", dot: "#f2d25c", skin: "#fcd9be", ink: "#4a2a1a" };
+const biplane = { x: -400, y: 22, v: 0.03, wait: 1500, msg: 0, ropeLen: 14 };
+const banner = document.createElement("div");
+banner.className = "sky-banner"; banner.setAttribute("aria-live", "polite"); banner.hidden = true;
+wrap.appendChild(banner);
+function bannerWidth(){ return banner.offsetWidth / wrap.clientWidth * W; }   // 布條寬度換算成畫布格數
+function startFlight(){
+  banner.textContent = "📢 " + MARQUEE[biplane.msg % MARQUEE.length];
+  biplane.msg++;
+  biplane.y = Math.round(rnd(0, 14));
+  biplane.x = -100 - biplane.ropeLen - bannerWidth() - 4;
+  banner.hidden = false;
+}
+/* ===== 16-bit 雙翼飛機＋飛行員（預先畫好、自動加可可色外框） ===== */
+function withOutline(c, color){
+  const g = c.getContext("2d"), d = g.getImageData(0, 0, c.width, c.height), W_ = c.width, H_ = c.height;
+  const on = (x, y) => x >= 0 && y >= 0 && x < W_ && y < H_ && d.data[(y * W_ + x) * 4 + 3] > 40;
+  const pts = [];
+  for (let y = 0; y < H_; y++) for (let x = 0; x < W_; x++)
+    if (!on(x, y) && (on(x - 1, y) || on(x + 1, y) || on(x, y - 1) || on(x, y + 1))) pts.push([x, y]);
+  g.fillStyle = color; pts.forEach(([x, y]) => g.fillRect(x, y, 1, 1));
+  return c;
+}
+const PIL = { helmet: "#9b7d42", helmetHi: "#c4a466", helmetLo: "#6e5428", goggle: "#9ff5cf", goggleLo: "#62c9a3", frame: "#5a3b22",
+  strap: "#4a5656", strapHi: "#66787a", dot: "#f2d25c", skin: "#fcd9be", skinLo: "#efbd9c", blush: "#f29a8a", eye: "#2a160a", jacket: "#8a5a3a", scarf: "#d24a36", scarfHi: "#f07a5f" };
+/* 飛行員的頭：參考 NDHU YONGLIN 飛行員（咖啡色飛行帽＋帽簷、額頭上的薄荷綠護目鏡、後面的耳罩、深灰帶子和黃扣子、圓圓大眼睛） */
+const pilotSprite = (function(){
+  const c = document.createElement("canvas"); c.width = 26; c.height = 26;
+  const g = c.getContext("2d"), p = (x, y, w, h, col) => { g.fillStyle = col; g.fillRect(x + 2, y + 2, w, h); };
+  // 夾克肩膀
+  p(4, 18, 12, 4, PIL.jacket); p(4, 18, 12, 1, "#a87250"); p(13, 19, 3, 3, "#6e4529");
+  // 耳罩（後腦）
+  p(3, 9, 6, 9, PIL.helmet); p(3, 9, 2, 9, PIL.helmetHi); p(7, 9, 2, 9, PIL.helmetLo);
+  // 臉
+  p(8, 10, 9, 8, PIL.skin); p(9, 18, 7, 1, PIL.skin); p(16, 11, 1, 6, PIL.skinLo); p(8, 17, 1, 1, PIL.skinLo);
+  p(12, 12, 3, 3, PIL.eye); p(12, 12, 1, 1, "#ffffff");                       // 大眼睛＋反光
+  p(14, 15, 2, 1, PIL.blush); p(16, 15, 1, 2, "#c9785a");                    // 腮紅、微笑
+  // 飛行帽圓頂（左上受光、右下暗面）
+  for (let y = 0; y <= 10; y++) for (let x = 0; x <= 18; x++){
+    const dx = x - 9, dy = y - 9;
+    if (dx * dx + dy * dy > 72) continue;
+    let col = PIL.helmet;
+    if ((x - 6) ** 2 + (y - 4) ** 2 <= 8) col = PIL.helmetHi;
+    else if (dx * dx + dy * dy > 50 && (x > 11 || y > 7)) col = PIL.helmetLo;
+    p(x, y, 1, 1, col);
+  }
+  p(5, 3, 1, 5, PIL.helmetLo); p(10, 1, 1, 3, PIL.helmetLo);                 // 帽子縫線
+  p(15, 9, 5, 2, PIL.helmet); p(15, 10, 5, 1, PIL.helmetLo);                  // 帽簷
+  // 額頭上的護目鏡＋鏡帶
+  p(1, 6, 9, 2, PIL.strap); p(1, 6, 9, 1, PIL.strapHi);
+  p(9, 4, 9, 6, PIL.frame); p(10, 5, 7, 4, PIL.goggle); p(10, 8, 7, 1, PIL.goggleLo);
+  p(11, 5, 2, 1, "#ffffff"); p(11, 6, 1, 1, "#ffffff"); p(15, 7, 1, 1, "#e9fff6");
+  // 耳罩帶子＋黃扣子、下巴帶子
+  p(5, 10, 2, 9, PIL.strap); p(5, 10, 1, 9, PIL.strapHi); p(5, 12, 2, 2, PIL.dot); p(5, 16, 2, 2, PIL.dot);
+  p(12, 17, 2, 3, PIL.strap); p(12, 18, 2, 1, PIL.dot);
+  return withOutline(c, "#4a2a1a");
+})();
+const planeSprite = (function(){
+  const c = document.createElement("canvas"); c.width = 80; c.height = 50;
+  const g = c.getContext("2d"), p = (x, y, w, h, col) => { g.fillStyle = col; g.fillRect(x + 2, y + 2, w, h); };
+  // 尾翼（直立）＋橘色條紋
+  for (let y = 2; y <= 17; y++){ const w = 4 + Math.round((y - 2) * 0.45); p(1, y, w, 1, y < 5 ? "#c4a466" : "#9b7d42"); p(1, y, 1, 1, "#c4a466"); p(w, y, 1, 1, "#6e5428"); }
+  p(1, 7, 7, 2, "#ee7f2d"); p(1, 7, 7, 1, "#ffad62");
+  // 水平尾翼
+  p(0, 17, 18, 3, "#4a5656"); p(0, 17, 18, 1, "#66787a"); p(0, 19, 18, 1, "#374242");
+  // 機身（從尾巴往機頭變粗，四階明暗）
+  for (let x = 4; x <= 58; x++){
+    const h = Math.round(6 + (x - 4) / 54 * 9), top = 21 - Math.floor(h / 2);
+    for (let k = 0; k < h; k++){
+      const col = k === 0 ? "#d9bb7c" : k < 3 ? "#b8995a" : k < h - 3 ? "#9b7d42" : k < h - 1 ? "#7a6132" : "#5e4a24";
+      p(x, top + k, 1, 1, col);
+    }
+  }
+  for (let x = 10; x < 56; x += 5) p(x, 22, 1, 1, "#6e5428");                // 鉚釘
+  // 機身上的紙飛機標誌
+  p(10, 19, 9, 1, "#fff7ea"); p(12, 20, 7, 1, "#fff7ea"); p(15, 21, 4, 1, "#e6d6bb"); p(14, 18, 3, 1, "#fff7ea");
+  // 駕駛座開口＋小擋風玻璃
+  p(20, 14, 13, 3, "#3a2416"); p(33, 11, 2, 5, "#bfeee0"); p(33, 11, 1, 2, "#ffffff");
+  // 機頭引擎罩（金屬）＋排氣管
+  for (let y = 12; y <= 30; y++){ const dy = Math.abs(y - 21); if (dy > 9) continue;
+    p(57, y, 6 - Math.floor(dy / 4), 1, dy < 3 ? "#cfd6de" : dy < 6 ? "#9aa3ad" : "#6b747e"); }
+  p(54, 26, 4, 2, "#5a636c"); p(54, 26, 4, 1, "#8a929a");
+  // 機鼻螺旋槳軸（磚紅）
+  p(63, 18, 4, 7, "#d24a36"); p(63, 18, 2, 2, "#f07a5f"); p(66, 20, 2, 3, "#a8372a");
+  // 下翼（從上方看得到翼面）
+  p(28, 31, 38, 5, "#66787a"); p(29, 30, 36, 1, "#9aabac"); p(28, 31, 38, 1, "#8a9c9d"); p(28, 35, 38, 1, "#374242");
+  p(45, 32, 4, 2, "#f2d25c"); p(46, 31, 2, 4, "#f2d25c"); p(46, 32, 2, 2, "#d24a36");
+  // 上翼（從下方看得到翼腹）＋黃色圓標
+  p(31, 0, 36, 2, "#8a9c9d"); p(30, 2, 38, 4, "#4a5656"); p(31, 6, 36, 1, "#374242"); p(31, 0, 36, 1, "#b4c3c4");
+  [[37, 3], [56, 3]].forEach(([x, y]) => { p(x, y, 4, 2, "#f2d25c"); p(x + 1, y - 1, 2, 4, "#f2d25c"); p(x + 1, y, 2, 2, "#d24a36"); });
+  // 兩組 N 字支柱＋X 型張線（雙翼的骨架）
+  [[38, 42], [57, 61]].forEach(([a1, a2]) => {
+    for (let y = 7; y < 31; y++){ const sx = Math.round((y - 7) * -0.08); p(a1 + sx, y, 2, 1, "#8a5a3a"); p(a2 + sx, y, 2, 1, "#5a3b22"); }
+  });
+  for (let k = 0; k <= 22; k++){ p(43 + Math.round(k * 0.6), 8 + k, 1, 1, "#c9d2d8"); p(57 - Math.round(k * 0.6), 8 + k, 1, 1, "#c9d2d8"); }
+  // 起落架＋輪子
+  [[33, 27], [51, 27]].forEach(([x, y]) => { p(x + 2, y, 1, 10, "#5a3b22"); p(x + 3, y, 1, 10, "#3a2416"); });
+  [[31, 38], [49, 38]].forEach(([x, y]) => {
+    for (let yy = -3; yy <= 3; yy++) for (let xx = -3; xx <= 3; xx++){ const d = xx * xx + yy * yy; if (d > 11) continue;
+      p(x + 3 + xx, y + 3 + yy, 1, 1, d <= 2 ? "#cfd6de" : d <= 4 ? "#8a929a" : "#2d2d3a"); }
+  });
+  return withOutline(c, "#4a2a1a");
+})();
+const comp = document.createElement("canvas"); comp.width = 100; comp.height = 70;
+const cg = comp.getContext("2d"); cg.imageSmoothingEnabled = false;
+const TILT = -0.11;                                              // 機頭微微抬起（約 6 度）
+function drawBiplane(t, dt){
+  if (biplane.wait > 0){
+    biplane.wait -= dt;
+    if (biplane.wait <= 0) startFlight(); else return;
+  }
+  biplane.x += biplane.v * dt;
+  const bw = bannerWidth();
+  if (biplane.x - biplane.ropeLen - bw > W){ banner.hidden = true; biplane.wait = rnd(2500, 5000); return; }
+  const px = Math.round(biplane.x), py = Math.round(biplane.y + Math.sin(t / 700) * 1.5);
+  // ---- 在小畫布上組合：飛機 → 飛行員（整顆頭露出來）→ 駕駛座邊緣 → 圍巾 → 螺旋槳 ----
+  const C = (x, y, w, h, col) => { cg.fillStyle = col; cg.fillRect(x, y, w, h); };
+  cg.clearRect(0, 0, comp.width, comp.height);
+  const ox = 6, oy = 16;
+  cg.drawImage(planeSprite, ox, oy);
+  cg.drawImage(pilotSprite, 13, 11);
+  C(24, 34, 18, 1, "#4a2a1a"); C(24, 35, 18, 2, "#d9bb7c"); C(24, 37, 18, 1, "#b8995a");    // 駕駛座邊緣（蓋住肩膀下半）
+  C(41, 31, 2, 4, "#bfeee0"); C(41, 31, 1, 2, "#ffffff"); C(43, 31, 1, 4, "#4a2a1a");        // 擋風玻璃
+  const wave = Math.floor(t / 120) % 3;                                                       // 紅圍巾
+  for (let k = 0; k < 13; k++){
+    const y = 31 + Math.round(Math.sin((k + wave) * 0.9) * 1.3) - Math.floor(k / 6);
+    C(22 - k, y, 1, 2, k % 3 ? PIL.scarf : PIL.scarfHi);
+  }
+  const f = Math.floor(t / 50) % 3, X = ox + 71, cy = oy + 25;                               // 螺旋槳
+  if (f === 0){ C(X, cy - 19, 2, 38, "#4a2a1a"); C(X, cy - 18, 1, 36, "#d9b47a"); C(X, cy - 18, 2, 3, "#d24a36"); C(X, cy + 15, 2, 3, "#d24a36"); }
+  else if (f === 1){ C(X, cy - 9, 2, 18, "#4a2a1a"); C(X, cy - 8, 1, 16, "#d9b47a"); }
+  else { for (let y = -18; y < 18; y++) if (y % 2) C(X + (y % 4 === 1 ? 1 : 0), cy + y, 1, 1, "rgba(255,255,255,.75)"); }
+  // ---- 整台旋轉後畫到小航站 ----
+  const pivX = 50, pivY = 35;
+  ctx.save(); ctx.imageSmoothingEnabled = false;
+  ctx.translate(px + pivX, py + pivY); ctx.rotate(TILT); ctx.drawImage(comp, -pivX, -pivY); ctx.restore();
+  // 拖曳繩接在尾巴（算出旋轉後尾巴的位置）
+  const tx = ox + 3 - pivX, ty = oy + 20 - pivY;
+  const ax = Math.round(px + pivX + tx * Math.cos(TILT) - ty * Math.sin(TILT));
+  const ay = Math.round(py + pivY + tx * Math.sin(TILT) + ty * Math.cos(TILT));
+  R(ax - biplane.ropeLen, ay, biplane.ropeLen + 1, 1, "#8a6a52");
+  banner.style.left = ((ax - biplane.ropeLen - bw) / W * 100) + "%";
+  banner.style.top = (ay / H * 100) + "%";
+}
+const paperPlanes = [{ x: 300, y: 58, v: -0.018, base: 58 }, { x: 120, y: 74, v: -0.013, base: 74 }];
+function drawPaperPlane(p, dt){
+  p.x += p.v * dt;
+  if (p.x < -12){ p.x = W + rnd(10, 80); p.base = Math.round(rnd(50, 80)); }
+  const x = Math.round(p.x), y = Math.round(p.base + Math.sin(p.x / 18) * 3);
+  R(x, y, 8, 1, "#ffffff"); R(x + 2, y + 1, 6, 1, "#ffffff"); R(x + 4, y + 2, 4, 1, "#dfe6ec"); R(x + 5, y - 1, 3, 1, "#eef3f6");
+}
+function drawWindsock(t){                                       // 永齡辦公室屋頂的風向袋
+  R(16, 102, 1, 15, "#cfd6de"); R(15, 101, 3, 1, "#8a929a");
+  const wave = Math.floor(t / 300) % 2;
+  for (let i = 0; i < 4; i++) R(17 + i * 2, 102 + (i > 1 ? wave : 0), 2, 3 - (i > 2 ? 1 : 0), i % 2 ? "#ffffff" : "#ff8a3d");
+}
+
+/* ---- 主迴圈 ---- */
+/* 省電設定：每秒只畫 15 次（像素風本來就一格一格動，看起來沒差）；
+   小航站滑出畫面、或切到別的分頁時，動畫完全暫停 */
+const FRAME_MS = 1000 / 15;
+const WALK_SPEED = 0.013, RIDE_SPEED = 0.038;   // 走路／騎車速度（每毫秒幾格，數字越小越慢）
+let last = performance.now(), running = false;
+function frame(t){
+  if (!running) return;
+  requestAnimationFrame(frame);
+  if (t - last < FRAME_MS - 2) return;          // 還沒到下一格，先不畫
+  const dt = Math.min(150, t - last); last = t;
+  let changed = false;
+  for (const s of sprites){
+    if (t > s.next){ changeStatus(s); s.next = t + rnd(6000, 18000); changed = true; }
+    const dx = s.tx - s.x, dy = s.ty - s.y, d = Math.hypot(dx, dy);
+    if (d > 0.6){
+      const v = Math.min(d, (s.ride ? RIDE_SPEED : WALK_SPEED) * dt);
+      s.x += dx / d * v; s.y += dy / d * v;
+      if (Math.abs(dx) > 0.3) s.dir = dx > 0 ? 1 : -1;
+    }
+    else if (s.route.length){ [s.tx, s.ty] = s.route.shift(); }
+    else if (s.ride){ s.ride = false; s.idle = rnd(1500, 4000); if (s === selected) showTip(s); }   // 到了，下車
+    else if ((s.idle -= dt) < 0){                      // 原地閒晃
+      const z = ZONES[STATUS[s.status].zone];
+      if (s.rider && Math.random() < 0.25 && onRoad() < MAX_ON_ROAD){   // 🛵 機車族出門兜一圈再回來
+        s.model = randModel();
+        const back = [s.x, s.y], far = Math.round(rnd(10, W - 10));
+        s.route = [[far, ROAD_Y], [back[0], ROAD_Y], back];
+        s.tx = s.x; s.ty = ROAD_Y; s.ride = true; s.idle = rnd(1500, 4000);
+        continue;
+      }
+      s.tx = Math.max(z.x0, Math.min(z.x1, s.x + rnd(-14, 14)));
+      s.ty = Math.max(z.y0, Math.min(z.y1, s.y + rnd(-4, 4)));
+      s.idle = rnd(1500, 5000);
+    }
+  }
+  if (changed){ renderLegend(); if (selected) showTip(selected); }
+  updatePassers(t, dt);
+
+  ctx.drawImage(bg, 0, 0);
+  clouds.forEach(c => { c.x += c.v * dt; if (c.x > W) c.x = -26; drawCloud(c); });
+  paperPlanes.forEach(p => drawPaperPlane(p, dt));
+  drawBiplane(t, dt);
+  drawWindsock(t);
+  [...sprites, ...passers.map(p => ({ passer: p, y: ROAD_Y }))].sort((a, b) => a.y - b.y)
+    .forEach(s => s.passer ? drawScooterRider(Math.round(s.passer.x), ROAD_Y, s.passer.dir, s.passer.model, s.passer.img, s.passer.pants, s.passer.shoe, t) : drawSprite(s, t));
+  if (selected) moveTip(selected);
+}
+
+/* ---- 點擊查看小人 ---- */
+const tip = $("#tip");
+function toCanvas(e){
+  const b = cv.getBoundingClientRect();
+  return { x: (e.clientX - b.left) / b.width * W, y: (e.clientY - b.top) / b.height * H };
+}
+function showTip(s){
+  const st = STATUS[s.status];
+  tip.innerHTML = `<b>${esc(s.name)}（${s.look[0]}老師）${s.ride ? "　🛵 騎車移動中" : ""}</b>狀態：<span style="color:${st.color}">${st.label}</span><br>主責專員：${esc(s.staff)}<br>更新：${hhmm(s.since)}`;
+  tip.style.display = "block"; moveTip(s);
+}
+function moveTip(s){
+  tip.style.left = (s.x / W * 100) + "%";
+  tip.style.top = ((s.y - 15) / H * 100) + "%";
+}
+cv.addEventListener("click", e => {
+  const p = toCanvas(e);
+  let best = null, bd = 9;
+  for (const s of sprites){
+    const d = Math.hypot(p.x - s.x, p.y - (s.y - 6));
+    if (d < bd){ bd = d; best = s; }
+  }
+  selected = best;
+  if (best) showTip(best); else tip.style.display = "none";
+});
+
+renderLegend();
+function startScene(){ if (running) return; running = true; last = performance.now(); requestAnimationFrame(frame); }
+function stopScene(){ running = false; }
+if ("IntersectionObserver" in window){
+  new IntersectionObserver(es => es.forEach(e => e.isIntersecting ? startScene() : stopScene())).observe(cv);
+} else startScene();
+document.addEventListener("visibilitychange", () => { if (document.hidden) stopScene(); });
+</script>
+</body>
+</html>

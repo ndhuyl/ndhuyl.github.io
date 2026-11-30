@@ -1,0 +1,893 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f1524">
+<title>東華分校｜現場簽到退＆教具借還</title>
+<style>
+:root{
+  --bg:#141b2d; --panel:#1f2a44; --panel2:#27365a; --ink:#f3ecd8; --muted:#a9b4cc;
+  --line:#0b0f1a; --accent:#ffd166; --danger:#ef476f; --blue:#4fc3f7; --green:#81c784; --purple:#ba68c8; --orange:#ffb74d;
+}
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+html,body{margin:0}
+body{
+  background:var(--bg); color:var(--ink); font-size:16px; line-height:1.55;
+  font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
+  background-image:radial-gradient(#1c2645 1px,transparent 1px); background-size:8px 8px;
+  padding-bottom:env(safe-area-inset-bottom);
+}
+a{color:inherit}
+.top{
+  position:sticky; top:0; z-index:20; background:#0f1524; border-bottom:4px solid var(--line);
+  padding:8px 12px calc(0px);
+}
+.top-row{display:flex; align-items:center; gap:10px; max-width:600px; margin:0 auto}
+.back{font-weight:800; text-decoration:none; background:var(--panel2); border:3px solid var(--line); padding:4px 10px; white-space:nowrap}
+.title{font-weight:800; font-size:16px; flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.me{display:flex; align-items:center; gap:6px; max-width:600px; margin:8px auto 0; font-size:14px}
+.me select{flex:1; min-width:0; width:auto; font:inherit; font-size:16px; padding:6px 10px; background:var(--panel); color:var(--ink); border:3px solid var(--line)}
+.me-msg{max-width:600px; margin:6px auto 0; font-size:13px; font-weight:700; background:#5a1e2d; border:3px solid var(--line); padding:6px 10px}
+.me-msg:empty{display:none}
+.notice a{color:var(--accent); font-weight:800}
+.tabs{
+  display:flex; gap:6px; overflow-x:auto; max-width:600px; margin:8px auto 0; padding-bottom:8px;
+  scrollbar-width:none;
+}
+.tabs::-webkit-scrollbar{display:none}
+.tab{
+  flex:none; font:inherit; font-weight:800; font-size:14px; padding:6px 12px; cursor:pointer;
+  background:var(--panel2); color:var(--ink); border:3px solid var(--line);
+}
+.tab[aria-selected="true"]{background:var(--accent); color:#1a1a1a}
+.wrap{max-width:600px; margin:0 auto; padding:12px}
+.banner{background:#4a3a12; border:3px solid var(--line); padding:8px 12px; font-size:13px; margin-bottom:12px}
+.banner.q{background:#12324a}
+.card{
+  background:var(--panel); border:4px solid var(--line); padding:14px; margin-bottom:12px;
+  box-shadow:inset -4px -4px 0 rgba(0,0,0,.3), inset 4px 4px 0 rgba(255,255,255,.06);
+}
+h2{font-size:18px; margin:0 0 10px}
+h3{font-size:15px; margin:14px 0 8px; color:var(--accent)}
+.muted{color:var(--muted); font-size:13px}
+.field{display:block; margin-bottom:12px}
+.field > span{display:block; font-weight:700; font-size:14px; margin-bottom:4px}
+.field > span em{color:var(--danger); font-style:normal}
+input,select,textarea{
+  width:100%; font:inherit; font-size:16px; padding:10px 12px; color:var(--ink);
+  background:#0f1524; border:3px solid var(--line); border-radius:0;
+}
+textarea{min-height:76px; resize:vertical}
+select:disabled{opacity:.55; cursor:not-allowed}
+input:focus,select:focus,textarea:focus{outline:3px solid var(--accent); outline-offset:0}
+.grid2{display:grid; grid-template-columns:1fr 1fr; gap:10px}
+.btn{
+  display:flex; align-items:center; justify-content:center; gap:8px; width:100%;
+  font:inherit; font-weight:900; font-size:17px; padding:14px; cursor:pointer; text-decoration:none;
+  color:#1a1a1a; background:var(--accent); border:3px solid var(--line); box-shadow:0 5px 0 var(--line);
+  margin-bottom:5px;
+}
+.btn:active{transform:translateY(5px); box-shadow:none}
+.btn:disabled{opacity:.5; cursor:not-allowed}
+.btn.big{font-size:22px; padding:22px 10px; flex-direction:column; gap:2px}
+.btn.big small{font-size:13px; font-weight:700}
+.btn.blue{background:var(--blue)} .btn.green{background:var(--green)} .btn.purple{background:var(--purple)}
+.btn.ghost{background:var(--panel2); color:var(--ink)}
+.btn.sm{font-size:14px; padding:8px; box-shadow:0 3px 0 var(--line)}
+.info{display:flex; flex-wrap:wrap; gap:6px; margin-top:8px}
+.chip{display:inline-block; font-size:13px; font-weight:700; background:var(--panel2); border:2px solid var(--line); padding:1px 8px}
+.chip.hour{background:#1d4b63} .chip.period{background:#4b2f63}
+.notice{border:3px solid var(--line); padding:10px 12px; margin:10px 0; font-size:14px; background:#173a2a}
+.notice.warn{background:#4a3a12} .notice.bad{background:#5a1e2d}
+.notice:empty{display:none}
+.check{
+  display:flex; gap:12px; align-items:flex-start; padding:12px; margin-bottom:8px; cursor:pointer;
+  background:var(--panel2); border:3px solid var(--line);
+}
+.check input{width:24px; height:24px; flex:none; margin:0; accent-color:var(--green)}
+.check:has(input:checked){background:#1f4a32}
+.seg{display:grid; grid-auto-flow:column; grid-auto-columns:1fr; gap:6px; margin-bottom:12px}
+.seg label{cursor:pointer}
+.seg input{position:absolute; opacity:0; pointer-events:none}
+.seg span{
+  display:block; text-align:center; font-weight:800; padding:10px 4px; font-size:15px;
+  background:var(--panel2); border:3px solid var(--line);
+}
+.seg span small{display:block; font-weight:600; font-size:12px; color:var(--muted)}
+.seg input:checked + span{background:var(--accent); color:#1a1a1a}
+.seg input:checked + span small{color:#3a3a3a}
+.seg input:focus-visible + span{outline:3px dashed #fff}
+.photo-prev{max-width:100%; display:block; margin-top:8px; border:3px solid var(--line)}
+.status-line{font-size:14px; padding:8px 10px; background:#0f1524; border:3px solid var(--line); margin:10px 0}
+.loan{background:#0f1524; border:3px solid var(--line); padding:10px 12px; margin:8px 0; font-size:15px}
+.loan b{color:var(--accent)}
+.big-num{font-family:ui-monospace,monospace; font-size:28px; font-weight:900; color:var(--accent)}
+.result{text-align:center; padding:24px 14px}
+.result .icon{font-size:56px; line-height:1}
+.result h2{font-size:22px; margin:10px 0}
+.result ul{list-style:none; padding:0; margin:12px 0 18px; text-align:left}
+.result li{padding:6px 10px; border-bottom:2px dashed #33415f; font-size:15px}
+.journal-bar{
+  position:sticky; bottom:0; margin:0 -12px -12px; padding:12px; background:#0f1524; border-top:4px solid var(--line);
+}
+[hidden]{display:none !important}
+.spin{display:inline-block; animation:sp 1s steps(8) infinite} @keyframes sp{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="top-row">
+    <a class="back" href="../">← 小航站</a>
+    <div class="title" id="pageTitle">現場簽到退 ＆ 教具借還</div>
+  </div>
+  <label class="me">👤 我是
+    <select id="me" aria-describedby="meMsg"><option value="">名單載入中…</option></select>
+  </label>
+  <div class="me-msg" id="meMsg" role="status"></div>
+  <nav class="tabs" role="tablist" id="tabs">
+    <button class="tab" role="tab" data-v="clock">🕘 簽到退</button>
+    <button class="tab" role="tab" data-v="makeup">🧾 忘記打卡</button>
+    <button class="tab" role="tab" data-v="meeting">👥 會議簽到</button>
+    <button class="tab" role="tab" data-v="leave">📝 請假代課</button>
+    <button class="tab" role="tab" data-v="gear">🧰 教具借還</button>
+  </nav>
+</header>
+
+<main class="wrap">
+  <div class="banner" id="demoBanner" hidden>🧪 目前是<b>示範模式</b>：資料只存在這支手機，不會送到試算表。部署 Code.gs 後，把網址填進程式最上方的 <code>API_URL</code> 就會正式啟用。</div>
+  <div class="banner q" id="queueBanner" hidden></div>
+
+  <!-- ========== 現場簽到／簽退 ========== -->
+  <section id="v-clock" class="view">
+    <div class="card">
+      <h2>現場簽到／簽退</h2>
+      <div data-picker="c"></div>
+      <div class="status-line" id="c-today">今天還沒有打卡紀錄</div>
+      <div class="grid2">
+        <button class="btn blue big" id="btnIn" type="button">簽到<small>上課前</small></button>
+        <button class="btn green big" id="btnOut" type="button">簽退<small>放學後</small></button>
+      </div>
+    </div>
+
+    <form class="card" id="outForm" hidden novalidate>
+      <h2>簽退確認</h2>
+      <h3>✅ 放學安全檢核（全部必勾）</h3>
+      <label class="check"><input type="checkbox" name="safe" value="學童離校確認"><span><b>學童離校確認</b><br><span class="muted">每位學生都已由家長接回或安全離校</span></span></label>
+      <label class="check"><input type="checkbox" name="safe" value="門窗電源關閉"><span><b>門窗電源關閉</b><br><span class="muted">門窗上鎖，電燈、冷氣、電扇都已關閉</span></span></label>
+      <label class="check"><input type="checkbox" name="safe" value="教室整潔帶走垃圾"><span><b>教室整潔、帶走垃圾</b><br><span class="muted">桌椅歸位，垃圾已帶走</span></span></label>
+
+      <h3>📷 教室現況拍照存證（選填）</h3>
+      <p class="muted" style="margin-top:0">請拍教室環境就好，避免拍到學生的臉。</p>
+      <input type="file" id="photo" accept="image/*" capture="environment">
+      <img id="photoPrev" class="photo-prev" alt="照片預覽" hidden>
+
+      <div class="notice bad" id="outMsg"></div>
+      <button class="btn green" type="submit" style="margin-top:12px">確認簽退</button>
+      <button class="btn ghost sm" type="button" id="outCancel">先不要</button>
+    </form>
+  </section>
+
+  <!-- ========== 忘記打卡・自助補打卡 ========== -->
+  <section id="v-makeup" class="view" hidden>
+    <form class="card" id="makeupForm" novalidate>
+      <h2>忘記打卡・自助補打卡</h2>
+      <p class="muted" style="margin-top:0">補打卡的紀錄會標記為「補登」，送出後由主責專員審核，<b>核准後才會計入時數</b>。</p>
+      <div data-picker="m"></div>
+      <div class="seg">
+        <label><input type="radio" name="mType" value="簽到" checked><span>補簽到</span></label>
+        <label><input type="radio" name="mType" value="簽退"><span>補簽退</span></label>
+      </div>
+      <div class="grid2">
+        <label class="field"><span>日期 <em>*</em></span><input type="date" id="m-date"></label>
+        <label class="field"><span>實際時間 <em>*</em></span><input type="time" id="m-time"></label>
+      </div>
+      <label class="field"><span>原因 <em>*</em></span>
+        <select id="m-reason">
+          <option value="">請選擇</option>
+          <option>忘記打卡</option><option>手機沒電／沒網路</option><option>QR Code 無法掃描</option><option>臨時調課</option><option>其他</option>
+        </select>
+      </label>
+      <label class="field"><span>補充說明</span><textarea id="m-note" placeholder="選「其他」時請寫一下原因"></textarea></label>
+      <div class="notice bad" id="mMsg"></div>
+      <button class="btn" type="submit">送出補打卡</button>
+    </form>
+  </section>
+
+  <!-- ========== 會議簽到 ========== -->
+  <section id="v-meeting" class="view" hidden>
+    <form class="card" id="meetForm" novalidate>
+      <h2>會議簽到</h2>
+      <div class="seg" id="meetTypes"></div>
+      <div class="grid2">
+        <label class="field"><span>日期 <em>*</em></span><input type="date" id="g-date"></label>
+        <label class="field"><span>時數</span><input id="g-hours" readonly></label>
+        <label class="field"><span>開始 <em>*</em></span><input type="time" id="g-start" value="12:10"></label>
+        <label class="field"><span>結束 <em>*</em></span><input type="time" id="g-end" value="13:10"></label>
+      </div>
+      <div class="status-line" id="g-total">本學期會議時數：選擇名字後顯示</div>
+      <p class="muted">導師會議與團隊月會按基本工資時薪計算，期末統一核發。</p>
+      <div class="notice bad" id="gMsg"></div>
+      <button class="btn" type="submit">會議簽到</button>
+    </form>
+  </section>
+
+  <!-- ========== 線上請假與代課交接單 ========== -->
+  <section id="v-leave" class="view" hidden>
+    <form class="card" id="leaveForm" novalidate>
+      <h2>線上請假與代課交接單</h2>
+      <div class="notice warn">這裡登記請假申請。代課老師確定後，請專員在「<a href="https://ndhuyl.github.io/kefu/">課輔紀錄系統</a>」排代課，代課老師才能進班填紀錄。</div>
+      <label class="field"><span>請假日期 <em>*</em></span><input type="date" id="l-date"></label>
+      <h3>請假的班級</h3>
+      <div data-picker="l"></div>
+      <label class="field"><span>假別 <em>*</em></span>
+        <select id="l-type"><option value="">請選擇</option><option>事假</option><option>病假</option><option>公假</option><option>考試／學校活動</option><option>其他</option></select>
+      </label>
+      <label class="field"><span>請假原因</span><input id="l-reason"></label>
+
+      <h3>代課老師</h3>
+      <label class="field"><span>代課老師姓名 <em>*</em></span><input id="l-sub"></label>
+      <p class="muted" style="margin-top:-4px">如果代課老師平常帶別的班，請一併填寫，系統會判斷是否需要通知兩位專員。</p>
+      <div data-picker="s" data-optional="1"></div>
+      <label class="field"><span>交接事項 <em>*</em></span><textarea id="l-hand" placeholder="進度、作業、要注意的學生（請用座號）、教具放哪裡…"></textarea></label>
+
+      <div class="notice" id="lNotice"></div>
+      <div class="notice bad" id="lMsg"></div>
+      <button class="btn" type="submit">送出請假單</button>
+      <p class="muted">代課核准後，該堂鐘點費與油資會轉計給代課老師。</p>
+    </form>
+  </section>
+
+  <!-- ========== 教具借還 ========== -->
+  <section id="v-gear" class="view" hidden>
+    <div class="card">
+      <h2>A～I 教具櫃掃碼借還</h2>
+      <div class="grid2">
+        <label class="field"><span>櫃位</span><select id="t-slot"></select></label>
+        <label class="field"><span>格位編號</span><input id="t-no" inputmode="numeric" placeholder="例如 4"></label>
+      </div>
+      <button class="btn ghost sm" type="button" id="t-check">查詢這一格</button>
+      <div id="t-status"></div>
+    </div>
+
+    <form class="card" id="borrowForm" hidden novalidate>
+      <h2>借出 <span id="b-box" class="chip"></span></h2>
+      <div class="seg" id="catSeg"></div>
+      <label class="field"><span>物品名稱 <em>*</em></span><input id="b-item" placeholder="例如：分數磁鐵組"></label>
+      <div class="loan">應還日：<b id="b-due">—</b><br><span class="muted">逾期每日 5 元</span></div>
+      <div class="notice bad" id="bMsg"></div>
+      <button class="btn purple" type="submit">確認借出</button>
+    </form>
+
+    <form class="card" id="returnForm" hidden novalidate>
+      <h2>歸還 <span id="r-box" class="chip"></span></h2>
+      <div class="loan" id="r-loan"></div>
+      <div class="notice" id="r-fee"></div>
+      <label class="field"><span>物品狀況</span>
+        <select id="r-cond"><option>完整無缺</option><option>有缺件</option><option>有損壞</option></select>
+      </label>
+      <label class="field"><span>備註</span><input id="r-note" placeholder="缺件或損壞請說明"></label>
+      <div class="notice bad" id="rMsg"></div>
+      <button class="btn green" type="submit">確認歸還</button>
+    </form>
+  </section>
+
+  <!-- ========== 完成頁 ========== -->
+  <section id="v-done" class="view" hidden>
+    <div class="card result">
+      <div class="icon" id="d-icon">✅</div>
+      <h2 id="d-title">完成</h2>
+      <div class="notice warn" id="d-note"></div>
+      <ul id="d-list"></ul>
+    </div>
+    <div class="journal-bar">
+      <a class="btn blue" href="https://ndhuyl.github.io/kefu/">前往課輔紀錄系統填寫今日紀錄 →</a>
+    </div>
+  </section>
+</main>
+
+
+<script>
+/* =====================================================================
+   ① 部署 Code.gs 後，把「網路應用程式網址」貼在下面引號中。
+      留空白 = 示範模式（資料只存在本機，方便先試用）。
+   ===================================================================== */
+const API_URL = "https://script.google.com/macros/s/AKfycbyaVqhnktc_edYECsQ2-Tjwn0bivvSBKJbMiulcpSaVGzCEL3E5xjgrWYpDLIBh6Tga/exec";
+
+/* =====================================================================
+   【全系統共用資料結構 SCHEMA】（與 ../index.html 同一份，修改時一起更新）
+   ※ 這支程式放在公開的 GitHub，只放公開的行政規則、班級與專員名字。
+     老師名單不寫在這裡，改由 Apps Script 從試算表「人員名單」讀取（action=staff）。
+     不收身分證字號、帳號、學生姓名等個資；學生資料只放在課輔紀錄系統。
+   ===================================================================== */
+const SCHEMA = {
+  version: "2026-11-29",
+  staff: [
+    { id: "zhiying", name: "芷盈", units: ["忠孝英數", "鑄強", "嘉里"] },
+    { id: "zhiqi",   name: "誌棋", units: ["吉安", "南華", "太昌英數"] },
+    { id: "yuqin",   name: "妤芩", units: ["溪口", "光華"] },
+    { id: "wanxuan", name: "婉瑄", units: ["忠孝國數", "太昌國數", "化仁"] },
+    { id: "fanyi",   name: "汎儀", units: ["光華國數", "豐裡國數", "中正", "佳民"] },
+    { id: "xiuzhen", name: "秀貞", units: ["中城", "樂合", "源城", "卓楓", "富里"] }
+  ],
+  loans: {
+    slots: ["A","B","C","D","E","F","G","H","I"],
+    types: { "教具": 60, "桌遊": 30, "教師手冊": 180 },
+    overdueFeePerDay: 5
+  },
+  pointCap: 320,
+  leaveNoticeDays: 7,
+  meetingTypes: ["導師會議", "團隊月會"]
+};
+
+/* 班別判斷：名稱後接年級（忠孝三甲）或寫「國數」→ 國數班按節；其餘 → 英數班按時 */
+const GRADE_RE = /[一二三四五六][甲乙丙丁戊己庚辛壬癸]$/;
+const classifyClass = n => (GRADE_RE.test(String(n).normalize("NFKC").trim()) || /國數$/.test(String(n).normalize("NFKC").trim())) ? "period" : "hour";
+const schoolOf = n => String(n).normalize("NFKC").trim().replace(/(英數|國數)$/, "").replace(GRADE_RE, "").replace(/[A-Za-z]+$/, "");
+const normSchool = s => String(s || "").trim().replace(/(國民小學|國小)$/, "");
+SCHEMA.units = SCHEMA.staff.flatMap(s => s.units.map(u => ({ unit: u, school: schoolOf(u), billing: classifyClass(u), staff: s.name })));
+SCHEMA.schools = [...new Set(SCHEMA.units.map(u => u.school))];
+/* 找主責專員：同校時，再依英數／國數分辨（例如忠孝英數→芷盈、忠孝國數→婉瑄） */
+function staffFor(school, billing){
+  const list = SCHEMA.units.filter(u => u.school === school);
+  return (list.find(u => u.billing === billing) || list[0] || {}).staff || "";
+}
+
+/* ===== 115-1 學期 36 班：班級 → 主責專員（依 1151 清冊整理，不含任何老師個資） =====
+   ※「中城AB」這種寫法會自動拆成中城A、中城B；全形字母（Ｃ）會自動轉半形。 */
+const CLASSES = {
+  "芷盈": ["嘉里A", "嘉里B", "鑄強A", "忠孝A", "忠孝B", "忠孝C"],
+  "婉瑄": ["忠孝三甲", "化仁二甲", "化仁三甲", "化仁五甲", "太昌三甲", "太昌三乙"],
+  "誌棋": ["南華A", "南華B", "吉安A", "太昌A"],
+  "妤芩": ["光華A", "光華B", "光華C", "溪口A"],
+  "汎儀": ["中正A", "中正B", "豐裡二甲", "光華二甲", "光華三甲", "佳民二甲"],
+  "秀貞": ["中城A", "中城B", "卓楓A", "樂合A", "源城A", "源城B", "源城C", "富里二甲", "富里三甲", "源城二甲"]
+};
+const normCls = s => String(s ?? "").normalize("NFKC").trim();
+/* 把清冊上的「化仁二甲/光華Ｃ」「中城AB」拆成一個一個班 */
+function splitClasses(s){
+  return normCls(s).split(/[\/、,，]/).map(x => x.trim()).filter(Boolean).flatMap(x => {
+    const m = x.match(/^(.*?)([A-Z]{2,})$/);
+    return m ? [...m[2]].map(L => m[1] + L) : [x];
+  });
+}
+SCHEMA.classes = Object.entries(CLASSES).flatMap(([staff, list]) => list.map(c => ({ cls: c, school: schoolOf(c), billing: classifyClass(c), staff })));
+const CLASS_STAFF = new Map(SCHEMA.classes.map(c => [c.cls, c.staff]));
+const staffOfClass = (cls, school) => { const c = normCls(cls); return CLASS_STAFF.get(c) || staffFor(school || schoolOf(c), classifyClass(c)); };
+
+/* ===================== 小工具 ===================== */
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const pad = n => String(n).padStart(2, "0");
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;" }[c]));
+const ymd = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const today = () => ymd(new Date());
+const nowHM = () => { const d = new Date(); return `${pad(d.getHours())}:${pad(d.getMinutes())}`; };
+const toUTC = s => { const [y, m, d] = s.split("-").map(Number); return Date.UTC(y, m - 1, d); };
+const addDays = (s, n) => { const d = new Date(toUTC(s) + n * 864e5); return `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}-${pad(d.getUTCDate())}`; };
+const diffDays = (a, b) => Math.round((toUTC(b) - toUTC(a)) / 864e5);  // b − a
+/* 學期：8～1 月為上學期、2～7 月為下學期，用民國學年表示，例如 115-1 */
+function termOf(s){
+  const [y, m] = s.split("-").map(Number);
+  if (m >= 8) return `${y - 1911}-1`;
+  if (m === 1) return `${y - 1912}-1`;
+  return `${y - 1912}-2`;
+}
+const uid = () => (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2));
+const store = {
+  get(k, d){ try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } },
+  set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
+};
+class AppError extends Error {}
+
+/* ===================== 與後端溝通 ===================== */
+const DEMO = !API_URL;
+
+async function post(action, data){
+  const payload = { action, data, id: uid(), sentAt: new Date().toISOString() };
+  if (DEMO) return demoPost(payload);
+  try {
+    const r = await fetch(API_URL, { method: "POST", body: JSON.stringify(payload) }); // text/plain，避免跨網域預檢
+    const j = await r.json();
+    if (!j.ok) throw new AppError(j.error || "伺服器沒有接受這筆資料");
+    return j;
+  } catch (e) {
+    if (e instanceof AppError) throw e;
+    const q = store.get("yl_queue", []); q.push(payload); store.set("yl_queue", q);  // 沒網路先存起來
+    showQueue();
+    return { ok: true, queued: true };
+  }
+}
+async function get(action, params = {}){
+  if (DEMO) return demoGet(action, params);
+  try {
+    const r = await fetch(API_URL + "?" + new URLSearchParams({ action, ...params }));
+    return await r.json();
+  } catch { return null; }
+}
+async function flushQueue(){
+  if (DEMO) return;
+  const q = store.get("yl_queue", []); if (!q.length) return;
+  const left = [], failed = store.get("yl_failed", []);
+  for (const p of q){
+    try {
+      const r = await fetch(API_URL, { method: "POST", body: JSON.stringify(p) });
+      const j = await r.json();
+      if (!j.ok) failed.push({ ...p, error: j.error });   // 伺服器拒收（例如重複借出）就不再重送
+    } catch { left.push(p); }                              // 還是沒網路 → 下次再試
+  }
+  store.set("yl_queue", left); store.set("yl_failed", failed.slice(-20)); showQueue();
+}
+function showQueue(){
+  const q = store.get("yl_queue", []);
+  const b = $("#queueBanner");
+  b.hidden = !q.length;
+  b.innerHTML = `📶 有 <b>${q.length}</b> 筆資料還沒送出（剛才可能沒有網路），恢復連線後會自動補送。`;
+}
+
+/* ---- 示範模式：在手機本機模擬後端行為 ---- */
+function demoDB(){ return store.get("yl_demo", { clock: [], gear: [], leave: [], meeting: [] }); }
+function demoPost({ action, data }){
+  const db = demoDB();
+  if (action === "clock") db.clock.push({ ...data, photo: data.photo ? "(示範照片)" : "" });
+  else if (action === "meeting") db.meeting.push(data);
+  else if (action === "leave") db.leave.push(data);
+  else if (action === "gearBorrow"){
+    if (db.gear.find(g => g.box === data.box && g.status === "借出中")) throw new AppError("這一格的物品還沒歸還，不能重複借出喔");
+    db.gear.push({ ...data, status: "借出中" });
+  } else if (action === "gearReturn"){
+    const g = db.gear.find(g => g.box === data.box && g.status === "借出中");
+    if (!g) throw new AppError("這一格目前沒有借出紀錄");
+    g.returnDate = data.returnDate; g.overdueDays = Math.max(0, diffDays(g.due, data.returnDate));
+    g.fee = g.overdueDays * SCHEMA.loans.overdueFeePerDay; g.status = "已歸還";
+    store.set("yl_demo", db);
+    return { ok: true, demo: true, overdueDays: g.overdueDays, fee: g.fee };
+  }
+  store.set("yl_demo", db);
+  return { ok: true, demo: true };
+}
+/* 示範模式用的假名字（正式名單在試算表「人員名單」，不寫在程式裡） */
+const DEMO_STAFF = ["王小明（示範）", "陳小美（示範）", "林大同（示範）"];
+function demoGet(action, p){
+  const db = demoDB();
+  if (action === "staff") return { ok: true, names: DEMO_STAFF };
+  if (action === "gearStatus") return { ok: true, loan: db.gear.find(g => g.box === p.box && g.status === "借出中") || null };
+  if (action === "points"){
+    const totals = {};
+    db.clock.filter(c => c.cls === p.cls && c.term === p.term && c.points)
+      .forEach(c => Object.entries(c.points).forEach(([s, n]) => totals[s] = (totals[s] || 0) + Number(n)));
+    return { ok: true, totals };
+  }
+  if (action === "meetingHours"){
+    const hours = db.meeting.filter(m => m.teacher === p.teacher && m.term === p.term).reduce((a, m) => a + Number(m.hours), 0);
+    return { ok: true, hours };
+  }
+  return { ok: true };
+}
+
+/* ===================== 「我是誰」：只能從名單選 =====================
+   名單由 Apps Script 從試算表「人員名單」讀取（姓名＋在職狀態），不寫死在公開程式碼裡。
+   讀到的名單會暫存在這支手機（yl_staff），沒網路時也能選。
+   手機裡記住的舊名字（yl_me）如果不在名單上，就請老師重新選。 */
+const meEl = $("#me"), meMsg = $("#meMsg");
+let STAFF = [];
+function renderStaff(names, msg = ""){
+  STAFF = names;
+  const saved = store.get("yl_me", "");
+  meEl.innerHTML = `<option value="">${names.length ? "請選擇你的名字" : "名單載入不到"}</option>` +
+    names.map(n => `<option value="${esc(n)}">${esc(n)}</option>`).join("");
+  if (saved && names.includes(saved)){ meEl.value = saved; meMsg.textContent = msg; }
+  else {
+    meEl.value = "";
+    meMsg.textContent = msg || (saved && names.length ? "請重新選擇你的名字（名單已更新）" : "");
+  }
+}
+async function loadStaff(){
+  const cached = store.get("yl_staff", []);
+  if (cached.length) renderStaff(cached);
+  const r = await get("staff");
+  const names = r && r.ok && Array.isArray(r.names) ? r.names.map(n => String(n).trim()).filter(Boolean) : null;
+  if (names && names.length){ store.set("yl_staff", names); renderStaff(names); }
+  else if (!cached.length) renderStaff([], "暫時讀不到人員名單，請確認網路後重新整理頁面。");
+  loadMeetingTotal();
+}
+meEl.addEventListener("change", () => {
+  if (STAFF.includes(meEl.value)){ store.set("yl_me", meEl.value); meMsg.textContent = ""; }
+  loadMeetingTotal();
+});
+function requireMe(msgEl){
+  const me = meEl.value;
+  if (!me || !STAFF.includes(me)){ msgEl.textContent = "請先在最上面選擇你的名字 🙏"; meEl.focus(); return null; }
+  store.set("yl_me", me);
+  return me;
+}
+
+/* ===================== 學校／班別選擇器（共用） ===================== */
+/* 學校依「筆畫」排列：先比第一個字的筆畫數；筆畫一樣時，依起筆（點、橫、直、撇）；
+   再一樣就比第二個字的筆畫。新增學校時，照筆畫插進這個清單就好；
+   沒寫進清單的學校會自動排在最後面。 */
+const SCHOOL_ORDER = [
+  "太昌",            // 4 畫（起筆橫）
+  "中正", "中城",    // 4 畫（起筆直）：正 5 畫、城 10 畫
+  "化仁",            // 4 畫（起筆撇）
+  "吉安", "光華",    // 6 畫：吉起筆橫、光起筆直
+  "忠孝", "卓楓", "佳民", // 8 畫
+  "南華",            // 9 畫
+  "富里",            // 12 畫
+  "溪口", "源城",    // 13 畫：口 3 畫、城 10 畫
+  "嘉里",            // 14 畫
+  "樂合",            // 15 畫
+  "豐裡",            // 18 畫
+  "鑄強"             // 22 畫
+];
+const schoolRank = s => { const i = SCHOOL_ORDER.indexOf(s); return i < 0 ? 999 : i; };
+const PICK_SCHOOLS = [...new Set(SCHEMA.classes.map(c => c.school))]
+  .sort((a, b) => schoolRank(a) - schoolRank(b) || a.localeCompare(b, "zh-Hant"));
+/* 班別排序：英數班（A、B、C）在前，國數班依年級（二甲、三甲、三乙…）在後 */
+const GRADE_NUM = { 一: 1, 二: 2, 三: 3, 四: 4, 五: 5, 六: 6 };
+function classKey(cls, school){
+  const rest = cls.slice(school.length);
+  return GRADE_NUM[rest[0]] ? "1" + GRADE_NUM[rest[0]] + rest.slice(1) : "0" + rest;
+}
+function classesOf(school){
+  return SCHEMA.classes.filter(c => c.school === school).map(c => c.cls)
+    .sort((a, b) => classKey(a, school).localeCompare(classKey(b, school), "zh-Hant"));
+}
+function fillClasses(p, keep){
+  const school = $(`#${p}-school`).value, sel = $(`#${p}-class`);
+  const list = school ? classesOf(school) : [];
+  sel.disabled = !school;
+  sel.innerHTML = `<option value="">${school ? "請選擇班別" : "請先選學校"}</option>` +
+    list.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join("");
+  if (keep && list.includes(keep)) sel.value = keep;
+  else if (list.length === 1) sel.value = list[0];      // 這間學校只有一班 → 直接幫你選好
+}
+function mountPicker(el){
+  const p = el.dataset.picker, opt = el.dataset.optional;
+  el.innerHTML = `
+    <div class="grid2">
+      <label class="field"><span>學校${opt ? "" : " <em>*</em>"}</span>
+        <select id="${p}-school"><option value="">請選擇</option>${PICK_SCHOOLS.map(s => `<option>${esc(s)}</option>`).join("")}</select></label>
+      <label class="field"><span>班別${opt ? "" : " <em>*</em>"}</span>
+        <select id="${p}-class" disabled><option value="">請先選學校</option></select></label>
+    </div>
+    <div class="info" id="${p}-info"></div>`;
+  const sch = $(`#${p}-school`), cls = $(`#${p}-class`);
+  sch.addEventListener("change", () => { fillClasses(p); updatePickerInfo(p); });   // 換學校 → 班別清單跟著換
+  cls.addEventListener("change", () => updatePickerInfo(p));
+}
+function readPicker(p){
+  const cls = normCls($(`#${p}-class`).value);
+  const school = $(`#${p}-school`).value;
+  const billing = classifyClass(cls);
+  return { school, cls, billing, staff: cls ? staffOfClass(cls, school) : "" };
+}
+function updatePickerInfo(p){
+  const v = readPicker(p), box = $(`#${p}-info`);
+  if (p === "c") refreshToday();
+  if (p === "l" || p === "s") updateLeaveNotice();
+  if (!v.cls){ box.innerHTML = ""; return; }
+  box.innerHTML = v.staff ? `<span class="chip">主責專員：${esc(v.staff)}</span>` : "";
+}
+function setPicker(p, school, cls){
+  cls = normCls(cls || "");
+  if (!school && cls) school = schoolOf(cls);
+  $(`#${p}-school`).value = PICK_SCHOOLS.includes(school) ? school : "";
+  fillClasses(p, cls);
+  updatePickerInfo(p);
+}
+$$("[data-picker]").forEach(mountPicker);
+
+/* ===================== 分頁切換 ===================== */
+let currentView = "clock", lastWorkView = "clock";
+const TITLES = { clock: "現場簽到退", makeup: "忘記打卡・自助補打卡", meeting: "會議簽到", leave: "請假與代課交接", gear: "教具借還", done: "完成" };
+function show(v){
+  currentView = v; if (v !== "done") lastWorkView = v;
+  $$(".view").forEach(s => s.hidden = s.id !== "v-" + v);
+  $$(".tab").forEach(t => t.setAttribute("aria-selected", t.dataset.v === v));
+  $("#pageTitle").textContent = TITLES[v];
+  const t = $(`.tab[data-v="${v}"]`); if (t) t.scrollIntoView({ inline: "center", block: "nearest" });
+  window.scrollTo(0, 0);
+}
+$$(".tab").forEach(t => t.addEventListener("click", () => show(t.dataset.v)));
+
+/* ===================== 完成頁 ===================== */
+function done(title, lines, res, icon = "✅"){
+  $("#d-icon").textContent = icon;
+  $("#d-title").textContent = title;
+  $("#d-list").innerHTML = lines.filter(Boolean).map(([k, v]) => `<li><b>${esc(k)}</b>：${esc(v)}</li>`).join("");
+  const note = $("#d-note");
+  note.textContent = res.queued ? "目前沒有網路，這筆已先存在手機，連線後會自動送出。"
+                   : res.demo ? "示範模式：這筆只存在這支手機。" : "";
+  show("done");
+}
+
+async function busy(btn, fn){
+  const old = btn.innerHTML; btn.disabled = true; btn.innerHTML = `<span class="spin">⏳</span> 送出中…`;
+  try { await fn(); } finally { btn.disabled = false; btn.innerHTML = old; }
+}
+
+/* ===================== ① 現場簽到／簽退 ===================== */
+function todayKey(){ const v = readPicker("c"); return `yl_today_${today()}_${v.cls}`; }
+function refreshToday(){
+  const r = store.get(todayKey(), {});
+  const parts = [];
+  if (r["簽到"]) parts.push(`${r["簽到"]} 已簽到`);
+  if (r["簽退"]) parts.push(`${r["簽退"]} 已簽退`);
+  $("#c-today").textContent = parts.length ? "今天：" + parts.join("，") : "今天還沒有打卡紀錄";
+}
+function clockCheck(msgEl){
+  const me = requireMe(msgEl); if (!me) return null;
+  const v = readPicker("c");
+  if (!v.cls || !v.school){ msgEl.textContent = "請先選擇學校和班別"; return null; }
+  return { me, ...v };
+}
+// 簽到
+$("#btnIn").addEventListener("click", e => {
+  const msg = $("#outMsg"); msg.textContent = "";
+  const c = clockCheck({ set textContent(t){ alertBox(t); } }); if (!c) return;
+  const r = store.get(todayKey(), {});
+  if (r["簽到"] && !confirm(`今天 ${r["簽到"]} 已經簽到過了，還要再簽一次嗎？`)) return;
+  busy(e.currentTarget, async () => {
+    const t = nowHM(), d = today();
+    const res = await post("clock", { date: d, time: t, type: "簽到", source: "現場", school: c.school, cls: c.cls,
+      billing: c.billing, staff: c.staff, teacher: c.me, term: termOf(d) });
+    store.set(todayKey(), { ...r, "簽到": t }); refreshToday();
+    done("簽到完成，上課加油！", [["班別", c.cls], ["老師", c.me], ["時間", `${d} ${t}`]], res, "🕘");
+  });
+});
+function alertBox(t){ const n = $("#c-today"); n.textContent = "⚠️ " + t; n.style.borderColor = "var(--danger)"; setTimeout(() => { n.style.borderColor = ""; refreshToday(); }, 2600); }
+
+// 開啟簽退表單
+$("#btnOut").addEventListener("click", () => {
+  const c = clockCheck({ set textContent(t){ alertBox(t); } }); if (!c) return;
+  $("#outForm").hidden = false; $("#outMsg").textContent = "";
+  $("#outForm").scrollIntoView({ behavior: "smooth" });
+});
+$("#outCancel").addEventListener("click", () => { $("#outForm").hidden = true; });
+$$('input[name="safe"]').forEach(x => x.addEventListener("change", () => $("#outMsg").textContent = ""));
+
+// 照片：在手機上先壓縮，節省流量
+let photoData = null;
+$("#photo").addEventListener("change", async e => {
+  const f = e.target.files[0]; photoData = null; const prev = $("#photoPrev");
+  if (!f){ prev.hidden = true; return; }
+  const img = await new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = URL.createObjectURL(f); });
+  const max = 1280, k = Math.min(1, max / Math.max(img.width, img.height));
+  const c = document.createElement("canvas"); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+  c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+  photoData = { name: `教室_${today()}_${nowHM().replace(":", "")}.jpg`, dataUrl: c.toDataURL("image/jpeg", 0.72) };
+  prev.src = photoData.dataUrl; prev.hidden = false;
+});
+
+// 送出簽退
+$("#outForm").addEventListener("submit", e => {
+  e.preventDefault();
+  const msg = $("#outMsg"); msg.textContent = "";
+  const c = clockCheck(msg); if (!c) return;
+  const safe = $$('input[name="safe"]');
+  if (!safe.every(x => x.checked)){ msg.textContent = "放學安全檢核三項都要勾選，才能簽退喔"; return; }
+
+  busy(e.submitter || $("#outForm button[type=submit]"), async () => {
+    const d = today(), t = nowHM();
+    const res = await post("clock", { date: d, time: t, type: "簽退", source: "現場", school: c.school, cls: c.cls,
+      billing: c.billing, staff: c.staff, teacher: c.me, term: termOf(d),
+      safety: safe.map(x => x.value), photo: photoData });
+    const r = store.get(todayKey(), {}); store.set(todayKey(), { ...r, "簽退": t }); refreshToday();
+    const hadPhoto = !!photoData;
+    // 重置表單
+    safe.forEach(x => x.checked = false);
+    $("#photo").value = ""; photoData = null; $("#photoPrev").hidden = true; $("#outForm").hidden = true;
+    done("簽退完成，辛苦了！", [["班別", c.cls], ["老師", c.me], ["時間", `${d} ${t}`], ["安全檢核", "三項皆已確認"],
+      hadPhoto && ["教室照片", res.queued ? "連線後上傳" : "已存證"]], res, "🌙");
+  });
+});
+
+/* ===================== ② 忘記打卡・補打卡 ===================== */
+$("#m-date").value = today(); $("#m-date").max = today();
+$("#makeupForm").addEventListener("submit", e => {
+  e.preventDefault();
+  const msg = $("#mMsg"); msg.textContent = "";
+  const me = requireMe(msg); if (!me) return;
+  const v = readPicker("m"), d = $("#m-date").value, t = $("#m-time").value;
+  const reason = $("#m-reason").value, note = $("#m-note").value.trim();
+  const type = $('input[name="mType"]:checked').value;
+  if (!v.cls || !v.school) return msg.textContent = "請選擇學校和班別";
+  if (!d || !t) return msg.textContent = "請填寫日期和實際時間";
+  if (d > today()) return msg.textContent = "補打卡的日期不能是未來喔";
+  if (!reason) return msg.textContent = "請選擇補打卡原因";
+  if (reason === "其他" && !note) return msg.textContent = "選「其他」時，請在補充說明寫一下原因";
+  busy(e.submitter, async () => {
+    const res = await post("clock", { date: d, time: t, type, source: "補登", school: v.school, cls: v.cls,
+      billing: v.billing, staff: v.staff, teacher: me, term: termOf(d), reason: note ? `${reason}：${note}` : reason,
+      review: "待審核" });   // 試算表「審核狀態」欄預設待審核；只有「核准」的補打卡才計入時數
+    $("#m-note").value = ""; $("#m-reason").value = ""; $("#m-time").value = "";
+    done("已送出，待專員審核", [["類型", `${type}（補登）`], ["班別", v.cls], ["時間", `${d} ${t}`], ["原因", reason],
+      ["主責專員", v.staff || "—"], ["審核狀態", "待審核（核准後才計入時數）"]], res, "🧾");
+  });
+});
+
+/* ===================== ③ 會議簽到 ===================== */
+$("#meetTypes").innerHTML = SCHEMA.meetingTypes.map((m, i) =>
+  `<label><input type="radio" name="gType" value="${m}" ${i ? "" : "checked"}><span>${m}</span></label>`).join("");
+$("#g-date").value = today();
+function meetHours(){
+  const [a, b] = [$("#g-start").value, $("#g-end").value];
+  if (!a || !b) return 0;
+  const m = (+b.slice(0, 2) * 60 + +b.slice(3)) - (+a.slice(0, 2) * 60 + +a.slice(3));
+  return Math.max(0, Math.round(m / 60 * 100) / 100);
+}
+["#g-start", "#g-end"].forEach(s => $(s).addEventListener("input", () => $("#g-hours").value = meetHours() + " 小時"));
+$("#g-hours").value = meetHours() + " 小時";
+async function loadMeetingTotal(){
+  const me = STAFF.includes(meEl.value) ? meEl.value : "", el = $("#g-total");
+  if (!me){ el.textContent = "本學期會議時數：選擇名字後顯示"; return; }
+  const term = termOf(today()), r = await get("meetingHours", { teacher: me, term });
+  el.innerHTML = r && r.ok ? `本學期（${term}）${esc(me)} 會議時數累計：<b>${r.hours}</b> 小時` : "本學期會議時數：暫時查不到";
+}
+$("#meetForm").addEventListener("submit", e => {
+  e.preventDefault();
+  const msg = $("#gMsg"); msg.textContent = "";
+  const me = requireMe(msg); if (!me) return;
+  const d = $("#g-date").value, h = meetHours(), type = $('input[name="gType"]:checked').value;
+  if (!d) return msg.textContent = "請填寫日期";
+  if (h <= 0) return msg.textContent = "結束時間要晚於開始時間喔";
+  if (h > 8) return msg.textContent = "會議時數超過 8 小時，請再確認一下時間";
+  busy(e.submitter, async () => {
+    const term = termOf(d);
+    const res = await post("meeting", { date: d, type, teacher: me, start: $("#g-start").value, end: $("#g-end").value, hours: h, term });
+    const r = await get("meetingHours", { teacher: me, term });
+    loadMeetingTotal();
+    done("會議簽到完成", [["會議", type], ["日期", d], ["時數", `${h} 小時`], r && r.ok && ["本學期累計", `${r.hours} 小時`]], res, "👥");
+  });
+});
+loadStaff();
+
+/* ===================== ④ 請假與代課交接 ===================== */
+$("#l-date").value = addDays(today(), SCHEMA.leaveNoticeDays);
+$("#l-date").addEventListener("input", updateLeaveNotice);
+function updateLeaveNotice(){
+  const el = $("#lNotice"), out = [];
+  const d = $("#l-date").value;
+  if (d){
+    const n = diffDays(today(), d);
+    if (n < 0) out.push(["bad", "請假日期已經過了，如果是事後補請假，請直接聯絡主責專員。"]);
+    else if (n < SCHEMA.leaveNoticeDays) out.push(["warn", `距離請假日只剩 ${n} 天，規定是一週前提出。還是可以送出，系統也會通知專員，請記得再打電話跟專員說一聲 🙏`]);
+  }
+  const L = readPicker("l"), S = readPicker("s");
+  if (L.staff && S.staff && L.staff !== S.staff)
+    out.push(["", `🔔 這是<b>跨專員代課</b>：請假班由「${esc(L.staff)}」負責，代課老師平常歸「${esc(S.staff)}」。送出後兩位專員都會收到通知。`]);
+  else if (L.staff) out.push(["", `送出後會通知主責專員「${esc(L.staff)}」。`]);
+  const level = out.some(o => o[0] === "bad") ? "bad" : out.some(o => o[0] === "warn") ? "warn" : "";
+  el.className = "notice " + level;
+  el.innerHTML = out.map(o => `<div>${o[1]}</div>`).join("");
+}
+updateLeaveNotice();
+$("#leaveForm").addEventListener("submit", e => {
+  e.preventDefault();
+  const msg = $("#lMsg"); msg.textContent = "";
+  const me = requireMe(msg); if (!me) return;
+  const d = $("#l-date").value, L = readPicker("l"), S = readPicker("s");
+  const type = $("#l-type").value, sub = $("#l-sub").value.trim(), hand = $("#l-hand").value.trim();
+  if (!d) return msg.textContent = "請填寫請假日期";
+  if (!L.cls || !L.school) return msg.textContent = "請選擇請假的學校和班別";
+  if (!type) return msg.textContent = "請選擇假別";
+  if (!sub) return msg.textContent = "請填寫代課老師姓名";
+  if (sub === me) return msg.textContent = "代課老師不能是自己喔";
+  if (!hand) return msg.textContent = "請寫一下交接事項，代課老師會比較安心";
+  const lead = diffDays(today(), d);
+  const cross = !!(L.staff && S.staff && L.staff !== S.staff);
+  busy(e.submitter, async () => {
+    const res = await post("leave", { leaveDate: d, school: L.school, cls: L.cls, billing: L.billing, staff: L.staff,
+      teacher: me, leaveType: type, reason: $("#l-reason").value.trim(), sub, subCls: S.cls, subStaff: S.staff,
+      cross, lateNotice: lead < SCHEMA.leaveNoticeDays, handover: hand, term: termOf(d) });
+    ["#l-type", "#l-reason", "#l-sub", "#l-hand"].forEach(s => $(s).value = ""); setPicker("s", "", "");
+    done("請假單已送出", [["請假日期", d], ["班別", L.cls], ["代課老師", sub], ["通知專員", cross ? `${L.staff}、${S.staff}（跨專員）` : (L.staff || "—")],
+      lead < SCHEMA.leaveNoticeDays && ["提醒", "未滿一週，請再電話告知專員"]], res, "📝");
+  });
+});
+
+/* ===================== ⑤ 教具借還 ===================== */
+$("#t-slot").innerHTML = SCHEMA.loans.slots.map(s => `<option>${s}</option>`).join("");
+$("#catSeg").innerHTML = Object.entries(SCHEMA.loans.types).map(([k, d], i) =>
+  `<label><input type="radio" name="cat" value="${k}" ${i ? "" : "checked"}><span>${k}<small>${d} 天</small></span></label>`).join("");
+$$('input[name="cat"]').forEach(r => r.addEventListener("change", updateDue));
+function updateDue(){
+  const cat = $('input[name="cat"]:checked').value;
+  const due = addDays(today(), SCHEMA.loans.types[cat]);
+  $("#b-due").textContent = `${due}（${SCHEMA.loans.types[cat]} 天後）`;
+}
+const boxId = () => `${$("#t-slot").value}-${$("#t-no").value.trim()}`;
+function parseBox(s){
+  const m = String(s || "").toUpperCase().match(/^([A-I])\s*-?\s*(\d{1,3})$/);
+  return m ? { slot: m[1], no: m[2] } : null;
+}
+let currentLoan = null;
+async function checkBox(){
+  const st = $("#t-status");
+  $("#borrowForm").hidden = $("#returnForm").hidden = true;
+  if (!$("#t-no").value.trim()){ st.innerHTML = `<div class="notice warn">請輸入格位編號</div>`; return; }
+  const box = boxId();
+  st.innerHTML = `<div class="status-line"><span class="spin">⏳</span> 查詢 ${box} …</div>`;
+  const r = await get("gearStatus", { box });
+  if (!r || !r.ok){ st.innerHTML = `<div class="notice bad">暫時查不到這一格的狀態，請確認網路後再試一次。</div>`; return; }
+  currentLoan = r.loan;
+  if (r.loan){
+    st.innerHTML = `<div class="status-line">📦 ${box} 目前<b>借出中</b></div>`;
+    showReturn(box, r.loan);
+  } else {
+    st.innerHTML = `<div class="status-line">✅ ${box} 目前在櫃上，可以借出</div>`;
+    $("#b-box").textContent = box; $("#borrowForm").hidden = false; updateDue();
+  }
+}
+function showReturn(box, loan){
+  $("#r-box").textContent = box;
+  const late = Math.max(0, diffDays(loan.due, today()));
+  const fee = late * SCHEMA.loans.overdueFeePerDay;
+  $("#r-loan").innerHTML = `<b>${esc(loan.item)}</b>（${esc(loan.category)}）<br>借用人：${esc(loan.borrower)}<br>借出日：${esc(loan.borrowDate)}<br>應還日：${esc(loan.due)}`;
+  const f = $("#r-fee");
+  if (late){ f.className = "notice bad"; f.innerHTML = `已逾期 <b>${late}</b> 天 × ${SCHEMA.loans.overdueFeePerDay} 元 ＝ <span class="big-num">${fee}</span> 元`; }
+  else { f.className = "notice"; f.textContent = `沒有逾期，謝謝你準時歸還 😊（還剩 ${diffDays(today(), loan.due)} 天）`; }
+  $("#returnForm").hidden = false;
+}
+$("#t-check").addEventListener("click", checkBox);
+$("#t-no").addEventListener("keydown", e => { if (e.key === "Enter"){ e.preventDefault(); checkBox(); } });
+
+$("#borrowForm").addEventListener("submit", e => {
+  e.preventDefault();
+  const msg = $("#bMsg"); msg.textContent = "";
+  const me = requireMe(msg); if (!me) return;
+  const item = $("#b-item").value.trim(), cat = $('input[name="cat"]:checked').value;
+  if (!item) return msg.textContent = "請填寫物品名稱";
+  const box = boxId(), d = today(), due = addDays(d, SCHEMA.loans.types[cat]);
+  busy(e.submitter, async () => {
+    try {
+      const res = await post("gearBorrow", { box, slot: $("#t-slot").value, no: $("#t-no").value.trim(), category: cat, item, borrower: me, borrowDate: d, due });
+      $("#b-item").value = "";
+      done("借出完成", [["櫃位", box], ["物品", `${item}（${cat}）`], ["借用人", me], ["借出日", d], ["應還日", due]], res, "🧰");
+    } catch (err){ msg.textContent = err.message; }
+  });
+});
+$("#returnForm").addEventListener("submit", e => {
+  e.preventDefault();
+  const msg = $("#rMsg"); msg.textContent = "";
+  const me = requireMe(msg); if (!me) return;
+  const box = boxId(), d = today(), cond = $("#r-cond").value, note = $("#r-note").value.trim();
+  if (cond !== "完整無缺" && !note) return msg.textContent = "有缺件或損壞時，請在備註寫一下狀況";
+  busy(e.submitter, async () => {
+    try {
+      const res = await post("gearReturn", { box, returnDate: d, returner: me, condition: cond, note });
+      const late = res.overdueDays ?? Math.max(0, diffDays(currentLoan.due, d));
+      const fee = res.fee ?? late * SCHEMA.loans.overdueFeePerDay;
+      $("#r-note").value = ""; $("#r-cond").value = "完整無缺";
+      done("歸還完成", [["櫃位", box], ["物品", currentLoan ? currentLoan.item : ""], ["歸還日", d],
+        ["逾期", late ? `${late} 天 × ${SCHEMA.loans.overdueFeePerDay} 元 ＝ ${fee} 元` : "無"], ["物品狀況", cond]], res, late ? "💰" : "🎉");
+    } catch (err){ msg.textContent = err.message; }
+  });
+});
+
+/* ===================== 網址參數直達 ===================== */
+(function route(){
+  const q = new URLSearchParams(location.search);
+  const mode = q.get("mode") || q.get("tab");
+  if (mode === "gear"){
+    show("gear");
+    const b = parseBox(q.get("box"));
+    if (b){ $("#t-slot").value = b.slot; $("#t-no").value = b.no; checkBox(); }
+  } else if (["makeup", "meeting", "leave"].includes(mode)){
+    show(mode);
+  } else {
+    show("clock");
+  }
+  const cls = q.get("class") ? normCls(q.get("class")) : "", school = normSchool(q.get("school")) || (cls ? schoolOf(cls) : "");
+  if (cls || school){
+    ["c", "m", "l"].forEach(p => setPicker(p, school, cls));
+  }
+  $("#demoBanner").hidden = !DEMO;
+  showQueue(); flushQueue();
+  window.addEventListener("online", flushQueue);
+})();
+</script>
+</body>
+</html>
