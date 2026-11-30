@@ -113,17 +113,66 @@ input:focus,select:focus,textarea:focus{outline:3px solid var(--accent); outline
 }
 [hidden]{display:none !important}
 .spin{display:inline-block; animation:sp 1s steps(8) infinite} @keyframes sp{to{transform:rotate(360deg)}}
+
+/* ===== 登入門禁畫面 ===== */
+html.locked body > *:not(#gate){ display:none !important }
+#gate{ display:none; min-height:100vh; padding:24px 16px; align-items:center; justify-content:center }
+html.locked #gate{ display:flex }
+.gate-card{ max-width:420px; width:100%; text-align:center; background:var(--panel); border:4px solid var(--line); padding:28px 22px }
+.gate-card .ico{ font-size:52px; line-height:1 }
+.gate-card h1{ font-size:21px; margin:10px 0 6px; color:var(--accent) }
+.gate-card p{ font-size:15px; line-height:1.8; margin:8px 0 }
+.gate-card .btn{ margin:16px 0 10px }
+.gate-card small{ display:block; color:var(--muted); font-size:13px; line-height:1.7 }
+.gate-card .gate-retry{ margin-top:10px; font:inherit; font-size:14px; font-weight:700; background:none; border:0; color:var(--accent); text-decoration:underline; cursor:pointer }
+.me-lock{ font-size:12px; color:var(--muted); white-space:nowrap }
 </style>
+<script>
+/* =====================================================================
+   【登入門禁】先在「課輔紀錄系統」登入，才進得了東華航空啟航站
+   - 兩個系統都在 ndhuyl.github.io 底下，課輔紀錄系統登入後會在瀏覽器記一筆「登入記號」
+     （yl-cloud-session）。這裡只「讀」這個記號，不改它、也不把它送到任何地方。
+   - 沒有登入記號 → 只顯示「請先登入」畫面。
+   - 課輔紀錄系統本身完全不用改。
+   ※ 這是入口門禁，用來擋一般誤入；打卡資料的真實性仍以專員審核為準。
+   ===================================================================== */
+const KEFU_URL = "https://ndhuyl.github.io/kefu/";
+const KEFU_SESSION_KEY = "yl-cloud-session";
+function kefuSession(){
+  for (const st of ["sessionStorage", "localStorage"]){
+    try {
+      const s = JSON.parse(window[st].getItem(KEFU_SESSION_KEY) || "null");
+      if (s && s.token && s.me && s.me.name) return { name: String(s.me.name).trim(), role: s.me.role || "", email: s.email || "" };
+    } catch (e) {}
+  }
+  return null;
+}
+window.KEFU_USER = kefuSession();
+if (!window.KEFU_USER) document.documentElement.classList.add("locked");
+</script>
 </head>
 <body>
+<!-- ===== 登入門禁：沒有在課輔紀錄系統登入時，只看得到這一塊 ===== -->
+<div id="gate">
+  <div class="gate-card">
+    <div class="ico">🔐</div>
+    <h1>請先登入</h1>
+    <p>打卡與教具借還要先用<b>課輔紀錄系統</b>登入<br>（輸入老師名冊上的 Email，收驗證碼）</p>
+    <a class="btn" href="https://ndhuyl.github.io/kefu/" target="_blank" rel="noopener">前往登入 →</a>
+    <small>登入完成後，回到這個分頁就會自動進入。<br>如果沒有自動進入，請按下面的「我已經登入了」。</small>
+    <button class="gate-retry" type="button" onclick="location.reload()">我已經登入了</button>
+  </div>
+</div>
+
 
 <header class="top">
   <div class="top-row">
-    <a class="back" href="../">← 小航站</a>
+    <a class="back" href="../">← 啟航站</a>
     <div class="title" id="pageTitle">現場簽到退 ＆ 教具借還</div>
   </div>
   <label class="me">👤 我是
     <select id="me" aria-describedby="meMsg"><option value="">名單載入中…</option></select>
+    <span class="me-lock" id="meLock" hidden>🔒 登入身分</span>
   </label>
   <div class="me-msg" id="meMsg" role="status"></div>
   <nav class="tabs" role="tablist" id="tabs">
@@ -473,6 +522,18 @@ function demoGet(action, p){
 const meEl = $("#me"), meMsg = $("#meMsg");
 let STAFF = [];
 function renderStaff(names, msg = ""){
+  /* 有登入課輔紀錄系統：名字直接用登入的名字，鎖住不能換人 */
+  const login = window.KEFU_USER && window.KEFU_USER.name;
+  if (login && !names.length) names = [login];                    // 名單暫時讀不到時，至少能用自己的名字
+  if (login && names.includes(login)){
+    STAFF = names; store.set("yl_me", login);
+    meEl.innerHTML = `<option value="${esc(login)}">${esc(login)}</option>`;
+    meEl.value = login; meEl.disabled = true; $("#meLock").hidden = false;
+    meMsg.textContent = "";
+    return;
+  }
+  meEl.disabled = false; $("#meLock").hidden = true;
+  if (login) msg = msg || `你的登入名字「${login}」不在打卡名單上，請先從選單選擇，並告訴執秘更新名單。`;
   STAFF = names;
   const saved = store.get("yl_me", "");
   meEl.innerHTML = `<option value="">${names.length ? "請選擇你的名字" : "名單載入不到"}</option>` +
@@ -887,6 +948,17 @@ $("#returnForm").addEventListener("submit", e => {
   $("#demoBanner").hidden = !DEMO;
   showQueue(); flushQueue();
   window.addEventListener("online", flushQueue);
+})();
+</script>
+<script>
+/* 登入門禁：從登入分頁回來、或另一個分頁登入完成時，自動重新檢查 */
+(function(){
+  if (window.KEFU_USER) return;
+  const recheck = () => { if (kefuSession()) location.reload(); };
+  window.addEventListener("storage", e => { if (e.key === KEFU_SESSION_KEY) recheck(); });
+  window.addEventListener("focus", recheck);
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) recheck(); });
+  window.addEventListener("pageshow", recheck);
 })();
 </script>
 </body>

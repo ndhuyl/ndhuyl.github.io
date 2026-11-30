@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>永齡希望小學東華分校｜東華小航站</title>
+<title>永齡希望小學東華分校｜東華航空啟航站</title>
 <style>
 :root{
   /* 🌿 花蓮山林綠：淺綠底、白色面板、森林綠標題列、稻穗黃點綴 */
@@ -84,7 +84,7 @@ main{max-width:1200px; margin:0 auto; padding:16px; display:grid; gap:18px}
 .war{display:grid; grid-template-columns:minmax(0,1fr) 300px; gap:16px; align-items:start}
 @media (max-width:920px){ .war{grid-template-columns:1fr} }
 .stage{overflow:hidden}
-/* 小航站上方：今天日期、星期、時間 */
+/* 啟航站上方：今天日期、星期、時間 */
 .datebar{
   display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:4px 12px;
   padding:8px 12px; background:var(--panel2); border-bottom:4px solid var(--line); font-weight:800;
@@ -324,9 +324,91 @@ footer{ color:var(--muted) }
   .pxbtn, .pxbtn.ghost{ font-size:13px; padding:4px 7px; }
   .tools{ right:8px; }
 }
+
+
+/* ===== ✈ 航班資訊看板（公告） ===== */
+.fids{ background:#1b2436; border:3px solid var(--cocoa); box-shadow:inset 0 0 0 2px #2c3a55; padding:6px 6px 4px;
+  font-family:ui-monospace,Menlo,Consolas,"Noto Sans TC",monospace; color:#ffd166 }
+.fids-head, .fids-rows li{ display:grid; grid-template-columns:4.4em 1fr 4.2em; gap:6px; align-items:center }
+.fids-head{ font-size:11px; color:#9fb0c8; letter-spacing:.08em; padding:0 4px 4px; border-bottom:2px dashed #3a4a66 }
+.fids-head span:last-child, .fids-rows .st{ text-align:center }
+.fids-rows{ list-style:none; margin:0; padding:0; min-height:calc(5 * 44px) }
+.fids-rows li{ padding:6px 4px; border-bottom:1px solid #2c3a55; font-size:13px; line-height:1.35 }
+.fids-rows li:nth-child(odd){ background:rgba(255,255,255,.03) }
+.fids-rows .tm{ color:#fff7ea; font-weight:800; font-size:12px }
+.fids-rows .no{ display:block; color:#7fd8b4; font-size:11px; font-weight:800; letter-spacing:.06em }
+.fids-rows .tx{ color:#ffd166; font-weight:700; word-break:break-word }
+.fids-rows .gt{ display:block; color:#9fb0c8; font-size:11px }
+.fids-rows .st{ font-size:12px; font-weight:900; padding:2px 0; border-radius:3px; color:#1b2436; background:#7fd8b4 }
+.fids-rows .st.boarding{ background:#ffd166; animation:fidsBlink 1.2s steps(2) infinite }
+.fids-rows .st.delayed{ background:#ff8a65 }
+.fids-rows .st.cancel{ background:#ef476f; color:#fff }
+.fids-rows .st.arrived{ background:#5a6a85; color:#dfe6ec }
+.fids-rows .st.other{ background:#9fd3f0 }
+.fids-rows li.flip{ animation:fidsFlip .35s steps(3) }
+@keyframes fidsBlink{ 50%{ opacity:.45 } }
+@keyframes fidsFlip{ 0%{ transform:scaleY(.1); opacity:.3 } 100%{ transform:none; opacity:1 } }
+.fids-foot{ display:flex; justify-content:space-between; font-size:10px; color:#9fb0c8; padding:4px 4px 0; letter-spacing:.08em }
+.fids-blink{ color:#7fd8b4; animation:fidsBlink 2s steps(2) infinite }
+@media (prefers-reduced-motion:reduce){ .fids-rows .st.boarding, .fids-blink, .fids-rows li.flip{ animation:none } }
+/* 點擊建築跳出的小卡：可以按裡面的按鈕 */
+.tip.link{ pointer-events:auto; white-space:normal; width:max-content; max-width:220px }
+.tip .tip-go{ display:inline-block; margin-top:6px; padding:3px 10px; font-weight:800; font-size:13px; text-decoration:none; color:#fff;
+  background:linear-gradient(#ffad62,#ee7f2d); border:2px solid var(--cocoa); box-shadow:0 2px 0 var(--cocoa); cursor:pointer; font-family:inherit }
+/* ===== 登入門禁畫面 ===== */
+html.locked body > *:not(#gate){ display:none !important }
+#gate{ display:none; min-height:100vh; padding:24px 16px; align-items:center; justify-content:center }
+html.locked #gate{ display:flex }
+.gate-card{ max-width:420px; width:100%; text-align:center; background:var(--cream); border:4px solid var(--cocoa);
+  box-shadow:0 6px 0 var(--cocoa); padding:28px 22px }
+.gate-card img{ height:72px; display:block; margin:0 auto 10px }
+.gate-card h1{ font-size:22px; color:var(--brick); margin:4px 0 6px; letter-spacing:.06em }
+.gate-card p{ color:var(--ink); font-size:15px; line-height:1.8; margin:8px 0 }
+.gate-card .gate-btn{ display:block; margin:18px 0 10px; padding:14px; font-size:18px; font-weight:900; text-decoration:none; color:#fff;
+  background:linear-gradient(#ffad62,#ee7f2d); border:3px solid var(--cocoa); box-shadow:0 4px 0 var(--cocoa); text-shadow:2px 2px 0 #b45318 }
+.gate-card .gate-btn:active{ transform:translateY(4px); box-shadow:none }
+.gate-card small{ display:block; color:var(--muted); font-size:13px; line-height:1.7 }
+.gate-card .gate-retry{ margin-top:10px; font:inherit; font-size:14px; font-weight:700; background:none; border:0; color:var(--brick); text-decoration:underline; cursor:pointer }
+.who-line{ text-align:center; font-size:13px; color:var(--muted); margin:2px 0 0 }
+.who-line b{ color:var(--cocoa) }
 </style>
+<script>
+/* =====================================================================
+   【登入門禁】先在「課輔紀錄系統」登入，才進得了東華航空啟航站
+   - 兩個系統都在 ndhuyl.github.io 底下，課輔紀錄系統登入後會在瀏覽器記一筆「登入記號」
+     （yl-cloud-session）。這裡只「讀」這個記號，不改它、也不把它送到任何地方。
+   - 沒有登入記號 → 只顯示「請先登入」畫面。
+   - 課輔紀錄系統本身完全不用改。
+   ※ 這是入口門禁，用來擋一般誤入；打卡資料的真實性仍以專員審核為準。
+   ===================================================================== */
+const KEFU_URL = "https://ndhuyl.github.io/kefu/";
+const KEFU_SESSION_KEY = "yl-cloud-session";
+function kefuSession(){
+  for (const st of ["sessionStorage", "localStorage"]){
+    try {
+      const s = JSON.parse(window[st].getItem(KEFU_SESSION_KEY) || "null");
+      if (s && s.token && s.me && s.me.name) return { name: String(s.me.name).trim(), role: s.me.role || "", email: s.email || "" };
+    } catch (e) {}
+  }
+  return null;
+}
+window.KEFU_USER = kefuSession();
+if (!window.KEFU_USER) document.documentElement.classList.add("locked");
+</script>
 </head>
 <body>
+<!-- ===== 登入門禁：沒有在課輔紀錄系統登入時，只看得到這一塊 ===== -->
+<div id="gate">
+  <div class="gate-card">
+    <img src="./assets/logo.png" alt="" onerror="this.remove()">
+    <h1>歡迎來到東華航空啟航站</h1>
+    <p>請先用<b>課輔紀錄系統</b>登入<br>（輸入老師名冊上的 Email，收驗證碼）</p>
+    <a class="gate-btn" href="https://ndhuyl.github.io/kefu/" target="_blank" rel="noopener">前往登入 ✈</a>
+    <small>登入完成後，回到這個分頁就會自動進入。<br>如果沒有自動進入，請按下面的「我已經登入了」。</small>
+    <button class="gate-retry" type="button" onclick="location.reload()">我已經登入了</button>
+  </div>
+</div>
+
 
 <header class="topbar">
   <div class="brand">
@@ -359,25 +441,30 @@ footer{ color:var(--muted) }
 
 <main>
   <div class="war">
-    <section class="pxbox stage" aria-label="東華小航站即時畫面">
+    <section class="pxbox stage" aria-label="東華航空啟航站即時畫面">
       <div class="datebar">
         <span class="date" id="today">📅 ---</span>
         <span class="now" id="clock">--:--</span>
       </div>
       <div class="canvas-wrap" id="wrap">
-        <canvas id="scene" width="384" height="216" role="img" aria-label="像素風東華小航站：山腳下的永齡辦公室、合作國小與野餐休憩區，小人代表課輔老師的即時狀態"></canvas>
+        <canvas id="scene" width="384" height="216" role="img" aria-label="像素風東華航空啟航站：山腳下的永齡辦公室、合作國小、飛行訓練站與野餐休憩區，小人是課輔老師的示意動畫"></canvas>
         <div class="tip" id="tip"></div>
       </div>
-      <div class="stage-foot">點一下小人可查看狀態。目前為模擬資料，之後會改接 checkin 模組的實際打卡紀錄。</div>
+      <div class="stage-foot">小人是示意動畫，不代表任何老師的實際動態。點一下永齡辦公室、合作國小或飛行訓練站看看吧 ✈</div>
     </section>
 
     <aside class="side">
-      <section class="pxbox">
-        <h2>即時狀態</h2>
-        <ul class="legend" id="legend"></ul>
+      <section class="pxbox fids-box" aria-label="航班資訊公告">
+        <h2>✈ 航班資訊</h2>
+        <div class="fids" id="fids">
+          <div class="fids-head"><span>時間</span><span>航班／公告</span><span>狀態</span></div>
+          <ul class="fids-rows" id="fidsRows"></ul>
+          <div class="fids-foot"><span id="fidsPage"></span><span class="fids-blink">● DEPARTURES</span></div>
+        </div>
       </section>
       <nav class="doors" aria-label="系統分流">
         <h2 class="doors-title">✦ 選擇你的故事 ✦</h2>
+        <p class="who-line" id="whoLine" hidden></p>
     <!-- ① 課輔紀錄系統：督導維護的獨立系統（學生資料都在那邊），這裡只放連結，不合併程式 -->
     <a class="pxbox door left" href="https://ndhuyl.github.io/kefu/">
       <div class="frame" aria-hidden="true"><div class="leaf">
@@ -593,7 +680,7 @@ $("#me .me-btn").addEventListener("click", e => { e.stopPropagation(); $("#me").
 document.addEventListener("click", () => $("#me").classList.remove("show"));   // 點其他地方就收起來
 document.addEventListener("keydown", e => { if (e.key === "Escape") $("#me").classList.remove("show"); });
 
-/* 小航站上方的日期、星期、時間（不顯示年份） */
+/* 啟航站上方的日期、星期、時間（不顯示年份） */
 const WEEK = ["日", "一", "二", "三", "四", "五", "六"];
 function tick(){
   const d = new Date();
@@ -647,7 +734,44 @@ document.querySelectorAll(".tab").forEach(t => t.addEventListener("click", () =>
   document.querySelectorAll(".pane").forEach(p => p.hidden = p.id !== t.dataset.pane);
 }));
 
-/* ===================== 像素小航站（Canvas） ===================== */
+
+/* =====================================================================
+   ✈ 航班資訊看板（首頁右上角的公告）
+   要換公告，只要改下面 FLIGHTS 這個清單，每一則一行：
+     time   ：時間（例如 "12/05 18:30"、"每週二"、"即日起"）
+     no     ：航班編號（隨意，例如 "YL101"，只是好玩）
+     text   ：公告內容（短短一句）
+     gate   ：地點或補充（可以留空 ""）
+     status ：狀態，可用：準時（照常）、登機中（進行中／報名中，會閃）、
+              延誤（延期）、取消、已抵達（已結束），也可以自己寫其他字
+   超過 5 則會自動每 6 秒翻頁。
+   ※ 這裡是公開網頁，請不要放老師姓名、學生資料等個資。
+   ===================================================================== */
+const FLIGHTS = [
+  { time: "每週二",   no: "YL101", text: "團隊會議（中午）",                gate: "",          status: "準時"   },
+  { time: "即日起",   no: "YL115", text: "115-2 課輔老師招募：故事，未完待續", gate: "",          status: "登機中" },
+  { time: "每月",     no: "YL080", text: "數學月檢測（80 分及格）",          gate: "",          status: "準時"   },
+  { time: "隨時",     no: "YL007", text: "請假請於一週前提出",               gate: "簽到退頁",  status: "準時"   },
+  { time: "籌備中",   no: "YL200", text: "飛行訓練站：課輔老師培訓資料",     gate: "首頁右側",  status: "延誤"   },
+];
+(function fidsBoard(){
+  const box = $("#fidsRows"); if (!box) return;
+  const ST = { "準時": "", "登機中": "boarding", "延誤": "delayed", "取消": "cancel", "已抵達": "arrived" };
+  const PER = 5, pages = Math.max(1, Math.ceil(FLIGHTS.length / PER));
+  let page = 0;
+  function render(){
+    const list = FLIGHTS.slice(page * PER, page * PER + PER);
+    box.innerHTML = list.map(f => `<li class="flip">
+      <span class="tm">${esc(f.time)}</span>
+      <span><span class="no">${esc(f.no)}</span><span class="tx">${esc(f.text)}</span>${f.gate ? `<span class="gt">📍 ${esc(f.gate)}</span>` : ""}</span>
+      <span class="st ${f.status in ST ? ST[f.status] : "other"}">${esc(f.status)}</span></li>`).join("");
+    $("#fidsPage").textContent = pages > 1 ? `PAGE ${page + 1}/${pages}` : "";
+  }
+  render();
+  if (pages > 1) setInterval(() => { if (!document.hidden){ page = (page + 1) % pages; render(); } }, 6000);
+})();
+
+/* ===================== 像素啟航站（Canvas） ===================== */
 const W = 384, H = 216;
 const cv = $("#scene"), ctx = cv.getContext("2d");
 ctx.imageSmoothingEnabled = false;
@@ -890,7 +1014,7 @@ const bg = document.createElement("canvas"); bg.width = W; bg.height = H;
   r(160, 131, 1, 1, "#ef8fa8"); r(162, 131, 1, 1, "#ef8fa8"); r(161, 132, 1, 1, "#4a2a1a");
   r(252, 132, 1, 1, "#ffd166"); r(254, 132, 1, 1, "#ffd166"); r(253, 133, 1, 1, "#4a2a1a");
 
-  // 右側草地：只留最右邊幾棵樹，空出來的地方是施工中的新大樓
+  // 右側草地：只留最右邊幾棵樹，中間是飛行訓練站
   const pine = (x, y) => {
     r(x + 4, y + 13, 3, 5, "#5a3b22");
     for (let k = 0; k < 4; k++){
@@ -902,43 +1026,42 @@ const bg = document.createElement("canvas"); bg.width = W; bg.height = H;
   [[352, 104], [368, 116], [356, 130], [372, 138]].forEach(([x, y]) => pine(x, y));
   [[348, 156], [366, 150], [376, 158]].forEach(([x, y], k) => { r(x, y, 1, 1, ["#ffd166", "#ffffff", "#ef8fa8"][k % 3]); });
 
-  // 🚧 施工中：新大樓（灰色鋼筋水泥骨架＋鷹架＋黃色吊車＋圍籬＋三角錐）
-  r(276, 150, 66, 3, "#8d6b43");                                   // 翻開的泥土地
-  for (let x = 277; x < 341; x += 4) r(x, 151, 2, 1, "#a8845a");
-  // 骨架：三層樓板＋柱子，最上層還沒蓋完
-  [[280, 150], [280, 138], [280, 126]].forEach(([x, y], i) => {
-    r(x, y, 46 - (i === 2 ? 14 : 0), 2, "#9aa3ad"); r(x, y + 1, 46 - (i === 2 ? 14 : 0), 1, "#7d858e");
-  });
-  [281, 293, 305, 317].forEach((x, k) => {
-    const top = k === 3 ? 128 : 116;
-    r(x, top, 3, 150 - top, "#b4bcc4"); r(x + 2, top, 1, 150 - top, "#8a929a");
-    if (top === 116) { r(x, 113, 1, 3, "#5a4a42"); r(x + 2, 112, 1, 4, "#5a4a42"); }   // 冒出來的鋼筋
-  });
-  r(280, 114, 34, 2, "#9aa3ad");
-  // 鷹架（橘色斜撐）
-  for (let k = 0; k < 10; k++){ r(326 + (k % 2), 118 + k * 3, 1, 3, "#e8892f"); }
-  r(325, 116, 1, 34, "#e8892f"); r(329, 116, 1, 34, "#e8892f");
-  [120, 132, 144].forEach(y => r(325, y, 5, 1, "#e8892f"));
-  // 吊車（黃色塔身＋吊臂＋吊鉤，吊著一根鋼樑）
-  r(336, 82, 4, 68, "#4a2a1a"); r(337, 82, 2, 68, "#f2c14e");
-  for (let y = 84; y < 150; y += 4) r(337 + ((y / 4) % 2), y, 1, 1, "#4a2a1a");
-  r(298, 80, 52, 3, "#4a2a1a"); r(299, 81, 50, 1, "#f2c14e");
-  for (let x = 300; x < 348; x += 3) r(x, 80, 1, 1, "#f2c14e");
-  r(344, 83, 6, 4, "#5a6470");                                      // 配重
-  r(333, 76, 8, 4, "#4a2a1a"); r(334, 77, 6, 2, "#9fd3f0");         // 駕駛室
-  r(304, 83, 1, 22, "#2d2d3a");                                     // 吊索
-  r(302, 105, 5, 2, "#2d2d3a"); r(296, 107, 18, 2, "#c94b3b");      // 吊鉤＋鋼樑
-  // 圍籬：橘白相間＋中間的施工告示牌
-  for (let x = 274, k = 0; x < 344; x += 6, k++) { r(x, 144, 6, 6, k % 2 ? "#ff8a3d" : "#ffffff"); r(x, 144, 6, 1, "#4a2a1a"); r(x, 146, 6, 1, k % 2 ? "#ffffff" : "#ff8a3d"); }
-  r(274, 150, 70, 1, "#4a2a1a");
-  r(301, 136, 16, 11, "#4a2a1a"); r(302, 137, 14, 9, "#f2c14e");    // 告示牌
-  for (let i = 0; i < 4; i++) r(303 + i * 4, 144, 2, 2, "#4a2a1a"); // 黑黃警示條紋
-  r(305, 139, 1, 3, "#4a2a1a"); r(304, 139, 3, 1, "#4a2a1a");       // 小鐵鎚圖示
-  r(310, 139, 3, 1, "#4a2a1a"); r(311, 139, 1, 4, "#4a2a1a");       // 小扳手圖示
-  r(308, 147, 2, 4, "#5a3b22");
-  // 三角錐
-  const cone2 = (x, y) => { r(x + 2, y, 1, 1, "#ff8a3d"); r(x + 1, y + 1, 3, 1, "#ffffff"); r(x + 1, y + 2, 3, 1, "#ff8a3d"); r(x, y + 3, 5, 1, "#ff8a3d"); r(x - 1, y + 4, 7, 1, "#2d2d3a"); };
-  cone2(268, 147); cone2(345, 147); cone2(352, 160);
+  // 🛫 飛行訓練站：圓拱機棚（課輔老師培訓）＋塔台＋前方小跑道
+  const O = "#4a2a1a";
+  // 前方停機坪／小跑道
+  r(268, 150, 80, 5, O); r(268, 151, 80, 3, "#6b7480");
+  for (let x = 271; x < 345; x += 9) r(x, 152, 5, 1, "#ffffff");
+  // 機棚：圓拱屋頂（波浪鐵皮）
+  for (let x = 278; x <= 322; x++){
+    const h = Math.round(12 * Math.sqrt(Math.max(0, 1 - ((x - 300) / 22.5) ** 2)));
+    const top = 128 - h;
+    r(x, top, 1, 1, O);
+    r(x, top + 1, 1, 128 - top - 1, (x - 278) % 4 === 0 ? "#a9c6d8" : (x - 278) % 4 === 3 ? "#5f7f96" : "#7fa1b8");
+  }
+  r(278, 127, 45, 1, O);
+  // 屋頂中央的紙飛機標誌
+  r(296, 118, 9, 1, "#ffffff"); r(298, 119, 7, 1, "#ffffff"); r(300, 120, 5, 1, "#dfe6ec"); r(301, 117, 3, 1, "#eef3f6");
+  // 牆面與招牌帶
+  r(278, 128, 45, 22, O); r(279, 128, 43, 22, "#efe6d2"); r(279, 128, 2, 22, "#fff7ea"); r(319, 128, 3, 22, "#d8ccb2");
+  r(281, 129, 39, 4, "#2F7D4A"); r(281, 129, 39, 1, "#3f9a5f");
+  for (let x = 284; x < 318; x += 4) r(x, 130, 2, 2, "#F2C14E");
+  // 大門：上半打開看得到裡面的小飛機，下半是捲門
+  r(286, 135, 29, 15, O);
+  r(287, 136, 27, 6, "#2d2d3a");
+  r(296, 139, 9, 2, "#e9e2d0"); r(299, 137, 2, 2, "#c9452f"); r(303, 138, 1, 3, "#c9452f");   // 棚內小飛機
+  for (let y = 142; y < 150; y++) r(287, y, 27, 1, y % 2 ? "#b4bcc4" : "#8a929a");
+  // 側窗
+  [[281, 138], [317, 138]].forEach(([x, y]) => { r(x, y, 4, 4, O); r(x + 1, y + 1, 2, 2, "#9fd3f0"); });
+  // 塔台：塔身＋玻璃駕駛艙＋紅色屋頂＋天線
+  r(327, 104, 10, 46, O); r(328, 104, 8, 46, "#e6dfcc"); r(334, 104, 2, 46, "#c8bea6");
+  [112, 122, 132, 142].forEach(y => { r(330, y, 4, 3, O); r(331, y + 1, 2, 1, "#9fd3f0"); });
+  r(323, 94, 18, 11, O); r(324, 95, 16, 9, "#9fd3f0");
+  r(325, 96, 3, 1, "#ffffff"); r(325, 97, 1, 2, "#ffffff");
+  for (let x = 328; x < 340; x += 4) r(x, 95, 1, 9, "#4a6a7a");
+  r(321, 92, 22, 3, O); r(322, 92, 20, 2, "#c9452f");
+  r(331, 85, 1, 7, "#5a6470"); r(330, 84, 3, 2, "#ff5a4a");
+  // 三角錐換成跑道旁的指示燈
+  [[270, 149], [346, 149], [262, 149]].forEach(([x, y]) => { r(x, y, 2, 2, O); r(x, y, 1, 1, "#ffd166"); });
 
   // 野餐休憩區
   r(183, 185, 50, 18, "#4a2a1a");                                    // 紅白格子野餐墊
@@ -1013,8 +1136,6 @@ const bg = document.createElement("canvas"); bg.width = W; bg.height = H;
   for (let i = 1; i < 15; i++){ const w = 6 + i * 3, x0 = 196 - Math.floor(w / 2); r(x0, 96 + i, 2, 1, "#f08066"); }
   r(189, 144, 5, 8, "#e9d3a2"); r(198, 144, 5, 8, "#e9d3a2");
   [181, 192, 203].forEach(x => { r(x + 1, 120, 1, 1, "#ffffff"); r(x + 2, 121, 1, 1, "#e9f6fb"); });
-  // 施工中：骨架受光面
-  [281, 293, 305].forEach(x => r(x, 116, 1, 34, "#dfe4e8"));
   // 餐車：駕駛座反光
   [272, 309, 346].forEach(x => { r(x + 25, 187, 2, 1, "#ffffff"); r(x + 25, 188, 1, 1, "#ffffff"); });
   // 餐車前的小桌子
@@ -1025,7 +1146,7 @@ const bg = document.createElement("canvas"); bg.width = W; bg.height = H;
 const wrap = $("#wrap");
 [
   ["永齡辦公室", 62, 88], ["合作國小", 196, 72], ["野餐休憩區", 206, 212],
-  ["🚧 新大樓興建中", 312, 70], ["行動餐車區", 324, 212]
+  ["🛫 飛行訓練站", 306, 70], ["行動餐車區", 324, 212]
 ].forEach(([t, x, y]) => {
   const el = document.createElement("div");
   el.className = "zlabel"; el.textContent = t;
@@ -1092,7 +1213,7 @@ function chibiSprite(s, shirt, helmet){
   if (pack){ fill(4, 11, "#6b4423"); fill(4, 12, "#6b4423"); }                                  // 背包肩帶
   chibiCache.set(key, c); return c;
 }
-/* 🛵 機車族：每 3 個小人有 1 個騎機車，換地點時會騎上步道、沿路騎過去，到了再下車 */
+/* ✈️ 小飛機族：每 3 個小人有 2 個開小飛機。換地點時先走到步道、在步道上開小飛機滑行過去，在步道下飛機再走過去（小飛機只在路上開，不會開上草地，也不會飛起來） */
 const SCOOTER = ["#ef476f", "#4fc3f7", "#ffd166", "#f4f4f4", "#9b7fd4"];
 const ROAD_Y = 171;   // 步道中間的高度
 const keys = Object.keys(STATUS);
@@ -1121,14 +1242,21 @@ function changeStatus(s){
   s.status = opts[Math.floor(Math.random() * opts.length)];
   s.since = new Date();
   placeIn(s, false);
-  if (s.rider && Math.abs(s.tx - s.x) > 20 && onRoad() < MAX_ON_ROAD){   // 機車族：先騎上步道 → 沿步道騎 → 再騎到目的地（路上滿 3 台就用走的）
+  s.route = [];
+  if (s.ride){                                                    // 正在步道上開飛機：先沿步道開到新目的地的正前方，下飛機再走過去
+    s.route = [[s.tx, s.ty, false]];
+    s.ty = ROAD_Y;
+    return;
+  }
+  if (s.rider && Math.abs(s.tx - s.x) > 20 && onRoad() < MAX_ON_ROAD){   // 小飛機族：先走到步道 → 上飛機沿步道滑行 → 在步道下飛機 → 走到目的地（路上滿 3 台就全程用走的）
     s.model = randModel();
-    s.route = [[s.tx, ROAD_Y], [s.tx, s.ty]];
-    s.tx = s.x; s.ty = ROAD_Y; s.ride = true;
+    s.route = [[s.tx, ROAD_Y, true], [s.tx, s.ty, false]];       // 第三格：這一段要不要開飛機
+    s.tx = s.x; s.ty = ROAD_Y; s.ride = false;
   }
 }
 
-function renderLegend(){
+function renderLegend(){        // 「即時狀態」面板已換成航班資訊看板，這裡保留空殼，不再顯示人數
+  if (!$("#legend")) return;
   const cnt = {}; keys.forEach(k => cnt[k] = 0); sprites.forEach(s => cnt[s.status]++);
   $("#legend").innerHTML = keys.map(k =>
     `<li><span class="sw" style="background:${STATUS[k].color}"></span>${STATUS[k].label}<span class="n">${cnt[k]}</span><span class="bar"><i style="width:${Math.round(cnt[k] / sprites.length * 100)}%;background:${STATUS[k].color}"></i></span></li>`).join("");
@@ -1146,67 +1274,68 @@ function drawSprite(s, t){
   R(x - 2, y - 25, 5, 5, "#4a2a1a"); R(x - 1, y - 24, 3, 3, col); R(x - 1, y - 24, 1, 1, "#ffffff");
 }
 
-/* ---- 騎機車的小人（面向行進方向） ---- */
-/* ---- 🛵 四款機車（面向右邊，預先畫好＋可可色外框） ---- */
+/* ---- 開小飛機的小人（面向行進方向）：小飛機只在步道上「滑行」，不會飛起來 ---- */
+/* ---- ✈️ 五款圓胖小客機（面向右邊，預先畫好＋可可色外框）；body 是尾翼與彩帶顏色，helmet／visor 是駕駛戴的飛行帽與護目鏡 ---- */
 const SCOOTERS = [
-  { name: "復古偉士牌", helmet: "#fff7ea", visor: "#9ff5cf" },
-  { name: "城市電動車", helmet: "#4f8fd0", visor: "#2d2d3a" },
-  { name: "小狼打檔車", helmet: "#d24a36", visor: "#2d2d3a" },
-  { name: "外送小綿羊", helmet: "#f2c14e", visor: "#2d2d3a" },
-  { name: "粉紅花籃車", helmet: "#ef8fa8", visor: "#9ff5cf" }
+  { name: "紅色教練機",   body: "#d24a36", hi: "#f07a5f", lo: "#a8352a", stripe: "#fff7ea", helmet: "#fff7ea", visor: "#9ff5cf" },
+  { name: "天空藍小飛機", body: "#4f8fd0", hi: "#8fc0ec", lo: "#356fa8", stripe: "#ffffff", helmet: "#4f8fd0", visor: "#2d2d3a" },
+  { name: "向日葵小飛機", body: "#f2c14e", hi: "#ffe08a", lo: "#c9a33a", stripe: "#c9452f", helmet: "#d24a36", visor: "#2d2d3a" },
+  { name: "薄荷綠小飛機", body: "#7fd8b4", hi: "#c4f5e0", lo: "#4fae8c", stripe: "#2f7d4a", helmet: "#f2c14e", visor: "#2d2d3a" },
+  { name: "櫻花粉小飛機", body: "#f7a8b8", hi: "#ffd3dc", lo: "#d98096", stripe: "#fff7ea", helmet: "#ef8fa8", visor: "#9ff5cf" }
 ];
-SCOOTERS.forEach((m, k) => {
+SCOOTERS.forEach(m => {
+  /* 圓胖客機造型：白色機身、圓圓的大機頭＋深色駕駛艙窗、一排小窗戶、彩色尾翼與主翼 */
   const c = document.createElement("canvas"); c.width = 30; c.height = 18;
   const g = c.getContext("2d"), p = (x, y, w, h, col) => { g.fillStyle = col; g.fillRect(x + 2, y + 2, w, h); };
-  const wheel = (cx, cy, rad = 3) => { for (let y = -rad; y <= rad; y++) for (let x = -rad; x <= rad; x++){ const d = x * x + y * y;
-    if (d <= rad * rad + 1) p(cx + x, cy + y, 1, 1, d <= 1 ? "#cfd6de" : d <= 3 ? "#8a929a" : "#2d2d3a"); } };
-  if (k === 0){          // 復古偉士牌：薄荷綠圓屁股、奶油色座墊、圓頭燈
-    p(1, 5, 11, 6, "#9ff5cf"); p(2, 4, 8, 1, "#9ff5cf"); p(1, 5, 11, 1, "#d6fff0"); p(1, 10, 11, 1, "#62c9a3");
-    p(3, 3, 7, 2, "#f3e3c3"); p(3, 3, 7, 1, "#fff7ea");
-    p(11, 9, 6, 2, "#62c9a3"); p(16, 1, 3, 10, "#9ff5cf"); p(16, 1, 1, 10, "#d6fff0"); p(18, 1, 1, 10, "#62c9a3");
-    p(15, 0, 6, 1, "#cfd6de"); p(20, 1, 2, 2, "#fff3b0"); p(0, 6, 2, 3, "#d24a36");
-    wheel(5, 12); wheel(19, 12);
-  } else if (k === 1){   // 城市電動車：白色流線車身＋藍色線條＋LED 燈
-    p(0, 5, 15, 5, "#f4f4f4"); p(1, 4, 12, 1, "#f4f4f4"); p(0, 7, 15, 1, "#4f8fd0"); p(0, 9, 15, 1, "#c9d2d8");
-    p(2, 3, 9, 2, "#2d2d3a"); p(2, 3, 9, 1, "#5a5a6a");
-    p(12, 9, 5, 2, "#c9d2d8"); p(16, 2, 3, 9, "#f4f4f4"); p(17, 3, 1, 7, "#4f8fd0"); p(15, 1, 5, 1, "#2d2d3a"); p(19, 4, 2, 1, "#bfeee0");
-    p(0, 5, 1, 2, "#ef476f");
-    wheel(4, 12); wheel(19, 12);
-  } else if (k === 2){   // 小狼打檔車：紅色車架、銀色引擎、前面竹籃
-    p(2, 5, 9, 2, "#d24a36"); p(2, 5, 9, 1, "#f07a5f"); p(10, 5, 2, 5, "#d24a36"); p(11, 3, 6, 2, "#d24a36"); p(16, 3, 2, 8, "#8a929a");
-    p(2, 3, 8, 2, "#2d2d3a"); p(7, 8, 5, 3, "#9aa3ad"); p(7, 8, 5, 1, "#cfd6de"); p(0, 4, 3, 1, "#5a636c");
-    p(15, 1, 4, 1, "#cfd6de"); p(18, 3, 5, 4, "#c9915a"); p(18, 3, 5, 1, "#a8743f"); p(19, 5, 1, 1, "#a8743f"); p(21, 5, 1, 1, "#a8743f");
-    p(21, 1, 2, 2, "#fff3b0");
-    wheel(4, 12, 4); wheel(19, 12, 4);
-  } else if (k === 4){   // 粉紅花籃車：粉紅圓車身、奶油座墊、前面花籃
-    p(1, 5, 12, 5, "#f7a8b8"); p(2, 4, 9, 1, "#f7a8b8"); p(1, 5, 12, 1, "#ffd3dc"); p(1, 9, 12, 1, "#d98096");
-    p(3, 3, 8, 2, "#f3e3c3"); p(3, 3, 8, 1, "#fff7ea");
-    p(12, 9, 5, 2, "#d98096"); p(16, 2, 3, 9, "#f7a8b8"); p(16, 2, 1, 9, "#ffd3dc"); p(15, 1, 5, 1, "#cfd6de"); p(14, 0, 1, 2, "#cfd6de");
-    p(19, 3, 5, 4, "#c9915a"); p(19, 3, 5, 1, "#a8743f"); p(20, 2, 1, 1, "#ffffff"); p(22, 2, 1, 1, "#ffd166"); p(21, 1, 1, 1, "#ef476f");
-    wheel(5, 12); wheel(19, 12);
-  } else {               // 外送小綿羊：黃色車身＋後面的置物箱
-    p(1, 5, 12, 5, "#f2c14e"); p(1, 5, 12, 1, "#ffe08a"); p(1, 9, 12, 1, "#c9a33a");
-    p(3, 3, 8, 2, "#5a4636"); p(0, -1, 6, 5, "#5a636c"); p(0, -1, 6, 1, "#8a929a"); p(2, 1, 2, 1, "#f2c14e");
-    p(12, 9, 5, 2, "#c9a33a"); p(16, 2, 3, 9, "#f2c14e"); p(16, 2, 1, 9, "#ffe08a"); p(15, 1, 5, 1, "#2d2d3a"); p(19, 3, 2, 2, "#fff3b0");
-    wheel(5, 12); wheel(19, 12);
-  }
+  const row = (y, x0, x1, col) => p(x0, y, x1 - x0 + 1, 1, col);
+  const W1 = "#fbfbf7", W2 = "#e6eaee", W3 = "#c3cbd4";
+  // 尾翼（彩色，往上翹）
+  row(-1, 2, 3, m.body); row(0, 2, 4, m.body); row(1, 2, 5, m.body); row(2, 2, 6, m.body); row(3, 2, 7, m.body);
+  row(-1, 2, 2, m.hi); row(0, 2, 2, m.hi); row(1, 2, 2, m.hi);
+  // 機身：圓胖膠囊，機頭特別圓、特別大
+  row(3, 6, 21, W1);
+  row(4, 3, 23, W1);
+  row(5, 2, 24, W1);
+  row(6, 2, 25, W1);
+  row(7, 2, 26, W1);
+  row(8, 2, 26, W1);
+  row(9, 2, 26, W2);
+  row(10, 3, 25, W2);
+  row(11, 4, 24, W3);
+  row(12, 7, 21, W3);
+  row(4, 6, 20, "#ffffff");                                              // 機背受光
+  // 機頭的深色駕駛艙窗（大大的、像眼睛一樣明顯）
+  row(4, 20, 22, "#2d3a5a"); row(5, 20, 24, "#2d3a5a"); row(6, 20, 25, "#2d3a5a"); row(7, 21, 25, "#3d5078");
+  p(21, 5, 1, 1, "#9fd3f0"); p(23, 5, 1, 1, "#9fd3f0"); p(22, 6, 1, 1, "#9fd3f0"); p(24, 6, 1, 1, "#9fd3f0");                  // 玻璃反光
+  p(26, 8, 1, 1, "#ffd166");                                             // 機鼻小燈
+  // 一排小窗戶
+  for (let x = 7; x <= 19; x += 3) p(x, 7, 2, 1, "#5a7aa8");
+  // 機身彩帶（顏色跟尾翼一樣）＋機尾的彩色收尾
+  row(9, 4, 22, m.body); row(10, 5, 9, m.lo);
+  // 水平尾翼
+  row(6, 0, 3, m.lo); row(7, 0, 2, m.lo);
+  // 主翼：從機身中間往前下方伸出來，翼尖有小燈
+  row(10, 11, 18, m.hi); row(11, 12, 20, m.body); row(12, 14, 21, m.lo);
+  p(21, 12, 1, 1, "#ef476f");
+  // 起落架＋輪子（在步道上滑行）
+  p(8, 12, 1, 1, "#5a636c"); p(20, 12, 1, 1, "#5a636c");
+  [[8, 14], [20, 14]].forEach(([cx, cy]) => { row(cy - 1, cx - 1, cx + 1, "#2d2d3a"); row(cy, cx - 1, cx + 1, "#2d2d3a"); p(cx, cy - 1, 1, 1, "#cfd6de"); });
   m.img = withOutline(c, "#4a2a1a");
 });
 const riderCache = new Map();
-function riderChibi(s, shirt){                                   // 騎車時一律戴安全帽（飛行員戴原本的飛行帽）
+function riderChibi(s, shirt){                                   // 開小飛機時一律戴飛行帽（飛行員戴原本的飛行帽）
   const key = s.id + shirt + "r" + s.model; if (riderCache.has(key)) return riderCache.get(key);
   const m = SCOOTERS[s.model];
   const look = [...s.look];
   const img = chibiSprite({ ...s, look, id: s.id + 1000 + s.model * 100 }, shirt, s.pilot ? null : m);
   riderCache.set(key, img); return img;
 }
-function drawScooterRider(x, y, dir, model, chibiImg, pants, shoe, t){
-  const bump = Math.floor(t / 160) % 2;
-  R(x - 11, y + 1, 23, 2, "rgba(74,42,26,.3)");                                 // 影子
+function drawScooterRider(x, y, dir, model, chibiImg, pants, shoe, t){   // 現在是「開小飛機」：在步道上滑行
+  const bump = Math.floor(t / 200) % 2 ? 0 : (Math.floor(t / 400) % 3 === 0 ? 1 : 0);   // 滑行時輕輕顛簸
+  R(x - 14, y + 1, 29, 2, "rgba(74,42,26,.3)");                                 // 影子
   ctx.save(); ctx.translate(x, y); if (dir < 0) ctx.scale(-1, 1);
-  ctx.drawImage(chibiImg, 0, 0, 16, 15, -9, -24 - bump, 16, 15);              // 坐在座墊上（頭＋上半身）
-  R(-2, -9 - bump, 6, 2, pants); R(3, -8 - bump, 2, 3, pants); R(3, -5 - bump, 3, 1, shoe);   // 彎起來的腳
-  ctx.drawImage(SCOOTERS[model].img, -14, -18 - bump);                          // 機車
+  ctx.drawImage(chibiImg, 0, 0, 16, 15, -9, -27 - bump, 16, 15);              // 坐在機背上（頭＋上半身露出來）
+  ctx.drawImage(SCOOTERS[model].img, -14, -18 - bump);                          // 小飛機
   ctx.restore();
   return bump;
 }
@@ -1214,12 +1343,12 @@ function drawRider(s, t){
   const x = Math.round(s.x), y = Math.round(s.y), col = STATUS[s.status].color;
   const bump = drawScooterRider(x, y, s.dir, s.model, riderChibi(s, col), PANTS[s.id % PANTS.length], SHOES[s.id % SHOES.length], t);
   // 頭上狀態寶石
-  R(x - 3, y - 31 - bump, 5, 5, "#4a2a1a"); R(x - 2, y - 30 - bump, 3, 3, col); R(x - 2, y - 30 - bump, 1, 1, "#ffffff");
+  R(x - 3, y - 34 - bump, 5, 5, "#4a2a1a"); R(x - 2, y - 33 - bump, 3, 3, col); R(x - 2, y - 33 - bump, 1, 1, "#ffffff");
   if (s === selected){ R(x - 12, y + 3, 25, 1, "#ffd166"); }
 }
 
-/* ---- 🛵 路過的機車：沿著步道一路騎過去，消失在畫面外（像飛機那樣） ---- */
-const MAX_ON_ROAD = 3;                                         // 路上同時最多 3 台機車
+/* ---- ✈️ 路過的小飛機：沿著步道一路滑行過去，消失在畫面外 ---- */
+const MAX_ON_ROAD = 3;                                         // 路上同時最多 3 台小飛機
 const SHIRTS = ["#ee7f2d", "#5f8f9b", "#c9452f", "#7fb85a", "#8a6ab0", "#e8a23a"];
 const passers = [];
 let passerTimer = 3000;
@@ -1384,7 +1513,7 @@ function drawBiplane(t, dt){
   if (f === 0){ C(X, cy - 19, 2, 38, "#4a2a1a"); C(X, cy - 18, 1, 36, "#d9b47a"); C(X, cy - 18, 2, 3, "#d24a36"); C(X, cy + 15, 2, 3, "#d24a36"); }
   else if (f === 1){ C(X, cy - 9, 2, 18, "#4a2a1a"); C(X, cy - 8, 1, 16, "#d9b47a"); }
   else { for (let y = -18; y < 18; y++) if (y % 2) C(X + (y % 4 === 1 ? 1 : 0), cy + y, 1, 1, "rgba(255,255,255,.75)"); }
-  // ---- 整台旋轉後畫到小航站 ----
+  // ---- 整台旋轉後畫到啟航站 ----
   const pivX = 50, pivY = 35;
   ctx.save(); ctx.imageSmoothingEnabled = false;
   ctx.translate(px + pivX, py + pivY); ctx.rotate(TILT); ctx.drawImage(comp, -pivX, -pivY); ctx.restore();
@@ -1411,9 +1540,9 @@ function drawWindsock(t){                                       // 永齡辦公�
 
 /* ---- 主迴圈 ---- */
 /* 省電設定：每秒只畫 15 次（像素風本來就一格一格動，看起來沒差）；
-   小航站滑出畫面、或切到別的分頁時，動畫完全暫停 */
+   啟航站滑出畫面、或切到別的分頁時，動畫完全暫停 */
 const FRAME_MS = 1000 / 15;
-const WALK_SPEED = 0.013, RIDE_SPEED = 0.038;   // 走路／騎車速度（每毫秒幾格，數字越小越慢）
+const WALK_SPEED = 0.013, RIDE_SPEED = 0.038;   // 走路／小飛機滑行速度（每毫秒幾格，數字越小越慢）
 let last = performance.now(), running = false;
 function frame(t){
   if (!running) return;
@@ -1429,15 +1558,18 @@ function frame(t){
       s.x += dx / d * v; s.y += dy / d * v;
       if (Math.abs(dx) > 0.3) s.dir = dx > 0 ? 1 : -1;
     }
-    else if (s.route.length){ [s.tx, s.ty] = s.route.shift(); }
-    else if (s.ride){ s.ride = false; s.idle = rnd(1500, 4000); if (s === selected) showTip(s); }   // 到了，下車
+    else if (s.route.length){                          // 下一段路：在步道上才上／下飛機
+      const n = s.route.shift(); s.tx = n[0]; s.ty = n[1];
+      if (n.length > 2 && s.ride !== n[2]){ s.ride = n[2]; s.idle = rnd(1500, 4000); if (s === selected) showTip(s); }
+    }
+    else if (s.ride){ s.ride = false; s.idle = rnd(1500, 4000); if (s === selected) showTip(s); }   // 到了，下飛機
     else if ((s.idle -= dt) < 0){                      // 原地閒晃
       const z = ZONES[STATUS[s.status].zone];
-      if (s.rider && Math.random() < 0.25 && onRoad() < MAX_ON_ROAD){   // 🛵 機車族出門兜一圈再回來
+      if (s.rider && Math.random() < 0.25 && onRoad() < MAX_ON_ROAD){   // ✈️ 開小飛機出門兜一圈再回來
         s.model = randModel();
         const back = [s.x, s.y], far = Math.round(rnd(10, W - 10));
-        s.route = [[far, ROAD_Y], [back[0], ROAD_Y], back];
-        s.tx = s.x; s.ty = ROAD_Y; s.ride = true; s.idle = rnd(1500, 4000);
+        s.route = [[far, ROAD_Y, true], [back[0], ROAD_Y, true], [back[0], back[1], false]];
+        s.tx = s.x; s.ty = ROAD_Y; s.ride = false; s.idle = rnd(1500, 4000);
         continue;
       }
       s.tx = Math.max(z.x0, Math.min(z.x1, s.x + rnd(-14, 14)));
@@ -1466,22 +1598,42 @@ function toCanvas(e){
 }
 function showTip(s){
   const st = STATUS[s.status];
-  tip.innerHTML = `<b>${esc(s.name)}（${s.look[0]}老師）${s.ride ? "　🛵 騎車移動中" : ""}</b>狀態：<span style="color:${st.color}">${st.label}</span><br>主責專員：${esc(s.staff)}<br>更新：${hhmm(s.since)}`;
+  tip.innerHTML = `<b>${esc(s.name)}（${s.look[0]}老師）${s.ride ? "　✈️ 開小飛機移動中" : ""}</b>狀態：<span style="color:${st.color}">${st.label}</span><br>主責專員：${esc(s.staff)}<br>更新：${hhmm(s.since)}`;
   tip.style.display = "block"; moveTip(s);
 }
 function moveTip(s){
   tip.style.left = (s.x / W * 100) + "%";
   tip.style.top = ((s.y - 15) / H * 100) + "%";
 }
+/* 點建築物：跳出小卡（小人是純動畫，點了不顯示任何狀態）
+   要改連結或文字，改下面 SPOTS 就好；範圍是畫布上的座標（寬 384 × 高 216） */
+const SPOTS = [
+  { name: "🏢 永齡辦公室", desc: "教具借還、A～I 教具櫃", x0: 8,   x1: 112, y0: 84, y1: 152, tipX: 60,  tipY: 92,
+    go: "前往教具借還 →", href: "./checkin/?mode=gear" },
+  { name: "🏫 合作國小",   desc: "合作國小、班別與主責專員", x0: 124, x1: 266, y0: 62, y1: 152, tipX: 196, tipY: 76,
+    go: "查看國小資訊 →", act: () => { const t = document.querySelector('.tab[data-pane="pStaff"]'); if (t) t.click(); $("#dlgRef").showModal(); } },
+  { name: "🛫 飛行訓練站", desc: "課輔老師培訓資料<br>籌備中，敬請期待 ✈", x0: 266, x1: 348, y0: 82, y1: 156, tipX: 262, tipY: 96 }
+];
+/* 小卡放在建築上方；太靠上或太靠邊時自動挪進畫面裡，手機上也不會被切掉 */
+function placeTip(cx, cy){
+  tip.style.display = "block"; tip.style.transform = "none";
+  const ww = wrap.clientWidth, wh = wrap.clientHeight, tw = tip.offsetWidth, th = tip.offsetHeight;
+  const px = cx / W * ww, py = cy / H * wh;
+  let left = Math.min(Math.max(4, px - tw / 2), ww - tw - 4);
+  let top = py - th - 8;
+  if (top < 4) top = Math.min(py + 8, wh - th - 4);
+  tip.style.left = left + "px"; tip.style.top = Math.max(4, top) + "px";
+}
 cv.addEventListener("click", e => {
   const p = toCanvas(e);
-  let best = null, bd = 9;
-  for (const s of sprites){
-    const d = Math.hypot(p.x - s.x, p.y - (s.y - 6));
-    if (d < bd){ bd = d; best = s; }
-  }
-  selected = best;
-  if (best) showTip(best); else tip.style.display = "none";
+  selected = null;
+  const sp = SPOTS.find(z => p.x >= z.x0 && p.x <= z.x1 && p.y >= z.y0 && p.y <= z.y1);
+  if (!sp){ tip.style.display = "none"; tip.classList.remove("link"); return; }
+  tip.innerHTML = `<b>${sp.name}</b>${sp.desc}` + (sp.href ? `<br><a class="tip-go" href="${sp.href}">${sp.go}</a>`
+                 : sp.act ? `<br><button class="tip-go" type="button" id="tipAct">${sp.go}</button>` : "");
+  tip.classList.toggle("link", !!(sp.href || sp.act));
+  placeTip(sp.tipX, sp.tipY);
+  if (sp.act) $("#tipAct").onclick = ev => { ev.stopPropagation(); tip.style.display = "none"; sp.act(); };
 });
 
 renderLegend();
@@ -1491,6 +1643,29 @@ if ("IntersectionObserver" in window){
   new IntersectionObserver(es => es.forEach(e => e.isIntersecting ? startScene() : stopScene())).observe(cv);
 } else startScene();
 document.addEventListener("visibilitychange", () => { if (document.hidden) stopScene(); });
+</script>
+<script>
+/* 登入門禁：從登入分頁回來、或另一個分頁登入完成時，自動重新檢查 */
+(function(){
+  if (window.KEFU_USER) return;
+  const recheck = () => { if (kefuSession()) location.reload(); };
+  window.addEventListener("storage", e => { if (e.key === KEFU_SESSION_KEY) recheck(); });
+  window.addEventListener("focus", recheck);
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) recheck(); });
+  window.addEventListener("pageshow", recheck);
+})();
+</script>
+<script>
+/* 顯示目前登入的人（名字來自課輔紀錄系統的登入記號） */
+(function(){
+  const u = window.KEFU_USER, el = document.getElementById("whoLine");
+  if (!u || !el) return;
+  const role = u.role === "teacher" ? "課輔老師" : "專職人員";
+  el.innerHTML = "";
+  el.append("已登入：");
+  const b = document.createElement("b"); b.textContent = u.name; el.append(b, `（${role}）`);
+  el.hidden = false;
+})();
 </script>
 </body>
 </html>
