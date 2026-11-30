@@ -448,20 +448,27 @@ class AppError extends Error {}
 /* ===================== 與後端溝通 ===================== */
 const DEMO = !API_URL;
 
+/* 暫時性的問題（後端忙碌、有人正在存檔）：不算失敗，先存在手機、幾秒後自動重送 */
+const RETRYABLE = /忙碌|稍後再試|正在存檔|busy|timeout|逾時|Service invoked too many times/i;
+function enqueue(payload){
+  const q = store.get("yl_queue", []);
+  if (!q.some(x => x.id === payload.id)) q.push(payload);      // 同一筆只排一次（後端也會用 ID 擋重複）
+  store.set("yl_queue", q); showQueue(); scheduleFlush();
+}
 async function post(action, data){
   const payload = { action, data, id: uid(), sentAt: new Date().toISOString() };
   if (DEMO) return demoPost(payload);
+  let j;
   try {
     const r = await fetch(API_URL, { method: "POST", body: JSON.stringify(payload) }); // text/plain，避免跨網域預檢
-    const j = await r.json();
-    if (!j.ok) throw new AppError(j.error || "伺服器沒有接受這筆資料");
-    return j;
+    j = await r.json();
   } catch (e) {
-    if (e instanceof AppError) throw e;
-    const q = store.get("yl_queue", []); q.push(payload); store.set("yl_queue", q);  // 沒網路先存起來
-    showQueue();
+    enqueue(payload);                                            // 沒網路 → 先存起來
     return { ok: true, queued: true };
   }
+  if (j.ok) return j;
+  if (RETRYABLE.test(j.error || "")){ enqueue(payload); return { ok: true, queued: true, busy: true }; }
+  throw new AppError(j.error || "伺服器沒有接受這筆資料");
 }
 async function get(action, params = {}){
   if (DEMO) return demoGet(action, params);
@@ -470,24 +477,43 @@ async function get(action, params = {}){
     return await r.json();
   } catch { return null; }
 }
+let flushing = false, flushTimer = null;
+function scheduleFlush(){                                        // 5～12 秒後重送（錯開時間，避免大家同時擠進來）
+  if (flushTimer || DEMO) return;
+  flushTimer = setTimeout(() => { flushTimer = null; flushQueue(); }, 5000 + Math.random() * 7000);
+}
 async function flushQueue(){
-  if (DEMO) return;
+  if (DEMO || flushing) return;
   const q = store.get("yl_queue", []); if (!q.length) return;
+  flushing = true;
   const left = [], failed = store.get("yl_failed", []);
-  for (const p of q){
-    try {
-      const r = await fetch(API_URL, { method: "POST", body: JSON.stringify(p) });
-      const j = await r.json();
-      if (!j.ok) failed.push({ ...p, error: j.error });   // 伺服器拒收（例如重複借出）就不再重送
-    } catch { left.push(p); }                              // 還是沒網路 → 下次再試
-  }
-  store.set("yl_queue", left); store.set("yl_failed", failed.slice(-20)); showQueue();
+  try {
+    for (const p of q){
+      try {
+        const r = await fetch(API_URL, { method: "POST", body: JSON.stringify(p) });
+        const j = await r.json();
+        if (j.ok) continue;
+        if (RETRYABLE.test(j.error || "")) left.push(p);             // 還在忙 → 等一下再送
+        else failed.push({ ...p, error: j.error, at: new Date().toISOString() });   // 伺服器拒收（例如重複借出）就不再重送
+      } catch { left.push(p); }                                    // 還是沒網路 → 下次再試
+    }
+    // 送的過程中又有新的排進來，也要留著
+    const now = store.get("yl_queue", []);
+    now.forEach(x => { if (!q.some(y => y.id === x.id)) left.push(x); });
+    store.set("yl_queue", left); store.set("yl_failed", failed.slice(-20));
+  } finally { flushing = false; }
+  showQueue();
+  if (left.length) scheduleFlush();
 }
 function showQueue(){
   const q = store.get("yl_queue", []);
   const b = $("#queueBanner");
-  b.hidden = !q.length;
-  b.innerHTML = `📶 有 <b>${q.length}</b> 筆資料還沒送出（剛才可能沒有網路），恢復連線後會自動補送。`;
+  const f = store.get("yl_failed", []).filter(x => !x.seen);
+  b.hidden = !q.length && !f.length;
+  b.innerHTML = (q.length ? `📶 有 <b>${q.length}</b> 筆資料等待送出（網路不穩或系統忙碌），會自動補送，<b>不用再按一次</b>。` : "")
+    + (f.length ? `${q.length ? "<br>" : ""}⚠️ 有 <b>${f.length}</b> 筆沒有送成功：${esc(f[f.length - 1].error || "")}　請聯絡主責專員。<button type="button" id="failOk" class="btn ghost sm" style="display:inline-flex;width:auto;margin:6px 0 0">知道了</button>` : "");
+  const ok = $("#failOk");
+  if (ok) ok.onclick = () => { store.set("yl_failed", store.get("yl_failed", []).map(x => ({ ...x, seen: true }))); showQueue(); };
 }
 
 /* ---- 示範模式：在手機本機模擬後端行為 ---- */
@@ -674,14 +700,20 @@ function done(title, lines, res, icon = "✅"){
   $("#d-title").textContent = title;
   $("#d-list").innerHTML = lines.filter(Boolean).map(([k, v]) => `<li><b>${esc(k)}</b>：${esc(v)}</li>`).join("");
   const note = $("#d-note");
-  note.textContent = res.queued ? "目前沒有網路，這筆已先存在手機，連線後會自動送出。"
+  note.textContent = res.busy ? "系統現在有點忙，這筆已先存在手機，幾秒後會自動送出，不用再按一次 🙏"
+                   : res.queued ? "目前沒有網路，這筆已先存在手機，連線後會自動送出。"
                    : res.demo ? "示範模式：這筆只存在這支手機。" : "";
   show("done");
 }
 
-async function busy(btn, fn){
+async function busy(btn, fn, onErr){
   const old = btn.innerHTML; btn.disabled = true; btn.innerHTML = `<span class="spin">⏳</span> 送出中…`;
-  try { await fn(); } finally { btn.disabled = false; btn.innerHTML = old; }
+  try { await fn(); }
+  catch (err){                                                   // 沒送成功一定要說清楚，避免老師以為已經打卡
+    const m = "沒有送成功：" + (err && err.message || err) + "（請截圖給主責專員）";
+    if (onErr) onErr(m); else alert(m);
+  }
+  finally { btn.disabled = false; btn.innerHTML = old; }
 }
 
 /* ===================== ① 現場簽到／簽退 ===================== */
@@ -711,7 +743,7 @@ $("#btnIn").addEventListener("click", e => {
       billing: c.billing, staff: c.staff, teacher: c.me, term: termOf(d) });
     store.set(todayKey(), { ...r, "簽到": t }); refreshToday();
     done("簽到完成，上課加油！", [["班別", c.cls], ["老師", c.me], ["時間", `${d} ${t}`]], res, "🕘");
-  });
+  }, alertBox);
 });
 function alertBox(t){ const n = $("#c-today"); n.textContent = "⚠️ " + t; n.style.borderColor = "var(--danger)"; setTimeout(() => { n.style.borderColor = ""; refreshToday(); }, 2600); }
 
@@ -757,7 +789,7 @@ $("#outForm").addEventListener("submit", e => {
     $("#photo").value = ""; photoData = null; $("#photoPrev").hidden = true; $("#outForm").hidden = true;
     done("簽退完成，辛苦了！", [["班別", c.cls], ["老師", c.me], ["時間", `${d} ${t}`], ["安全檢核", "三項皆已確認"],
       hadPhoto && ["教室照片", res.queued ? "連線後上傳" : "已存證"]], res, "🌙");
-  });
+  }, m => $("#outMsg").textContent = m);
 });
 
 /* ===================== ② 忘記打卡・補打卡 ===================== */
@@ -781,7 +813,7 @@ $("#makeupForm").addEventListener("submit", e => {
     $("#m-note").value = ""; $("#m-reason").value = ""; $("#m-time").value = "";
     done("已送出，待專員審核", [["類型", `${type}（補登）`], ["班別", v.cls], ["時間", `${d} ${t}`], ["原因", reason],
       ["主責專員", v.staff || "—"], ["審核狀態", "待審核（核准後才計入時數）"]], res, "🧾");
-  });
+  }, m => $("#mMsg").textContent = m);
 });
 
 /* ===================== ③ 會議簽到 ===================== */
@@ -816,7 +848,7 @@ $("#meetForm").addEventListener("submit", e => {
     const r = await get("meetingHours", { teacher: me, term });
     loadMeetingTotal();
     done("會議簽到完成", [["會議", type], ["日期", d], ["時數", `${h} 小時`], r && r.ok && ["本學期累計", `${r.hours} 小時`]], res, "👥");
-  });
+  }, m => $("#gMsg").textContent = m);
 });
 loadStaff();
 
@@ -861,7 +893,7 @@ $("#leaveForm").addEventListener("submit", e => {
     ["#l-type", "#l-reason", "#l-sub", "#l-hand"].forEach(s => $(s).value = ""); setPicker("s", "", "");
     done("請假單已送出", [["請假日期", d], ["班別", L.cls], ["代課老師", sub], ["通知專員", cross ? `${L.staff}、${S.staff}（跨專員）` : (L.staff || "—")],
       lead < SCHEMA.leaveNoticeDays && ["提醒", "未滿一週，請再電話告知專員"]], res, "📝");
-  });
+  }, m => $("#lMsg").textContent = m);
 });
 
 /* ===================== ⑤ 教具借還 ===================== */
@@ -963,6 +995,7 @@ $("#returnForm").addEventListener("submit", e => {
   $("#demoBanner").hidden = !DEMO;
   showQueue(); flushQueue();
   window.addEventListener("online", flushQueue);
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) flushQueue(); });
 })();
 </script>
 <script>
