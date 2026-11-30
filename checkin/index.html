@@ -292,7 +292,7 @@ if (!window.KEFU_USER) document.documentElement.classList.add("locked");
 
       <h3>代課老師</h3>
       <label class="field"><span>代課老師姓名 <em>*</em></span><input id="l-sub"></label>
-      <p class="muted" style="margin-top:-4px">如果代課老師平常帶別的班，請一併填寫，系統會判斷是否需要通知兩位專員。</p>
+      <p class="muted" style="margin-top:-4px">如果代課老師平常帶別的班，請一併填寫，系統會標示是否為跨專員代課。</p>
       <div data-picker="s" data-optional="1"></div>
       <label class="field"><span>交接事項 <em>*</em></span><textarea id="l-hand" placeholder="進度、作業、要注意的學生（請用座號）、教具放哪裡…"></textarea></label>
 
@@ -861,12 +861,12 @@ function updateLeaveNotice(){
   if (d){
     const n = diffDays(today(), d);
     if (n < 0) out.push(["bad", "請假日期已經過了，如果是事後補請假，請直接聯絡主責專員。"]);
-    else if (n < SCHEMA.leaveNoticeDays) out.push(["warn", `距離請假日只剩 ${n} 天，規定是一週前提出。還是可以送出，系統也會通知專員，請記得再打電話跟專員說一聲 🙏`]);
+    else if (n < SCHEMA.leaveNoticeDays) out.push(["warn", `距離請假日只剩 ${n} 天，規定是一週前提出。還是可以送出，但系統不會寄信通知，請記得再打電話跟專員說一聲 🙏`]);
   }
   const L = readPicker("l"), S = readPicker("s");
   if (L.staff && S.staff && L.staff !== S.staff)
-    out.push(["", `🔔 這是<b>跨專員代課</b>：請假班由「${esc(L.staff)}」負責，代課老師平常歸「${esc(S.staff)}」。送出後兩位專員都會收到通知。`]);
-  else if (L.staff) out.push(["", `送出後會通知主責專員「${esc(L.staff)}」。`]);
+    out.push(["", `🔔 這是<b>跨專員代課</b>：請假班由「${esc(L.staff)}」負責，代課老師平常歸「${esc(S.staff)}」。送出後請<b>主動告知兩位專員</b>（系統不會寄信通知）。`]);
+  else if (L.staff) out.push(["", `主責專員是「${esc(L.staff)}」，專員會在系統查看請假單（系統不會寄信通知）。`]);
   const level = out.some(o => o[0] === "bad") ? "bad" : out.some(o => o[0] === "warn") ? "warn" : "";
   el.className = "notice " + level;
   el.innerHTML = out.map(o => `<div>${o[1]}</div>`).join("");
@@ -891,7 +891,7 @@ $("#leaveForm").addEventListener("submit", e => {
       teacher: me, leaveType: type, reason: $("#l-reason").value.trim(), sub, subCls: S.cls, subStaff: S.staff,
       cross, lateNotice: lead < SCHEMA.leaveNoticeDays, handover: hand, term: termOf(d) });
     ["#l-type", "#l-reason", "#l-sub", "#l-hand"].forEach(s => $(s).value = ""); setPicker("s", "", "");
-    done("請假單已送出", [["請假日期", d], ["班別", L.cls], ["代課老師", sub], ["通知專員", cross ? `${L.staff}、${S.staff}（跨專員）` : (L.staff || "—")],
+    done("請假單已送出", [["請假日期", d], ["班別", L.cls], ["代課老師", sub], ["主責專員", cross ? `${L.staff}、${S.staff}（跨專員，請主動告知兩位）` : (L.staff || "—")],
       lead < SCHEMA.leaveNoticeDays && ["提醒", "未滿一週，請再電話告知專員"]], res, "📝");
   }, m => $("#lMsg").textContent = m);
 });
