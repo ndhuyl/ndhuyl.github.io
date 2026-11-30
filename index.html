@@ -355,6 +355,27 @@ footer{ color:var(--muted) }
 .tip.link{ pointer-events:auto; white-space:normal; width:max-content; max-width:220px }
 .tip .tip-go{ display:inline-block; margin-top:6px; padding:3px 10px; font-weight:800; font-size:13px; text-decoration:none; color:#fff;
   background:linear-gradient(#ffad62,#ee7f2d); border:2px solid var(--cocoa); box-shadow:0 2px 0 var(--cocoa); cursor:pointer; font-family:inherit }
+
+/* ===== 手機版：動畫畫面拉大、航班看板縮小（2026-11-30 依執秘標註） ===== */
+@media (max-width:640px){
+  main{ padding:14px 6px 12px; gap:12px }
+  .stage{ padding:6px }
+  .datebar{ margin:0 0 6px; padding:4px 10px }
+  .canvas-wrap{ border-width:3px; box-shadow:none }
+  .stage-foot{ margin-top:6px; font-size:11.5px; padding:4px 8px; line-height:1.5 }
+  .fids-box{ padding:8px 8px !important }
+  .fids-box h2{ font-size:14px; padding:2px 0; margin-bottom:6px }
+  .fids{ padding:4px 4px 2px; border-width:2px }
+  .fids-head, .fids-rows li{ grid-template-columns:3.6em 1fr 3.6em; gap:4px }
+  .fids-head{ font-size:10px; padding:0 2px 3px }
+  .fids-rows{ min-height:calc(3 * 36px) }
+  .fids-rows li{ padding:4px 2px; font-size:12px; line-height:1.3 }
+  .fids-rows .tm{ font-size:11px }
+  .fids-rows .no{ font-size:10px }
+  .fids-rows .gt{ font-size:10px }
+  .fids-rows .st{ font-size:11px; padding:1px 0 }
+  .fids-foot{ font-size:9px; padding-top:2px }
+}
 /* ===== 登入門禁畫面 ===== */
 html.locked body > *:not(#gate){ display:none !important }
 #gate{ display:none; min-height:100vh; padding:24px 16px; align-items:center; justify-content:center }
@@ -450,7 +471,7 @@ if (!window.KEFU_USER) document.documentElement.classList.add("locked");
       </button>
       <div class="me-tip" id="meTip" role="tooltip"></div>
     </div>
-    <button class="pxbtn ghost" type="button" data-open="dlgRef">📖 分校快查</button>
+    <button class="pxbtn ghost" type="button" id="logoutBtn" title="登出（課輔紀錄系統也會一起登出）">🚪 登出</button>
   </div>
 </header>
 
@@ -759,7 +780,7 @@ document.querySelectorAll(".tab").forEach(t => t.addEventListener("click", () =>
      gate   ：地點或補充（可以留空 ""）
      status ：狀態，可用：準時（照常）、登機中（進行中／報名中，會閃）、
               延誤（延期）、取消、已抵達（已結束），也可以自己寫其他字
-   超過 5 則會自動每 6 秒翻頁。
+   電腦一頁 5 則、手機一頁 3 則，超過會自動每 6 秒翻頁。
    ※ 這裡是公開網頁，請不要放老師姓名、學生資料等個資。
    ===================================================================== */
 const FLIGHTS = [
@@ -772,7 +793,8 @@ const FLIGHTS = [
 (function fidsBoard(){
   const box = $("#fidsRows"); if (!box) return;
   const ST = { "準時": "", "登機中": "boarding", "延誤": "delayed", "取消": "cancel", "已抵達": "arrived" };
-  const PER = 5, pages = Math.max(1, Math.ceil(FLIGHTS.length / PER));
+  const PER = matchMedia("(max-width:640px)").matches ? 3 : 5;   // 手機一頁 3 則、電腦 5 則
+  const pages = Math.max(1, Math.ceil(FLIGHTS.length / PER));
   let page = 0;
   function render(){
     const list = FLIGHTS.slice(page * PER, page * PER + PER);
@@ -1696,6 +1718,14 @@ document.addEventListener("visibilitychange", () => { if (document.hidden) stopS
   const b = document.createElement("b"); b.textContent = u.name || u.email || "已登入"; el.append(b, u.name ? `（${role}）` : "");
   el.hidden = false;
 })();
+</script>
+<script>
+/* 登出：清掉課輔紀錄系統的登入記號（兩個系統用同一個登入，所以會一起登出），回到登入畫面 */
+document.getElementById("logoutBtn").addEventListener("click", () => {
+  if (!confirm("確定要登出嗎？\n（課輔紀錄系統也會一起登出）")) return;
+  for (const st of [localStorage, sessionStorage]) { try { st.removeItem(KEFU_SESSION_KEY); } catch (e) {} }
+  location.reload();
+});
 </script>
 </body>
 </html>
