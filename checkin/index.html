@@ -126,6 +126,19 @@ html.locked #gate{ display:flex }
 .gate-card small{ display:block; color:var(--muted); font-size:13px; line-height:1.7 }
 .gate-card .gate-retry{ margin-top:10px; font:inherit; font-size:14px; font-weight:700; background:none; border:0; color:var(--accent); text-decoration:underline; cursor:pointer }
 .me-lock{ font-size:12px; color:var(--muted); white-space:nowrap }
+
+/* 登入框：直接嵌入課輔紀錄系統（督導的系統）的登入頁 */
+#gate{ padding:12px }
+.gate-wrap{ width:100%; max-width:560px; display:flex; flex-direction:column; gap:10px }
+.gate-head{ display:flex; align-items:center; gap:12px; background:var(--panel); border:4px solid var(--line); padding:12px 14px }
+.gate-head .ico{ font-size:36px; line-height:1 }
+.gate-head h1{ font-size:19px; margin:0 0 2px; color:var(--accent) }
+.gate-head p{ margin:0; font-size:14px }
+.gate-frame{ border:4px solid var(--line); background:#0f1115; height:min(600px, calc(100vh - 170px)); min-height:420px }
+.gate-frame iframe{ display:block; width:100%; height:100%; border:0 }
+.gate-help{ text-align:center; color:var(--muted); font-size:13px; line-height:1.8 }
+.gate-help a{ color:var(--accent); font-weight:700 }
+.gate-help .gate-retry{ margin:0; font-size:13px }
 </style>
 <script>
 /* =====================================================================
@@ -142,7 +155,8 @@ function kefuSession(){
   for (const st of ["sessionStorage", "localStorage"]){
     try {
       const s = JSON.parse(window[st].getItem(KEFU_SESSION_KEY) || "null");
-      if (s && s.token && s.me && s.me.name) return { name: String(s.me.name).trim(), role: s.me.role || "", email: s.email || "" };
+      // 有登入記號（token）就算登入；名字有時要等課輔紀錄系統同步後才會寫進來，所以名字可以先是空的
+      if (s && s.token) return { name: String((s.me && s.me.name) || "").trim(), role: (s.me && s.me.role) || "", email: s.email || "" };
     } catch (e) {}
   }
   return null;
@@ -154,13 +168,14 @@ if (!window.KEFU_USER) document.documentElement.classList.add("locked");
 <body>
 <!-- ===== 登入門禁：沒有在課輔紀錄系統登入時，只看得到這一塊 ===== -->
 <div id="gate">
-  <div class="gate-card">
-    <div class="ico">🔐</div>
-    <h1>請先登入</h1>
-    <p>打卡與教具借還要先用<b>課輔紀錄系統</b>登入<br>（輸入老師名冊上的 Email，收驗證碼）</p>
-    <a class="btn" href="https://ndhuyl.github.io/kefu/" target="_blank" rel="noopener">前往登入 →</a>
-    <small>登入完成後，回到這個分頁就會自動進入。<br>如果沒有自動進入，請按下面的「我已經登入了」。</small>
-    <button class="gate-retry" type="button" onclick="location.reload()">我已經登入了</button>
+  <div class="gate-wrap">
+    <div class="gate-head">
+      <div class="ico">🔐</div>
+      <div><h1>請先登入</h1><p>用永齡課輔系統登入後，會自動進入打卡頁</p></div>
+    </div>
+    <div class="gate-frame" id="gateFrame"></div>
+    <small class="gate-help">登入框沒有出現？<a href="https://ndhuyl.github.io/kefu/" target="_blank" rel="noopener">點這裡另開登入頁</a>，登入後回到這裡按
+      <button class="gate-retry" type="button" onclick="location.reload()">我已經登入了</button></small>
   </div>
 </div>
 
@@ -342,7 +357,7 @@ if (!window.KEFU_USER) document.documentElement.classList.add("locked");
    ① 部署 Code.gs 後，把「網路應用程式網址」貼在下面引號中。
       留空白 = 示範模式（資料只存在本機，方便先試用）。
    ===================================================================== */
-const API_URL = "https://script.google.com/macros/s/AKfycbyaVqhnktc_edYECsQ2-Tjwn0bivvSBKJbMiulcpSaVGzCEL3E5xjgrWYpDLIBh6Tga/exec";
+const API_URL = "https://script.google.com/macros/s/AKfycbxIIU1cH0OUwsGMM_eMHXeDFBPo0kg37p0FE-F88OHuqN7RkGhjUIt8-6Muw36J-1s0/exec";  // 公用帳號（superndhuyl）的 Apps Script，2026-11-30 搬家
 
 /* =====================================================================
    【全系統共用資料結構 SCHEMA】（與 ../index.html 同一份，修改時一起更新）
@@ -951,14 +966,29 @@ $("#returnForm").addEventListener("submit", e => {
 })();
 </script>
 <script>
-/* 登入門禁：從登入分頁回來、或另一個分頁登入完成時，自動重新檢查 */
+/* 登入門禁：沒登入時，在最前面嵌入課輔紀錄系統的登入頁（督導的系統，原封不動）。
+   登入成功後瀏覽器會出現登入記號，這裡一偵測到就自動進入。
+   已經登入的人完全不會載入登入頁，不會增加負擔。 */
 (function(){
   if (window.KEFU_USER) return;
-  const recheck = () => { if (kefuSession()) location.reload(); };
+  const box = document.getElementById("gateFrame");
+  if (box){
+    const f = document.createElement("iframe");
+    f.src = "/kefu/"; f.title = "永齡課輔系統登入"; f.setAttribute("allow", "clipboard-write");
+    box.appendChild(f);
+  }
+  let done = false;
+  const recheck = () => {
+    if (done || !kefuSession()) return;
+    done = true;
+    if (box) box.innerHTML = "";          // 收起登入框（停止載入課輔紀錄系統的其他資料）
+    location.reload();
+  };
   window.addEventListener("storage", e => { if (e.key === KEFU_SESSION_KEY) recheck(); });
   window.addEventListener("focus", recheck);
   document.addEventListener("visibilitychange", () => { if (!document.hidden) recheck(); });
   window.addEventListener("pageshow", recheck);
+  setInterval(recheck, 800);               // 備援：每 0.8 秒看一次有沒有登入
 })();
 </script>
 </body>
