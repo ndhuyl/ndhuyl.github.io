@@ -402,11 +402,13 @@ html.locked #gate{ display:flex }
 .who-in b{ color:var(--brick) }
 .who-in[hidden]{ display:none !important }
 @media (max-width:640px){
-  .who-in{ font-size:12px; padding:1px 8px }
+  /* 手機：名字放在登出按鈕正上方（右側一欄），不會壓到副標題 */
+  .tools{ flex-direction:column; align-items:flex-end; gap:6px }
+  .who-in{ font-size:12px; padding:1px 8px; max-width:110px; overflow:hidden; text-overflow:ellipsis }
   .who-in .who-pre, .who-in .who-role{ display:none }
   .who-in::before{ content:"👤 " }
 }
-@media (max-width:380px){ .who-in::before{ content:"" } .who-in{ padding:1px 6px } }
+
 .doors{ margin-top:0 }
 .who-line{ text-align:center; font-size:13px; color:var(--muted); margin:2px 0 0 }
 .who-line b{ color:var(--cocoa) }
