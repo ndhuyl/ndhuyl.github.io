@@ -139,7 +139,7 @@ h2{font-size:15px; margin:0 0 8px; letter-spacing:.03em}
 /* ===== 兩扇大門 ===== */
 .doors-title{text-align:center; margin:2px 0 0; font-size:16px; letter-spacing:.08em; color:var(--head)}
 .doors{display:grid; grid-template-columns:1fr; gap:12px}
-@media (max-width:920px) and (min-width:641px){ .doors{grid-template-columns:1fr 1fr} .doors-title{grid-column:1 / -1} .door.ref{grid-column:1 / -1} }
+@media (max-width:920px) and (min-width:641px){ .doors{grid-template-columns:1fr 1fr} .doors-title, .who-line{grid-column:1 / -1} .door.ref, .door.staff{grid-column:1 / -1} }
 .door{
   display:flex; gap:14px; align-items:center; padding:12px; text-decoration:none;
   transition:transform .12s steps(2);
@@ -390,6 +390,7 @@ html.locked #gate{ display:flex }
 .gate-card .gate-btn:active{ transform:translateY(4px); box-shadow:none }
 .gate-card small{ display:block; color:var(--muted); font-size:13px; line-height:1.7 }
 .gate-card .gate-retry{ margin-top:10px; font:inherit; font-size:14px; font-weight:700; background:none; border:0; color:var(--brick); text-decoration:underline; cursor:pointer }
+.door[hidden]{display:none !important}
 .who-line{ text-align:center; font-size:13px; color:var(--muted); margin:2px 0 0 }
 .who-line b{ color:var(--cocoa) }
 
@@ -555,6 +556,23 @@ if (!window.KEFU_USER) document.documentElement.classList.add("locked");
         <div class="go">打開 ▶</div><div class="hearts">♥♥♥♥♥</div>
       </div>
     </button>
+    <!-- ④ 專員工作區：只有專職人員（課輔紀錄系統裡不是「課輔老師」身分）才看得到 -->
+    <a class="pxbox door staff" href="./staff/" id="staffDoor" hidden>
+      <div class="frame" aria-hidden="true"><div class="leaf">
+          <svg class="plaque" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true">
+            <rect x="0" y="1" width="12" height="10" fill="#1F3326"/><rect x="1" y="2" width="10" height="8" fill="#fff7ea"/>
+            <rect x="2" y="3" width="2" height="2" fill="#4CAF6A"/><rect x="5" y="3" width="2" height="2" fill="#4CAF6A"/><rect x="8" y="3" width="2" height="2" fill="#F2B33D"/>
+            <rect x="2" y="6" width="2" height="2" fill="#D9534F"/><rect x="5" y="6" width="2" height="2" fill="#4CAF6A"/><rect x="8" y="6" width="2" height="2" fill="#CFC6BA"/>
+            <rect x="4" y="11" width="4" height="1" fill="#1F3326"/>
+          </svg>
+        </div></div>
+      <div class="txt">
+        <h3>專員工作區</h3>
+        <p>到班狀況燈號：哪一班老師到了、誰還沒簽退，一眼看清楚（專職人員限定）</p>
+        <div class="go">進入 ▶</div><div class="hearts">♥♥♥♥♥</div>
+        <div class="path">./staff/</div>
+      </div>
+    </a>
       </nav>
     </aside>
   </div>
@@ -1717,6 +1735,9 @@ document.addEventListener("visibilitychange", () => { if (document.hidden) stopS
   el.append("已登入：");
   const b = document.createElement("b"); b.textContent = u.name || u.email || "已登入"; el.append(b, u.name ? `（${role}）` : "");
   el.hidden = false;
+  // 專員工作區的門：專職人員才顯示（真正的資料保護在專員工作區那邊另外把關）
+  const door = document.getElementById("staffDoor");
+  if (door && u.role && u.role !== "teacher") door.hidden = false;
 })();
 </script>
 <script>

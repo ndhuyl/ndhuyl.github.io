@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>專員工作區｜東華航空啟航站</title>
+<style>
+:root{
+  --paper:#FBF5E9; --card:#FFFDF8; --cocoa:#6B4A3A; --cocoa2:#8A6A58; --apricot:#F4C9A0;
+  --orange:#E8833A; --brick:#B5523B; --sage:#8FB39A; --sage-d:#4E7A5C; --water:#9CC9DC;
+  --ink:#3A2A22; --ink2:#7A6558; --line:#E6D8C4;
+  --g:#4CAF6A; --g-bg:#E5F4E8; --g-t:#256B3A;
+  --y:#F2B33D; --y-bg:#FDF1D8; --y-t:#8A5A08;
+  --r:#D9534F; --r-bg:#FBE4E2; --r-t:#9A2A26;
+  --n:#CFC6BA; --n-bg:#F1ECE4; --n-t:#7A6E62;
+  --b:#5B9BD5; --b-bg:#E3EEF9; --b-t:#245C92;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{
+  font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
+  color:var(--ink); background:var(--paper); line-height:1.5;
+  background-image:
+    radial-gradient(ellipse 520px 300px at 8% 0%, rgba(143,179,154,.22), transparent 70%),
+    radial-gradient(ellipse 460px 280px at 96% 6%, rgba(156,201,220,.25), transparent 70%),
+    radial-gradient(ellipse 600px 320px at 60% 100%, rgba(244,201,160,.22), transparent 70%);
+  background-attachment:fixed; min-height:100vh;
+}
+button{font:inherit;color:inherit;cursor:pointer}
+.wrap{max-width:1180px;margin:0 auto;padding:14px 16px 40px}
+
+/* 頂部 */
+.top{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.home{display:inline-flex;align-items:center;gap:6px;text-decoration:none;color:var(--cocoa);font-weight:700;
+  border:2px solid var(--cocoa);background:var(--card);padding:6px 12px;border-radius:10px;box-shadow:0 3px 0 var(--cocoa)}
+.home:active{transform:translateY(2px);box-shadow:0 1px 0 var(--cocoa)}
+.title{font-size:26px;font-weight:900;color:var(--orange);letter-spacing:2px;margin:0;
+  text-shadow:2px 0 #fff,-2px 0 #fff,0 2px #fff,0 -2px #fff,2px 2px #fff,-2px -2px #fff,2px -2px #fff,-2px 2px #fff,0 4px 0 rgba(107,74,58,.25)}
+.sp{flex:1}
+.me{display:flex;align-items:center;gap:8px;background:var(--card);border:2px solid var(--cocoa);border-radius:999px;padding:4px 6px 4px 12px;font-size:14px}
+.me b{color:var(--cocoa)}
+.role{font-size:12px;background:var(--sage);color:#fff;padding:2px 8px;border-radius:999px}
+.out{border:0;background:var(--brick);color:#fff;border-radius:999px;padding:5px 12px;font-size:13px;font-weight:700}
+
+.datebar{margin:12px 0 14px;background:var(--brick);color:#fff;border-radius:10px;padding:8px 14px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;
+  box-shadow:0 3px 0 #8E3C2A}
+.datebar .d{font-weight:800;font-size:16px;letter-spacing:1px}
+.datebar .live{font-size:13px;opacity:.95;display:flex;align-items:center;gap:6px}
+.dot-live{width:8px;height:8px;border-radius:50%;background:#FFE08A;box-shadow:0 0 0 3px rgba(255,224,138,.35)}
+
+/* 外框 */
+.frame{background:var(--card);border:3px solid var(--cocoa);border-radius:16px;box-shadow:inset 0 0 0 4px var(--apricot),0 4px 0 rgba(107,74,58,.25);padding:16px}
+.tabs{display:flex;gap:6px;margin-bottom:14px;border-bottom:2px dashed var(--line);padding-bottom:10px}
+.tab{border:2px solid transparent;background:transparent;border-radius:10px;padding:6px 14px;font-weight:800;color:var(--ink2)}
+.tab[aria-selected=true]{background:var(--sage-d);color:#fff;border-color:var(--sage-d)}
+
+/* 示範工具列 */
+.demo{background:#FFF7E6;border:2px dashed var(--y);border-radius:12px;padding:10px 12px;margin-bottom:14px;font-size:13px;display:flex;gap:10px 16px;flex-wrap:wrap;align-items:center}
+.demo b{color:var(--y-t)}
+.demo label{display:flex;align-items:center;gap:6px;white-space:nowrap}
+.demo select{font:inherit;padding:3px 6px;border-radius:8px;border:1.5px solid var(--cocoa2);background:#fff}
+.demo input[type=range]{width:180px;accent-color:var(--orange)}
+.demo .tm{font-weight:800;font-variant-numeric:tabular-nums;min-width:44px;color:var(--cocoa)}
+.mini{border:1.5px solid var(--cocoa2);background:#fff;border-radius:8px;padding:2px 8px;font-size:12px}
+
+/* 專員切換 */
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 8px;scrollbar-width:thin;-webkit-overflow-scrolling:touch}
+.chip{flex:0 0 auto;border:2px solid var(--cocoa2);background:#fff;border-radius:999px;padding:6px 14px;font-weight:700;font-size:14px;white-space:nowrap;position:relative}
+.chip[aria-pressed=true]{background:var(--cocoa);color:#fff;border-color:var(--cocoa)}
+.chip .bad{position:absolute;top:-6px;right:-4px;min-width:18px;height:18px;border-radius:9px;background:var(--r);color:#fff;font-size:11px;line-height:18px;text-align:center;padding:0 4px;border:2px solid #fff}
+.row2{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:6px 0 12px}
+.toggle{display:inline-flex;align-items:center;gap:8px;font-weight:700;font-size:14px;cursor:pointer;user-select:none}
+.toggle input{display:none}
+.sw{width:42px;height:24px;border-radius:12px;background:var(--n);position:relative;transition:.15s}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:.15s}
+.toggle input:checked + .sw{background:var(--r)}
+.toggle input:checked + .sw::after{left:21px}
+.hint{font-size:13px;color:var(--ink2)}
+
+/* 統計 */
+.stats{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin-bottom:16px}
+.stat{border-radius:12px;padding:8px 10px;border:2px solid transparent}
+.stat .k{font-size:12px;font-weight:700}
+.stat .v{font-size:24px;font-weight:900;font-variant-numeric:tabular-nums;line-height:1.2}
+.s-n{background:var(--n-bg);color:var(--n-t)} .s-g{background:var(--g-bg);color:var(--g-t)}
+.s-y{background:var(--y-bg);color:var(--y-t)} .s-r{background:var(--r-bg);color:var(--r-t)}
+.s-b{background:var(--b-bg);color:var(--b-t)}
+
+/* 班級卡 */
+.group{margin-bottom:18px}
+.gh{display:flex;align-items:center;gap:8px;margin:0 0 8px;font-size:15px;font-weight:900;color:var(--cocoa)}
+.gh .cnt{font-size:12px;font-weight:700;color:var(--ink2)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.card{background:#fff;border:2px solid var(--line);border-radius:14px;padding:10px 12px;position:relative}
+.card.st-r{border-color:var(--r);box-shadow:0 0 0 3px var(--r-bg)}
+.card.st-y{border-color:var(--y)}
+.card.off{background:#FAF7F2}
+.ch{display:flex;align-items:center;gap:8px}
+.cn{font-size:17px;font-weight:900}
+.cs{font-size:12px;color:var(--ink2)}
+.tag{margin-left:auto;font-size:12px;font-weight:800;padding:2px 9px;border-radius:999px;white-space:nowrap}
+.t-g{background:var(--g-bg);color:var(--g-t)} .t-y{background:var(--y-bg);color:var(--y-t)}
+.t-r{background:var(--r-bg);color:var(--r-t)} .t-n{background:var(--n-bg);color:var(--n-t)}
+.t-b{background:var(--b-bg);color:var(--b-t)}
+.slot{margin-top:8px;padding-top:8px;border-top:1px dashed var(--line)}
+.slot:first-of-type{border-top:0;padding-top:0}
+.sm{font-size:13px;color:var(--ink2);display:flex;gap:6px;flex-wrap:wrap;align-items:baseline}
+.sm .tch{color:var(--ink);font-weight:800;font-size:15px}
+.sub{font-size:11px;font-weight:800;color:var(--b-t);background:var(--b-bg);border-radius:6px;padding:0 6px}
+.lt{display:flex;align-items:center;justify-content:space-between;font-size:13px;margin-top:5px;gap:8px}
+.lt .lbl{display:flex;align-items:center;gap:7px;font-weight:700;color:var(--ink2)}
+.lamp{width:14px;height:14px;border-radius:4px;flex:0 0 auto;box-shadow:inset 0 -3px 0 rgba(0,0,0,.18),inset 0 2px 0 rgba(255,255,255,.45)}
+.l-g{background:var(--g)} .l-y{background:var(--y)} .l-r{background:var(--r)} .l-n{background:var(--n)} .l-b{background:var(--b)}
+.l-r.blink{animation:blink 1.2s steps(2,start) infinite}
+@keyframes blink{50%{opacity:.35}}
+.lt .txt{text-align:right;font-variant-numeric:tabular-nums}
+.x-r{color:var(--r-t);font-weight:800} .x-y{color:var(--y-t);font-weight:700} .x-n{color:var(--n-t)} .x-g{color:var(--g-t)} .x-b{color:var(--b-t);font-weight:700}
+.next{font-size:12px;color:var(--n-t);margin-top:6px}
+.empty{text-align:center;padding:30px 10px;color:var(--ink2);border:2px dashed var(--line);border-radius:14px}
+.empty .big{font-size:34px}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--ink2);margin-top:6px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.soon{padding:26px 16px;text-align:center;color:var(--ink2);line-height:1.9}
+.soon .big{font-size:40px}
+.foot{text-align:center;font-size:12px;color:var(--ink2);margin-top:18px}
+.localwarn{background:var(--r-bg);color:var(--r-t);border:2px solid var(--r);border-radius:10px;padding:6px 12px;font-size:13px;margin-bottom:10px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--cocoa);color:#fff;padding:8px 16px;border-radius:999px;font-size:14px;opacity:0;transition:.2s;pointer-events:none;z-index:9}
+.toast.on{opacity:1}
+
+@media (max-width:860px){ .stats{grid-template-columns:repeat(3,minmax(0,1fr))} }
+@media (max-width:560px){
+  .wrap{padding:10px 10px 30px}
+  .title{font-size:21px}
+  .me{font-size:13px}
+  .frame{padding:12px;border-radius:14px}
+  .stats{gap:8px} .stat .v{font-size:20px}
+  .grid{grid-template-columns:1fr}
+  .demo input[type=range]{width:auto;flex:1}
+  .demo label.rng{flex:1 1 100%}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="localwarn" id="localWarn" hidden>🔒 本機預覽版：內含真實老師姓名，只在執秘電腦上開啟，<b>請勿上傳到 GitHub 或傳給別人</b>。</div>
+  <header class="top">
+    <a class="home" href="../">← 回首頁</a>
+    <h1 class="title">專員工作區</h1>
+    <span class="sp"></span>
+    <div class="me"><span id="meName">—</span><span class="role" id="meRole">—</span><button class="out" id="logout" type="button">登出</button></div>
+  </header>
+
+  <div class="datebar"><span class="d" id="dateText">—</span><span class="live"><span class="dot-live"></span><span id="liveText">每分鐘自動更新</span></span></div>
+
+  <main class="frame">
+    <nav class="tabs" role="tablist">
+      <button class="tab" role="tab" aria-selected="true" data-tab="board">到班狀況</button>
+      <button class="tab" role="tab" aria-selected="false" data-tab="people">課輔老師資料</button>
+    </nav>
+
+    <section id="tab-board">
+      <div class="demo" id="demoBar">
+        <b id="demoTitle">🧪 預覽模式（模擬打卡）</b>
+        <label>看成：<select id="demoWho"></select></label>
+        <label>星期：<select id="demoDay"><option value="1">一</option><option value="2">二</option><option value="3">三</option><option value="4">四</option><option value="5">五</option></select></label>
+        <label class="rng">時間：<input type="range" id="demoTime" min="780" max="1170" step="5"><span class="tm" id="demoTm"></span></label>
+        <button class="mini" id="demoNow" type="button">回到現在</button>
+      </div>
+
+      <div class="chips" id="chips" role="group" aria-label="切換專員"></div>
+      <div class="row2">
+        <label class="toggle" id="abnWrap"><input type="checkbox" id="abn"><span class="sw"></span>只看異常</label>
+        <span class="hint" id="viewHint"></span>
+      </div>
+
+      <div class="stats" id="stats"></div>
+      <div id="board"></div>
+      <div class="legend">
+        <span><i class="lamp l-g"></i>準時</span><span><i class="lamp l-y"></i>遲到／提早簽退</span>
+        <span><i class="lamp l-r"></i>未簽到／未簽退</span><span><i class="lamp l-n"></i>還沒到時間</span><span><i class="lamp l-b"></i>請假代課・停課</span>
+      </div>
+    </section>
+
+    <section id="tab-people" hidden>
+      <div class="soon"><div class="big">🗂️</div>
+        「課輔老師資料」會放專員需要的聯絡資料（姓名、手機、緊急聯絡人等）。<br>
+        身分證字號、帳戶、生日不會放上來，仍只在執秘電腦的算薪工具裡。<br>
+        <b>等身分驗證接好之後再開放。</b></div>
+    </section>
+  </main>
+  <p class="foot">每一段陪伴，都是故事的全新篇章</p>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ===================== 設定 ===================== */
+const DEMO = true;                 // 預覽用模擬打卡；接上 Apps Script 後改成 false
+const LOCAL_PREVIEW = false;    // true＝本機預覽版（內含真實老師姓名，不可上傳）
+const TEACHERS = [];      // 本機預覽版才有；正式版老師姓名由 Apps Script 提供
+const API_URL = "";                // 之後填 Apps Script 網址
+const GRACE_IN = 10;               // 上課後幾分鐘內簽到算準時
+const GRACE_OUT = 30;              // 下課後幾分鐘內要簽退
+const EARLY_OUT = 10;              // 提早超過幾分鐘簽退算「提早」
+const ACTIVE_FROM = 12 * 60, ACTIVE_TO = 20 * 60; // 只在這段時間自動更新
+
+const STAFF = [
+  { key:"芷盈", full:"黃芷盈" }, { key:"婉瑄", full:"黃婉瑄" }, { key:"誌棋", full:"李誌棋" },
+  { key:"妤芩", full:"吳妤芩" }, { key:"汎儀", full:"楊汎儀" }, { key:"秀貞", full:"王秀貞" }
+];
+const ALL_VIEW_ROLES = ["督導", "執秘"];
+const CLASS_ORDER = ["嘉里A","嘉里B","鑄強A","忠孝A","忠孝B","忠孝C","忠孝三甲","化仁二甲","化仁三甲","化仁五甲","太昌三甲","太昌三乙",
+  "南華A","南華B","吉安A","太昌A","光華A","光華B","光華C","溪口A","中正A","中正B","豐裡二甲","光華二甲","光華三甲","佳民二甲",
+  "中城A","中城B","卓楓A","樂合A","源城A","源城B","源城C","富里二甲","富里三甲","源城二甲"];
+
+/* 課表：[班級, 學校, 科目, 星期(1-5), 上課, 下課, 專員, (老師：只有本機預覽版才有)] */
+const SCHEDULE = [["中城A","中城","英文",1,"17:00","18:30","秀貞"],["中城A","中城","數學",2,"17:00","18:30","秀貞"],["中城A","中城","數學",4,"17:00","18:30","秀貞"],["中城A","中城","數學",5,"16:00","17:30","秀貞"],["中城B","中城","數學",1,"17:00","18:30","秀貞"],["中城B","中城","數學",2,"17:00","18:30","秀貞"],["中城B","中城","數學",4,"17:00","18:30","秀貞"],["中城B","中城","英文",5,"16:00","17:30","秀貞"],["中正A","中正","英文",1,"16:05","17:30","汎儀"],["中正A","中正","數學",2,"16:05","17:30","汎儀"],["中正A","中正","英文",4,"16:05","17:30","汎儀"],["中正A","中正","數學",5,"16:05","17:30","汎儀"],["中正B","中正","數學",1,"16:05","17:30","汎儀"],["中正B","中正","英文",2,"16:05","17:30","汎儀"],["中正B","中正","英文",4,"16:05","17:30","汎儀"],["中正B","中正","數學",5,"16:05","17:30","汎儀"],["佳民二甲","佳民","數學",1,"13:30","15:50","汎儀"],["佳民二甲","佳民","國語",2,"13:30","15:50","汎儀"],["佳民二甲","佳民","國語",5,"13:30","15:50","汎儀"],["光華A","光華","英文",1,"16:40","18:30","妤芩"],["光華A","光華","數學",2,"16:40","18:30","妤芩"],["光華A","光華","數學",4,"16:40","18:30","妤芩"],["光華A","光華","英文",5,"16:40","18:30","妤芩"],["光華B","光華","數學",1,"16:40","18:30","妤芩"],["光華B","光華","數學",2,"16:40","18:30","妤芩"],["光華B","光華","英文",4,"16:40","18:30","妤芩"],["光華B","光華","英文",5,"16:40","18:30","妤芩"],["光華C","光華","英文",1,"16:40","18:30","妤芩"],["光華C","光華","數學",2,"16:40","18:30","妤芩"],["光華C","光華","英文",4,"16:40","18:30","妤芩"],["光華C","光華","數學",5,"16:40","18:30","妤芩"],["光華三甲","光華","數學",1,"16:40","18:30","汎儀"],["光華三甲","光華","國語",2,"16:40","18:30","汎儀"],["光華三甲","光華","數學",4,"16:40","18:30","汎儀"],["光華三甲","光華","國語",5,"16:40","18:30","汎儀"],["光華二甲","光華","國語",1,"14:10","16:40","汎儀"],["光華二甲","光華","閱讀",4,"13:20","15:00","汎儀"],["光華二甲","光華","數學",4,"15:00","16:40","汎儀"],["光華二甲","光華","國語",5,"13:20","16:40","汎儀"],["化仁三甲","化仁","國語",1,"16:00","17:30","婉瑄"],["化仁三甲","化仁","數學",2,"16:00","17:30","婉瑄"],["化仁三甲","化仁","數學",4,"16:00","17:30","婉瑄"],["化仁三甲","化仁","國語",5,"14:50","17:30","婉瑄"],["化仁二甲","化仁","國語",1,"14:10","15:50","婉瑄"],["化仁二甲","化仁","國語",3,"13:20","15:50","婉瑄"],["化仁二甲","化仁","數學",5,"14:10","15:50","婉瑄"],["化仁五甲","化仁","國語",1,"16:00","17:30","婉瑄"],["化仁五甲","化仁","國語",2,"16:00","17:30","婉瑄"],["化仁五甲","化仁","數學",4,"16:00","17:30","婉瑄"],["化仁五甲","化仁","數學",5,"16:00","17:30","婉瑄"],["卓楓A","卓楓","英文",1,"16:00","17:20","秀貞"],["卓楓A","卓楓","英文",2,"16:00","17:20","秀貞"],["卓楓A","卓楓","數學",4,"16:00","17:20","秀貞"],["卓楓A","卓楓","數學",5,"16:00","17:20","秀貞"],["南華A","南華","數學",1,"16:40","18:00","誌棋"],["南華A","南華","數學",2,"16:40","18:00","誌棋"],["南華A","南華","英文",4,"16:40","18:00","誌棋"],["南華A","南華","英文",5,"16:40","18:00","誌棋"],["南華B","南華","數學",1,"16:40","18:00","誌棋"],["南華B","南華","英文",2,"16:40","18:00","誌棋"],["南華B","南華","英文",4,"16:40","18:00","誌棋"],["南華B","南華","數學",5,"16:40","18:00","誌棋"],["吉安A","吉安","英文",1,"16:40","18:30","誌棋"],["吉安A","吉安","數學",2,"16:40","18:30","誌棋"],["吉安A","吉安","英文",4,"16:40","18:30","誌棋"],["吉安A","吉安","數學",5,"16:40","18:30","誌棋"],["嘉里A","嘉里","英文",1,"16:40","18:30","芷盈"],["嘉里A","嘉里","數學",2,"16:40","18:30","芷盈"],["嘉里A","嘉里","英文",4,"16:40","18:30","芷盈"],["嘉里A","嘉里","數學",5,"16:40","18:30","芷盈"],["嘉里B","嘉里","數學",1,"16:40","18:30","芷盈"],["嘉里B","嘉里","英文",2,"16:40","18:30","芷盈"],["嘉里B","嘉里","英文",4,"16:40","18:30","芷盈"],["嘉里B","嘉里","數學",5,"16:40","18:30","芷盈"],["太昌A","太昌","英文",1,"16:40","18:30","誌棋"],["太昌A","太昌","數學",2,"16:40","18:30","誌棋"],["太昌A","太昌","英文",4,"16:40","18:30","誌棋"],["太昌A","太昌","數學",5,"15:50","17:50","誌棋"],["太昌三乙","太昌","國語",1,"16:40","18:30","婉瑄"],["太昌三乙","太昌","國語",2,"16:40","18:30","婉瑄"],["太昌三乙","太昌","數學",4,"16:40","18:30","婉瑄"],["太昌三甲","太昌","數學",1,"16:40","18:30","婉瑄"],["太昌三甲","太昌","國語",2,"16:40","18:30","婉瑄"],["太昌三甲","太昌","國語",4,"16:40","18:00","婉瑄"],["富里三甲","富里","國語",1,"15:50","16:40","秀貞"],["富里三甲","富里","國語",2,"15:50","16:40","秀貞"],["富里三甲","富里","國語",3,"13:20","15:00","秀貞"],["富里三甲","富里","數學",3,"15:00","15:50","秀貞"],["富里三甲","富里","數學",4,"15:50","16:40","秀貞"],["富里三甲","富里","國語",5,"15:00","16:40","秀貞"],["富里二甲","富里","國語",1,"13:20","15:50","秀貞"],["富里二甲","富里","國語",2,"14:20","16:40","秀貞"],["富里二甲","富里","國語",4,"15:50","16:40","秀貞"],["富里二甲","富里","數學",5,"13:20","14:00","秀貞"],["忠孝A","忠孝","英文",1,"16:10","17:30","芷盈"],["忠孝A","忠孝","英文",2,"16:10","17:30","芷盈"],["忠孝A","忠孝","數學",4,"16:10","17:30","芷盈"],["忠孝A","忠孝","數學",5,"16:10","17:30","芷盈"],["忠孝B","忠孝","數學",1,"16:10","17:30","芷盈"],["忠孝B","忠孝","英文",2,"16:10","17:30","芷盈"],["忠孝B","忠孝","英文",4,"16:10","17:30","芷盈"],["忠孝B","忠孝","數學",5,"16:10","17:30","芷盈"],["忠孝C","忠孝","數學",1,"16:10","17:30","芷盈"],["忠孝C","忠孝","數學",2,"16:10","17:30","芷盈"],["忠孝C","忠孝","數學",4,"16:10","17:30","芷盈"],["忠孝C","忠孝","英文",5,"13:50","17:30","芷盈"],["忠孝三甲","忠孝","數學",1,"16:10","17:30","婉瑄"],["忠孝三甲","忠孝","國語",2,"16:10","17:30","婉瑄"],["忠孝三甲","忠孝","國語",5,"13:50","16:10","婉瑄"],["忠孝三甲","忠孝","閱讀",5,"16:10","17:30","婉瑄"],["樂合A","樂合","數學",1,"16:10","18:00","秀貞"],["樂合A","樂合","數學",2,"16:10","18:00","秀貞"],["樂合A","樂合","英文",4,"16:10","18:00","秀貞"],["源城A","源城","數學",1,"15:50","17:30","秀貞"],["源城A","源城","數學",2,"15:50","17:30","秀貞"],["源城A","源城","英文",4,"15:50","17:30","秀貞"],["源城B","源城","數學",1,"15:50","17:30","秀貞"],["源城B","源城","數學",2,"15:50","17:30","秀貞"],["源城B","源城","英文",4,"15:50","17:30","秀貞"],["源城C","源城","英文",1,"15:50","17:30","秀貞"],["源城C","源城","數學",2,"15:50","17:30","秀貞"],["源城C","源城","數學",4,"15:50","17:30","秀貞"],["源城二甲","源城","國語",2,"13:20","15:40","秀貞"],["源城二甲","源城","國語",4,"13:20","15:40","秀貞"],["源城二甲","源城","數學",5,"13:20","15:40","秀貞"],["溪口A","溪口","閱讀",1,"16:40","18:00","妤芩"],["溪口A","溪口","數學",2,"16:40","18:00","妤芩"],["溪口A","溪口","數學",3,"15:50","17:30","妤芩"],["溪口A","溪口","英文",4,"16:40","18:00","妤芩"],["溪口A","溪口","英文",5,"15:50","17:30","妤芩"],["豐裡二甲","豐裡","國語",2,"13:40","16:00","汎儀"],["豐裡二甲","豐裡","國語",3,"13:40","16:00","汎儀"],["豐裡二甲","豐裡","數學",5,"13:40","16:00","汎儀"],["鑄強A","鑄強","數學",1,"16:10","18:00","芷盈"],["鑄強A","鑄強","英文",2,"16:10","18:00","芷盈"],["鑄強A","鑄強","英文",4,"16:10","18:00","芷盈"],["鑄強A","鑄強","數學",5,"16:10","18:00","芷盈"]];
+
+/* ===================== 小工具 ===================== */
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const toMin = t => { const [h, m] = t.split(":").map(Number); return h * 60 + m; };
+const hm = m => `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
+const WD = "日一二三四五六";
+function toast(msg){ const t = $("#toast"); t.textContent = msg; t.classList.add("on"); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove("on"), 1800); }
+function hash(s){ let h = 2166136261; for (const c of s) { h ^= c.codePointAt(0); h = Math.imul(h, 16777619); } return h >>> 0; }
+
+/* ===================== 身分 ===================== */
+// 正式版：讀 kefu 的登入狀態（同網址共用），再由 Apps Script 向 kefu 主機確認身分
+function readKefuSession(){
+  for (const st of [sessionStorage, localStorage]) {
+    try { const s = JSON.parse(st.getItem("yl-cloud-session") || "null"); if (s && s.token) return s; } catch {}
+  }
+  return null;
+}
+const DEMO_PEOPLE = [
+  ...STAFF.map(s => ({ name: s.full, role: "社工", staffKey: s.key })),
+  { name: "示範督導", role: "督導" },
+  { name: "示範執秘", role: "執秘" }
+];
+const KEFU = readKefuSession();
+const REAL_ME = (() => {
+  if (!KEFU || !KEFU.me) return null;
+  const name = String(KEFU.me.name || "").trim();
+  const st = STAFF.find(s => s.full === name);
+  const role = KEFU.me.role === "teacher" ? "課輔老師" : st ? "社工" : (KEFU.me.title || "專職人員");
+  return { name: name || KEFU.email || "已登入", role, staffKey: st ? st.key : null, real: true };
+})();
+if (REAL_ME) DEMO_PEOPLE.unshift({ ...REAL_ME, name: REAL_ME.name + "（我）" });
+let me = DEMO_PEOPLE[0];
+const roleLabel = r => r === "社工" ? "專員" : r;
+const canSeeAllByDefault = () => ALL_VIEW_ROLES.includes(me.role) || !me.staffKey;
+
+/* 門禁：在網站上要先登入，課輔老師身分不能進入（本機打開檔案預覽時不檢查） */
+if (location.protocol.startsWith("http") && !LOCAL_PREVIEW) {
+  if (!KEFU) { location.replace("../"); }
+  else if (REAL_ME && REAL_ME.role === "課輔老師") {
+    document.body.innerHTML = '<div style="max-width:420px;margin:80px auto;text-align:center;font-size:17px;line-height:1.9;padding:20px">🔒 專員工作區只開放給專職人員。<br><a href="../">← 回首頁</a></div>';
+    throw new Error("stop");
+  }
+}
+/* ===================== 狀態 ===================== */
+let view = null;           // "mine" | 專員key | "all"
+let onlyAbn = false;
+let demoDay, demoTime, followNow = true;
+function nowMin(){ const d = new Date(); return d.getHours() * 60 + d.getMinutes(); }
+function todayWd(){ return new Date().getDay(); }
+
+/* ===================== 假資料（預覽用） ===================== */
+const FAKE_SUR = "陳林黃張李王吳劉蔡楊許鄭謝郭洪曾廖賴徐周葉蘇莊呂江何蕭羅高潘簡朱鍾彭游詹胡施沈余趙盧梁顏柯翁魏孫戴范方宋鄧杜傅侯曹薛丁卓阮馬董温唐藍蔣石古紀姚連馮歐程湯田康姜白汪鄒尤巫鐘黎涂龔嚴韓袁金童陸夏柳凃邱";
+const FAKE_GIV = ["宥晴","品妤","子涵","承恩","語彤","柏翰","思妤","冠廷","詠晴","家豪","芷若","宇軒","佩璇","彥廷","雅筑","俊宏","心妍","哲瑋","筱涵","紹宇","庭瑄","毓婷","奕辰","怡蓁","以安","嘉恩","映彤","昱誠","采潔","詩涵"];
+function fakeName(seed){ const h = hash(seed); return FAKE_SUR[h % FAKE_SUR.length] + FAKE_GIV[(h >>> 8) % FAKE_GIV.length]; }
+// 每班每科一位固定老師（假名）；示範資料每天依星期產生打卡
+function demoRecords(wd){
+  const recs = {};
+  SCHEDULE.forEach((s, i) => {
+    if (s[3] !== wd) return;
+    const id = `${s[0]}|${s[2]}|${s[4]}`;
+    const teacher = s[7] || "（老師姓名待接上）";
+    const h = hash(id + "|" + wd), r = h % 100, st = toMin(s[4]), en = toMin(s[5]);
+    const rec = { teacher };
+    if (r < 5) { rec.leave = true; const pool = TEACHERS.filter(x => x !== teacher); rec.sub = pool.length ? pool[(h >>> 9) % pool.length] : "（代課老師）"; }
+    if (r >= 5 && r < 7) { rec.closed = "學校活動停課"; recs[id] = rec; return; }
+    if (r >= 7 && r < 16) { /* 沒簽到 */ }
+    else if (r >= 16 && r < 26) rec.in = st + 11 + (h >>> 7) % 15;           // 遲到
+    else rec.in = st - 20 + (h >>> 7) % 23;                                   // 準時
+    if (rec.in != null) {
+      const r2 = (h >>> 12) % 100;
+      if (r2 < 8) { /* 沒簽退 */ }
+      else if (r2 < 13) rec.out = en - 15 - (h >>> 4) % 10;                   // 提早
+      else rec.out = en + (h >>> 5) % 14;
+    }
+    recs[id] = rec;
+  });
+  return recs;
+}
+
+/* ===================== 燈號判斷 ===================== */
+function judge(slot, rec, t){
+  const st = toMin(slot[4]), en = toMin(slot[5]);
+  if (rec.closed) return { inL:"b", inT:rec.closed, outL:"b", outT:"—", level:"b", tag:["t-b","停課"] };
+  const ci = rec.in != null && rec.in <= t ? rec.in : null;
+  const co = rec.out != null && rec.out <= t ? rec.out : null;
+  let inL, inT, outL, outT;
+  if (ci != null) {
+    if (ci <= st + GRACE_IN) { inL = "g"; inT = `${hm(ci)} 簽到`; }
+    else { inL = "y"; inT = `遲到 ${ci - st} 分（${hm(ci)}）`; }
+  } else if (t < st - 30) { inL = "n"; inT = `${slot[4]} 上課`; }
+  else if (t <= st + GRACE_IN) { inL = "n"; inT = t < st ? `${st - t} 分後上課` : "等待簽到"; }
+  else { inL = "r"; inT = `超過 ${t - st} 分未簽到`; }
+
+  if (co != null) {
+    if (co < en - EARLY_OUT) { outL = "y"; outT = `提早 ${en - co} 分（${hm(co)}）`; }
+    else { outL = "g"; outT = `${hm(co)} 簽退`; }
+  } else if (t < en) { outL = "n"; outT = `${slot[5]} 下課`; }
+  else if (t <= en + GRACE_OUT) { outL = "n"; outT = "等待簽退"; }
+  else { outL = "r"; outT = `超過 ${t - en} 分未簽退`; }
+
+  const rank = { r:3, y:2, g:1, n:0, b:0 };
+  const level = rank[inL] >= rank[outL] ? inL : outL;
+  let tag;
+  if (level === "r") tag = ["t-r", inL === "r" ? "未簽到" : "未簽退"];
+  else if (level === "y") tag = ["t-y", inL === "y" ? "遲到" : "提早簽退"];
+  else if (co != null) tag = ["t-g", "已放學"];
+  else if (ci != null) tag = ["t-g", "上課中"];
+  else tag = ["t-n", t < st ? "還沒上課" : "等待簽到"];
+  if (rec.leave && level !== "r" && level !== "y") tag = ["t-b", "代課"];
+  return { inL, inT, outL, outT, level, tag };
+}
+
+/* ===================== 畫面 ===================== */
+function visibleStaff(){
+  if (view === "all") return STAFF.map(s => s.key);
+  if (view === "mine") return me.staffKey ? [me.staffKey] : [];
+  return [view];
+}
+function build(){
+  const wd = followNow ? todayWd() : demoDay;
+  const t = followNow ? nowMin() : demoTime;
+  const recs = DEMO ? demoRecords(wd) : (window.__LIVE || {});
+  // 依班級彙整
+  const classes = {};
+  SCHEDULE.forEach(s => {
+    const c = classes[s[0]] ||= { name:s[0], school:s[1], staff:s[6], slots:[], days:new Set() };
+    c.days.add(s[3]);
+    if (s[3] === wd) c.slots.push(s);
+  });
+  const result = {};
+  for (const c of Object.values(classes)) {
+    c.slots.sort((a, b) => toMin(a[4]) - toMin(b[4]));
+    c.rows = c.slots.map(s => {
+      const rec = recs[`${s[0]}|${s[2]}|${s[4]}`] || { teacher:"（未排定）" };
+      return { s, rec, j: judge(s, rec, t) };
+    });
+    const rank = { r:3, y:2, g:1, n:0, b:0 };
+    c.level = c.rows.reduce((a, r) => rank[r.j.level] > rank[a] ? r.j.level : a, "n");
+    c.tag = !c.rows.length ? ["t-n", "今日無課"] : (c.rows.find(r => r.j.level === c.level) || c.rows[0]).j.tag;
+    if (c.rows.length > 1 && c.level !== "r" && c.level !== "y") {
+      const anyLive = c.rows.some(r => r.j.tag[1] === "上課中");
+      if (anyLive) c.tag = ["t-g", "上課中"];
+    }
+    c.next = nextDay(c.days, wd, classes, c.name);
+    result[c.name] = c;
+  }
+  return { wd, t, classes: result };
+}
+function nextDay(days, wd, _, name){
+  for (let k = 1; k <= 7; k++) {
+    const d = ((wd - 1 + k) % 7) + 1;
+    if (days.has(d)) {
+      const s = SCHEDULE.filter(x => x[0] === name && x[3] === d).sort((a, b) => toMin(a[4]) - toMin(b[4]))[0];
+      return `下次：週${WD[d % 7]} ${s[4]}`;
+    }
+  }
+  return "";
+}
+function counts(list){
+  const n = { today:0, ok:0, late:0, missIn:0, missOut:0, done:0, sub:0 };
+  list.forEach(c => c.rows.forEach(r => {
+    n.today++;
+    const j = r.j;
+    if (j.level === "b" || r.rec.leave) n.sub++;
+    if (j.inL === "g") n.ok++;
+    if (j.inL === "y" || j.outL === "y") n.late++;
+    if (j.inL === "r") n.missIn++;
+    if (j.outL === "r") n.missOut++;
+    if (j.outL === "g" || j.outL === "y") n.done++;
+  }));
+  return n;
+}
+function render(){
+  const data = build();
+  const { wd, t } = data;
+  const d = new Date();
+  $("#dateText").textContent = followNow
+    ? `${d.getMonth() + 1}/${d.getDate()}（${WD[d.getDay()]}） ${hm(t)}`
+    : `預覽：週${WD[wd]} ${hm(t)}`;
+  $("#demoTm").textContent = hm(followNow ? Math.min(Math.max(t, 780), 1170) : demoTime);
+  if (followNow) { $("#demoTime").value = Math.min(Math.max(t, 780), 1170); $("#demoDay").value = Math.min(Math.max(wd, 1), 5); }
+
+  // 專員鈕（含紅燈數）
+  const byStaff = {};
+  Object.values(data.classes).forEach(c => (byStaff[c.staff] ||= []).push(c));
+  const badOf = list => (list || []).filter(c => c.level === "r").length;
+  const allBad = Object.values(data.classes).filter(c => c.level === "r").length;
+  const chips = [];
+  if (me.staffKey) chips.push(["mine", "我的班", badOf(byStaff[me.staffKey])]);
+  STAFF.forEach(s => chips.push([s.key, s.key, badOf(byStaff[s.key])]));
+  chips.push(["all", "全部", allBad]);
+  $("#chips").innerHTML = chips.map(([k, label, bad]) =>
+    `<button class="chip" type="button" data-v="${k}" aria-pressed="${view === k}">${esc(label)}${bad ? `<span class="bad">${bad}</span>` : ""}</button>`).join("");
+
+  $("#abnWrap").hidden = view !== "all";
+  const showAbn = view === "all" && onlyAbn;
+  const who = view === "all" ? "全部 36 班" : view === "mine" ? `${me.staffKey}負責的班` : `${view}負責的班${view !== me.staffKey ? "（職代檢視）" : ""}`;
+  $("#viewHint").textContent = who;
+
+  const keys = visibleStaff();
+  const listAll = CLASS_ORDER.map(n => data.classes[n]).filter(c => c && keys.includes(c.staff));
+  const n = counts(listAll);
+  $("#stats").innerHTML = [
+    ["s-n", "今日課堂", `${n.today}`], ["s-g", "準時到班", n.ok], ["s-y", "遲到／提早", n.late],
+    ["s-r", "未簽到", n.missIn], ["s-r", "未簽退", n.missOut], ["s-b", "代課／停課", n.sub]
+  ].map(([c, k, v]) => `<div class="stat ${c}"><div class="k">${k}</div><div class="v">${v}</div></div>`).join("");
+
+  let html = "";
+  const groups = view === "all" ? STAFF.map(s => s.key) : keys;
+  for (const g of groups) {
+    let list = listAll.filter(c => c.staff === g);
+    if (showAbn) list = list.filter(c => c.level === "r" || c.level === "y");
+    else list.sort((a, b) => (b.rows.length > 0) - (a.rows.length > 0));
+    if (!list.length) continue;
+    html += `<div class="group">${view === "all" || view !== "mine" ? `<h3 class="gh">${esc(g)}<span class="cnt">${list.length} 班</span></h3>` : ""}<div class="grid">`;
+    html += list.map(cardHtml).join("");
+    html += `</div></div>`;
+  }
+  if (!html) html = showAbn
+    ? `<div class="empty"><div class="big">🌤️</div>目前沒有異常，大家都準時！</div>`
+    : `<div class="empty"><div class="big">📭</div>這裡沒有班級</div>`;
+  $("#board").innerHTML = html;
+}
+function cardHtml(c){
+  const st = c.level === "r" ? "st-r" : c.level === "y" ? "st-y" : "";
+  if (!c.rows.length) return `<div class="card off"><div class="ch"><span class="cn" style="color:var(--n-t)">${esc(c.name)}</span><span class="cs">${esc(c.school)}</span><span class="tag t-n">今日無課</span></div><div class="next">${esc(c.next)}</div></div>`;
+  const slots = c.rows.map(({ s, rec, j }) => {
+    const subLine = rec.leave ? `<span class="sub">代課</span><span class="tch">${esc(rec.sub)}</span><span>（原：${esc(rec.teacher)}）</span>` : `<span class="tch">${esc(rec.teacher)}</span>`;
+    return `<div class="slot"><div class="sm">${subLine}<span>・${esc(s[2])}・${esc(s[4])}–${esc(s[5])}</span></div>
+      <div class="lt"><span class="lbl"><i class="lamp l-${j.inL}${j.inL === "r" ? " blink" : ""}"></i>上課</span><span class="txt x-${j.inL}">${esc(j.inT)}</span></div>
+      <div class="lt"><span class="lbl"><i class="lamp l-${j.outL}${j.outL === "r" ? " blink" : ""}"></i>放學</span><span class="txt x-${j.outL}">${esc(j.outT)}</span></div></div>`;
+  }).join("");
+  return `<div class="card ${st}"><div class="ch"><span class="cn">${esc(c.name)}</span><span class="cs">${esc(c.school)}</span><span class="tag ${c.tag[0]}">${esc(c.tag[1])}</span></div>${slots}</div>`;
+}
+
+/* ===================== 事件 ===================== */
+$("#chips").addEventListener("click", e => {
+  const b = e.target.closest(".chip"); if (!b) return;
+  view = b.dataset.v; render();
+});
+$("#abn").addEventListener("change", e => { onlyAbn = e.target.checked; render(); });
+document.querySelectorAll(".tab").forEach(tb => tb.addEventListener("click", () => {
+  document.querySelectorAll(".tab").forEach(x => x.setAttribute("aria-selected", x === tb));
+  $("#tab-board").hidden = tb.dataset.tab !== "board";
+  $("#tab-people").hidden = tb.dataset.tab !== "people";
+}));
+$("#logout").addEventListener("click", () => {
+  if (!KEFU) { toast("預覽模式：正式版會登出並回到登入頁"); return; }
+  if (!confirm("確定要登出嗎？\n（課輔紀錄系統也會一起登出）")) return;
+  try { localStorage.removeItem("yl-cloud-session"); sessionStorage.removeItem("yl-cloud-session"); } catch {}
+  location.href = "../";
+});
+
+function setMe(p){
+  me = p;
+  $("#meName").innerHTML = `<b>${esc(p.name)}</b>`;
+  $("#meRole").textContent = roleLabel(p.role);
+  view = canSeeAllByDefault() || !p.staffKey ? "all" : "mine";
+  onlyAbn = canSeeAllByDefault();
+  $("#abn").checked = onlyAbn;
+}
+if (DEMO) {
+  $("#demoWho").innerHTML = DEMO_PEOPLE.map((p, i) => `<option value="${i}">${esc(p.name)}（${esc(roleLabel(p.role))}）</option>`).join("");
+  $("#demoWho").addEventListener("change", e => { setMe(DEMO_PEOPLE[+e.target.value]); render(); });
+  $("#demoDay").addEventListener("change", e => { followNow = false; demoDay = +e.target.value; demoTime = +$("#demoTime").value; render(); });
+  $("#demoTime").addEventListener("input", e => { followNow = false; demoTime = +e.target.value; demoDay = +$("#demoDay").value; render(); });
+  $("#demoNow").addEventListener("click", () => { followNow = true; render(); });
+  // 預覽一打開：如果現在不在上課時段，先跳到今天（或週二）16:52，比較看得出效果
+  const wd0 = todayWd(), t0 = nowMin();
+  if (wd0 < 1 || wd0 > 5 || t0 < 13 * 60 || t0 > 19 * 60 + 30) { followNow = false; demoDay = (wd0 >= 1 && wd0 <= 5) ? wd0 : 2; demoTime = 16 * 60 + 52; $("#demoDay").value = demoDay; $("#demoTime").value = demoTime; }
+  setMe(DEMO_PEOPLE[0]);
+} else {
+  $("#demoBar").remove();
+  const s = readKefuSession();
+  if (!s) location.href = "../kefu/";
+  // 正式版：呼叫 API 確認身分後才 setMe 並載入資料（待接上）
+}
+if (LOCAL_PREVIEW) { $("#localWarn").hidden = false; $("#demoTitle").textContent = "🧪 預覽模式（真實課表與老師・模擬打卡）"; }
+render();
+
+/* 每分鐘更新；看不到畫面或不在上課時段就暫停 */
+setInterval(() => {
+  if (document.hidden || !followNow) return;
+  const t = nowMin(); if (t < ACTIVE_FROM || t > ACTIVE_TO) return;
+  render();
+}, 60 * 1000);
+document.addEventListener("visibilitychange", () => { if (!document.hidden && followNow) render(); });
+</script>
+</body>
+</html>
