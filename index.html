@@ -507,7 +507,6 @@ if (!window.KEFU_USER) document.documentElement.classList.add("locked");
         <canvas id="scene" width="384" height="216" role="img" aria-label="像素風東華航空啟航站：山腳下的永齡辦公室、合作國小、飛行訓練站與野餐休憩區，小人是課輔老師的示意動畫"></canvas>
         <div class="tip" id="tip"></div>
       </div>
-      <div class="stage-foot">小人是示意動畫，不代表任何老師的實際動態。點一下永齡辦公室、合作國小、飛行訓練站，或到野餐休憩區、行動餐車區坐坐吧 ✈</div>
     </section>
 
     <aside class="side">
@@ -845,8 +844,12 @@ const FLIGHTS = [
 })();
 
 /* ===================== 像素啟航站（Canvas） ===================== */
-const W = 384, H = 216;
-const cv = $("#scene"), ctx = cv.getContext("2d");
+/* 手機版：畫面下方多留一條草地，「野餐休憩區」「行動餐車區」字卡往下移，不壓到圖案也不壓到邊框（2026-12-01） */
+const MOBILE = window.matchMedia("(max-width:640px)").matches;
+const W = 384, H = MOBILE ? 246 : 216;
+const cv = $("#scene");
+cv.height = H; $("#wrap").style.aspectRatio = W + " / " + H;
+const ctx = cv.getContext("2d");
 ctx.imageSmoothingEnabled = false;
 
 const STATUS = {
@@ -1218,8 +1221,8 @@ const bg = document.createElement("canvas"); bg.width = W; bg.height = H;
 /* ---- 區域標籤（HTML 疊在畫布上，中文才清楚） ---- */
 const wrap = $("#wrap");
 [
-  ["永齡辦公室", 62, 88], ["合作國小", 196, 72], ["野餐休憩區", 206, 212],
-  ["🛫 飛行訓練站", 306, 70], ["行動餐車區", 324, 212]
+  ["永齡辦公室", 62, 88], ["合作國小", 196, 72], ["野餐休憩區", 206, MOBILE ? 224 : 212],
+  ["🛫 飛行訓練站", 306, 70], ["行動餐車區", 324, MOBILE ? 224 : 212]
 ].forEach(([t, x, y]) => {
   const el = document.createElement("div");
   el.className = "zlabel"; el.textContent = t;
@@ -1343,8 +1346,6 @@ function drawSprite(s, t){
   R(x - 5, y, 11, 2, "rgba(42,22,10,.3)");                                  // 影子
   const img = chibiSprite(s, col);
   ctx.drawImage(img, x - 8, y - 18);
-  // 頭上狀態寶石
-  R(x - 2, y - 25, 5, 5, "#4a2a1a"); R(x - 1, y - 24, 3, 3, col); R(x - 1, y - 24, 1, 1, "#ffffff");
 }
 
 /* ---- 開小飛機的小人（面向行進方向）：小飛機只在步道上「滑行」，不會飛起來 ---- */
@@ -1415,8 +1416,6 @@ function drawScooterRider(x, y, dir, model, chibiImg, pants, shoe, t){   // 現�
 function drawRider(s, t){
   const x = Math.round(s.x), y = Math.round(s.y), col = STATUS[s.status].color;
   const bump = drawScooterRider(x, y, s.dir, s.model, riderChibi(s, col), PANTS[s.id % PANTS.length], SHOES[s.id % SHOES.length], t);
-  // 頭上狀態寶石
-  R(x - 3, y - 34 - bump, 5, 5, "#4a2a1a"); R(x - 2, y - 33 - bump, 3, 3, col); R(x - 2, y - 33 - bump, 1, 1, "#ffffff");
   if (s === selected){ R(x - 12, y + 3, 25, 1, "#ffd166"); }
 }
 
@@ -1687,8 +1686,8 @@ const SPOTS = [
     go: "查看國小資訊 →", act: () => { const t = document.querySelector('.tab[data-pane="pStaff"]'); if (t) t.click(); $("#dlgRef").showModal(); } },
   { name: "🛫 飛行訓練站", desc: "課輔老師培訓資料<br>籌備中，敬請期待 ✈", x0: 266, x1: 348, y0: 82, y1: 156, tipX: 262, tipY: 96 },
   // 點了直接進新頁面（nav）
-  { name: "🧺 野餐休憩區", x0: 150, x1: 262, y0: 170, y1: 216, nav: "./picnic/" },
-  { name: "🚚 行動餐車區", x0: 266, x1: 384, y0: 172, y1: 216, nav: "./food/" }
+  { name: "🧺 野餐休憩區", x0: 150, x1: 262, y0: 170, y1: H, nav: "./picnic/" },
+  { name: "🚚 行動餐車區", x0: 266, x1: 384, y0: 172, y1: H, nav: "./food/" }
 ];
 /* 小卡放在建築上方；太靠上或太靠邊時自動挪進畫面裡，手機上也不會被切掉 */
 function placeTip(cx, cy){
