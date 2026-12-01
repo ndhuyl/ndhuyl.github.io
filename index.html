@@ -391,6 +391,10 @@ html.locked #gate{ display:flex }
 .gate-card small{ display:block; color:var(--muted); font-size:13px; line-height:1.7 }
 .gate-card .gate-retry{ margin-top:10px; font:inherit; font-size:14px; font-weight:700; background:none; border:0; color:var(--brick); text-decoration:underline; cursor:pointer }
 .door[hidden]{display:none !important}
+.who-top{ text-align:right; font-size:13px; color:var(--muted); background:#fff7ea; border-bottom:2px solid var(--cocoa); padding:3px 16px; letter-spacing:.03em }
+.who-top b{ color:var(--cocoa) }
+.who-top[hidden]{ display:none !important }
+.doors{ margin-top:0 }
 .who-line{ text-align:center; font-size:13px; color:var(--muted); margin:2px 0 0 }
 .who-line b{ color:var(--cocoa) }
 
@@ -447,6 +451,7 @@ if (!window.KEFU_USER) document.documentElement.classList.add("locked");
 </div>
 
 
+<div class="who-top" id="whoLine" hidden></div>
 <header class="topbar">
   <div class="brand">
     <!-- 🖼️ LOGO 圖片：放在 assets 資料夾，檔名 logo.png（找不到圖時會自動顯示像素小標誌） -->
@@ -487,7 +492,7 @@ if (!window.KEFU_USER) document.documentElement.classList.add("locked");
         <canvas id="scene" width="384" height="216" role="img" aria-label="像素風東華航空啟航站：山腳下的永齡辦公室、合作國小、飛行訓練站與野餐休憩區，小人是課輔老師的示意動畫"></canvas>
         <div class="tip" id="tip"></div>
       </div>
-      <div class="stage-foot">小人是示意動畫，不代表任何老師的實際動態。點一下永齡辦公室、合作國小或飛行訓練站看看吧 ✈</div>
+      <div class="stage-foot">小人是示意動畫，不代表任何老師的實際動態。點一下永齡辦公室、合作國小、飛行訓練站，或到野餐休憩區、行動餐車區坐坐吧 ✈</div>
     </section>
 
     <aside class="side">
@@ -500,8 +505,6 @@ if (!window.KEFU_USER) document.documentElement.classList.add("locked");
         </div>
       </section>
       <nav class="doors" aria-label="系統分流">
-        <h2 class="doors-title">✦ 選擇你的故事 ✦</h2>
-        <p class="who-line" id="whoLine" hidden></p>
     <!-- ① 課輔紀錄系統：督導維護的獨立系統（學生資料都在那邊），這裡只放連結，不合併程式 -->
     <a class="pxbox door left" href="https://ndhuyl.github.io/kefu/">
       <div class="frame" aria-hidden="true"><div class="leaf">
@@ -1667,7 +1670,10 @@ const SPOTS = [
     go: "前往教具借還 →", href: "./checkin/?mode=gear" },
   { name: "🏫 合作國小",   desc: "合作國小、班別與主責專員", x0: 124, x1: 266, y0: 62, y1: 152, tipX: 196, tipY: 76,
     go: "查看國小資訊 →", act: () => { const t = document.querySelector('.tab[data-pane="pStaff"]'); if (t) t.click(); $("#dlgRef").showModal(); } },
-  { name: "🛫 飛行訓練站", desc: "課輔老師培訓資料<br>籌備中，敬請期待 ✈", x0: 266, x1: 348, y0: 82, y1: 156, tipX: 262, tipY: 96 }
+  { name: "🛫 飛行訓練站", desc: "課輔老師培訓資料<br>籌備中，敬請期待 ✈", x0: 266, x1: 348, y0: 82, y1: 156, tipX: 262, tipY: 96 },
+  // 點了直接進新頁面（nav）
+  { name: "🧺 野餐休憩區", x0: 150, x1: 262, y0: 170, y1: 216, nav: "./picnic/" },
+  { name: "🚚 行動餐車區", x0: 266, x1: 384, y0: 172, y1: 216, nav: "./food/" }
 ];
 /* 小卡放在建築上方；太靠上或太靠邊時自動挪進畫面裡，手機上也不會被切掉 */
 function placeTip(cx, cy){
@@ -1684,6 +1690,7 @@ cv.addEventListener("click", e => {
   selected = null;
   const sp = SPOTS.find(z => p.x >= z.x0 && p.x <= z.x1 && p.y >= z.y0 && p.y <= z.y1);
   if (!sp){ tip.style.display = "none"; tip.classList.remove("link"); return; }
+  if (sp.nav){ location.href = sp.nav; return; }
   tip.innerHTML = `<b>${sp.name}</b>${sp.desc}` + (sp.href ? `<br><a class="tip-go" href="${sp.href}">${sp.go}</a>`
                  : sp.act ? `<br><button class="tip-go" type="button" id="tipAct">${sp.go}</button>` : "");
   tip.classList.toggle("link", !!(sp.href || sp.act));

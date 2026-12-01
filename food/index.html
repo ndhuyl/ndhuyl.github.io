@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>行動餐車區・今天吃什麼｜東華航空啟航站</title>
+<style>
+:root{ --cocoa:#5b3424; --orange:#ee7f2d; --brick:#c9452f; --apricot:#f7c38d; --cream:#fff7ea; --muted:#8a6a52; --mint:#9ff5cf; --yellow:#f2d25c; }
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{
+  font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif; color:var(--cocoa); min-height:100vh;
+  background:
+    radial-gradient(ellipse 45% 35% at 8% 12%, rgba(168,206,196,.55), transparent 70%),
+    radial-gradient(ellipse 40% 40% at 95% 85%, rgba(150,196,212,.5), transparent 70%),
+    radial-gradient(ellipse 50% 30% at 70% 5%, rgba(247,195,141,.45), transparent 70%),
+    #fbf0dc;
+}
+.wrap{max-width:1000px;margin:0 auto;padding:16px 16px 40px}
+.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.home{display:inline-flex;align-items:center;gap:6px;text-decoration:none;color:var(--cocoa);font-weight:800;border:3px solid var(--cocoa);background:var(--cream);padding:6px 12px;box-shadow:0 4px 0 var(--cocoa)}
+.home:active{transform:translateY(3px);box-shadow:0 1px 0 var(--cocoa)}
+h1{margin:0;font-size:26px;color:var(--orange);letter-spacing:.08em;
+  text-shadow:3px 0 #fff,-3px 0 #fff,0 3px #fff,0 -3px #fff,2px 2px #fff,-2px 2px #fff,2px -2px #fff,-2px -2px #fff,0 6px 0 rgba(91,52,36,.3)}
+.sub{color:var(--muted);font-size:14px;margin:10px 0 16px}
+.flags{height:14px;margin:0 0 14px;background:
+  linear-gradient(135deg,transparent 50%,#fbf0dc 50%) 0 0/14px 14px,
+  repeating-linear-gradient(90deg,#ef476f 0 14px,#ffd166 14px 28px,#4fc3f7 28px 42px,#9ff5cf 42px 56px)}
+.box{background:var(--cream);border:4px solid var(--cocoa);box-shadow:inset 0 0 0 3px #fffdf6,inset 0 0 0 6px var(--apricot),inset 0 0 0 8px var(--cocoa),0 6px 0 var(--cocoa);padding:20px}
+.grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:20px;align-items:start}
+.wheelwrap{position:relative;max-width:440px;margin:0 auto}
+#wheel{width:100%;height:auto;display:block;image-rendering:auto}
+.pointer{position:absolute;top:-6px;left:50%;transform:translateX(-50%);width:0;height:0;border-left:16px solid transparent;border-right:16px solid transparent;border-top:30px solid var(--brick);filter:drop-shadow(0 3px 0 var(--cocoa));z-index:2}
+.hub{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:23%;aspect-ratio:1;border-radius:50%;border:4px solid var(--cocoa);
+  background:linear-gradient(#ffad62,#ee7f2d);color:#fff;font:inherit;font-weight:900;font-size:clamp(15px,3.6vw,20px);text-shadow:2px 2px 0 #b45318;cursor:pointer;box-shadow:inset 0 -4px 0 #c9621f,0 4px 0 var(--cocoa)}
+.hub:active{transform:translate(-50%,-47%)}
+.hub:disabled{cursor:wait;filter:saturate(.6)}
+label.f{display:block;font-weight:800;margin:0 0 6px}
+select{width:100%;font:inherit;font-size:16px;padding:9px 10px;border:3px solid var(--cocoa);background:#fff;color:var(--cocoa);border-radius:0}
+.opts{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.chip{font:inherit;font-size:14px;font-weight:700;border:2px solid var(--cocoa);background:#fff;color:var(--cocoa);padding:4px 12px;border-radius:999px;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--cocoa);color:#fff}
+.btn{font:inherit;font-weight:800;font-size:15px;color:#fff;cursor:pointer;padding:7px 14px;border:3px solid var(--cocoa);
+  background:linear-gradient(#ffad62,#ee7f2d);text-shadow:2px 2px 0 #b45318;box-shadow:inset 0 -4px 0 #c9621f,0 4px 0 var(--cocoa)}
+.btn.ghost{background:var(--cream);color:var(--cocoa);text-shadow:none;box-shadow:0 4px 0 var(--cocoa)}
+.btn:active{transform:translateY(3px)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.info{font-size:13px;color:var(--muted);margin:8px 0 0;line-height:1.7}
+.result{margin-top:16px;background:#fff;border:3px solid var(--cocoa);padding:14px 16px;min-height:96px}
+.result .k{font-size:13px;font-weight:800;color:var(--brick)}
+.result .name{font-size:24px;font-weight:900;margin:2px 0 4px;line-height:1.3}
+.result .meta{font-size:14px;color:var(--muted)}
+.result a{display:inline-block;margin-top:8px;color:#fff;background:var(--brick);border:2px solid var(--cocoa);padding:3px 12px;font-weight:800;text-decoration:none;box-shadow:0 3px 0 var(--cocoa)}
+.result.pop{animation:pop .5s steps(4)}
+@keyframes pop{0%{transform:scale(.92)}60%{transform:scale(1.04)}100%{transform:scale(1)}}
+.list{margin-top:18px}
+.list h3{font-size:15px;margin:0 0 8px}
+.list ol{margin:0;padding-left:22px;columns:2;column-gap:22px;font-size:14px;line-height:1.9}
+.list li span{color:var(--muted);font-size:12px}
+.warn{font-size:12px;color:var(--muted);margin-top:14px;line-height:1.7;border-top:2px dashed #e6cfae;padding-top:10px}
+@media (max-width:760px){ .grid{grid-template-columns:1fr} .list ol{columns:1} h1{font-size:22px} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <a class="home" href="../">← 回首頁</a>
+    <h1>行動餐車區・今天吃什麼？</h1>
+  </header>
+  <p class="sub">下課肚子餓了嗎？選一下你今天從哪間合作國小下課，轉盤會從附近的店家裡幫你抽一間 🍔</p>
+  <div class="flags" aria-hidden="true"></div>
+
+  <div class="box grid">
+    <div>
+      <div class="wheelwrap">
+        <div class="pointer" aria-hidden="true"></div>
+        <canvas id="wheel" width="880" height="880" aria-label="食物轉盤"></canvas>
+        <button class="hub" id="spin" type="button">轉！</button>
+      </div>
+    </div>
+    <div>
+      <label class="f" for="school">🏫 今天從哪間國小下課？</label>
+      <select id="school"></select>
+      <div class="opts" id="kinds" role="group" aria-label="想吃的種類"></div>
+      <div class="row">
+        <button class="btn ghost" type="button" id="shuffle">🔄 換一批店家</button>
+        <button class="btn ghost" type="button" id="refresh">📡 抓最新店家</button>
+      </div>
+      <p class="info" id="info"></p>
+      <div class="result" id="result" aria-live="polite">
+        <div class="k">今天吃這間！</div>
+        <div class="name" id="rName">按轉盤中間的「轉！」</div>
+        <div class="meta" id="rMeta">轉盤上是離學校最近的店家，每次會換一批</div>
+        <a id="rMap" href="#" target="_blank" rel="noopener" hidden>📍 在 Google 地圖打開</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="box list">
+    <h3 id="listTitle">附近店家</h3>
+    <ol id="list"></ol>
+    <p class="warn">店家資料來自開放街圖（OpenStreetMap），由網友共同維護，可能有歇業或還沒收錄的店，出發前建議先用 Google 地圖確認營業時間。按「📡 抓最新店家」會重新到開放街圖抓一次；抓不到時會用網站內建的資料。</p>
+  </div>
+</div>
+
+<script>
+/* 17 間合作國小（座標來自開放街圖）與附近店家快照：[店名, 類型, 種類（r 餐廳／f 小吃速食／c 咖啡飲料）, 距離公尺]
+   想自己加店家：在該校清單裡照格式加一行就好，例如 ["好吃麵店", "麵食", "r", 500] */
+const SCHOOLS = {"嘉里": {"town": "新城鄉", "lat": 24.01469, "lon": 121.60898, "rad": 3500}, "鑄強": {"town": "花蓮市", "lat": 23.99313, "lon": 121.62559, "rad": 1500}, "忠孝": {"town": "花蓮市", "lat": 23.97585, "lon": 121.59842, "rad": 1500}, "中正": {"town": "花蓮市", "lat": 23.97145, "lon": 121.60008, "rad": 1500}, "化仁": {"town": "吉安鄉", "lat": 23.96253, "lon": 121.596, "rad": 1500}, "太昌": {"town": "吉安鄉", "lat": 23.9944, "lon": 121.56529, "rad": 1500}, "吉安": {"town": "吉安鄉", "lat": 23.97374, "lon": 121.56254, "rad": 1500}, "南華": {"town": "吉安鄉", "lat": 23.94779, "lon": 121.54744, "rad": 3500}, "光華": {"town": "吉安鄉", "lat": 23.93584, "lon": 121.57829, "rad": 3500}, "佳民": {"town": "秀林鄉", "lat": 24.0538, "lon": 121.59913, "rad": 3500}, "豐裡": {"town": "壽豐鄉", "lat": 23.84239, "lon": 121.50817, "rad": 3500}, "溪口": {"town": "壽豐鄉", "lat": 23.81949, "lon": 121.4731, "rad": 3500}, "中城": {"town": "玉里鎮", "lat": 23.3248, "lon": 121.31708, "rad": 1500}, "樂合": {"town": "玉里鎮", "lat": 23.3208, "lon": 121.33967, "rad": 3500}, "源城": {"town": "玉里鎮", "lat": 23.32168, "lon": 121.29945, "rad": 3500}, "卓楓": {"town": "卓溪鄉", "lat": 23.2434, "lon": 121.27171, "rad": 10000}, "富里": {"town": "富里鄉", "lat": 23.17199, "lon": 121.24884, "rad": 7000}};
+const FOOD = {"嘉里":[["清心福全","手搖飲","c",1091],["台川菜館","中式","r",1252],["泰國小吃","泰式","r",1585],["八方雲集","餃子","f",1600],["梅園自助餐","自助餐","r",1630],["我最牛牛排館","牛排","r",1740],["美而美","早餐","r",1785],["吾家麵店","麵食","r",1895],["米娜早午餐","早午餐","r",2084],["許家炒飯","炒飯","r",2088],["大呼過癮火鍋店","火鍋","r",2121],["龍華燒臘店","燒臘","r",2139],["悟饕便當","便當","r",2155],["李姐灶腳","台式","r",2183],["林嘉香扁食紅油炒手","扁食","r",2214],["阿力廣東粥","粥品","r",2436],["荷蘭雅妮鬆餅屋","鬆餅","r",2446],["廖榕小吃","小吃","r",2465],["七海灣海景餐廳","餐廳","r",2479],["榕樹下早餐店","早餐","r",2491]],"鑄強":[["Fali","亞洲料理","r",152],["花蓮鵝小妹","鵝肉","r",206],["菜根香自助餐","自助餐","r",229],["葛拉里","餐廳","r",267],["美而美早餐店","早餐","r",281],["來來小籠包","麵食","r",294],["池上(多力米)便當店","便當","r",301],["一佳香自助餐","自助餐","r",306],["美美味蔥油餅","蔥油餅","r",319],["托斯卡義大利廚房","義式","r",324],["恩典牛肉麵","牛肉麵","r",370],["家庭滷味餐廳","滷味","r",373],["炒賣亭","熱炒","r",500],["瑞客排骨便當店","便當","r",514],["美崙紅茶","飲料","c",537],["辣匠火鍋店","火鍋","r",593],["大六牛肉麵店","牛肉麵","r",635],["美崙海鮮","海鮮","r",651],["單一純賣雞湯小卷米粉","台式","r",769],["獵人廚房","義式","r",798],["The Lazy Dog","漢堡","f",810],["六里屯","牛肉麵","r",922]],"忠孝":[["闔家歡南北餚餐館","中式","r",150],["貓居","餐廳","r",257],["和平肉羹","肉羹","r",289],["85度C","咖啡甜點","c",326],["阿里郎韓式餐廳","韓式","r",327],["樂咖哩","咖哩","r",399],["幸福早一點點","早餐","r",402],["武記越南美食","越式","r",403],["廟口水煎包","水煎包","f",411],["自在煮義","義式","r",455],["食驛","餐廳","r",462],["蕃茄咖哩","日式咖哩","r",481],["山西刀削麵","麵食","r",555],["天梅海產店","海鮮","r",564],["田村壽司","壽司","r",653],["明義早餐吧","早餐","r",679],["愛窯","披薩","r",700],["戴記扁食","扁食","r",714],["印度王子","印度料理","r",746],["一味屋日料","日式","r",772],["無名早餐店","早餐","r",788],["海埔蚵仔煎","小吃","r",836],["金城牛肉麵","牛肉麵","r",889]],"化仁":[["早餐店","早餐","r",166],["東海咖啡廳","咖啡點心","c",526],["群酌小吃","客家小吃","r",546],["吉安中正美食街","美食街","f",566],["三媽臭臭鍋（吉安中正店）","火鍋","r",569],["瑞麟美而美","早餐","r",574],["鮮茶道","手搖飲","c",588],["丸山和食","日式","r",599],["小肥鵝","鵝肉","r",619],["霸味薑母鴨","薑母鴨","r",635],["江媽媽香酥雞","鹹酥雞","r",674],["福鼎小館","在地料理","r",705],["八方雲集","餃子","f",784],["愛知味燒烤店","燒烤","r",787],["董家臭豆腐","臭豆腐","r",932],["山西刀削麵","麵食","r",1013],["田村壽司","壽司","r",1052],["長髮叔叔","義大利麵","r",1081],["萬豆腐","在地料理","r",1093],["德安素食","素食","r",1218]],"太昌":[["銘師傅餐廳","餐廳","r",343],["喜樂多日式餐廳","日式","r",479],["MONDAY曼地異國蔬食料理","蔬食","r",660],["優俐咖啡館","咖啡","c",741],["碧雲莊早餐店","早餐","r",789],["京郁","日式拉麵","r",807],["拉斐爾咖啡","咖啡","c",833],["香滋滋厚切雞排太昌店","雞排","r",866],["巧味 食在地","在地料理","r",870],["旭屋和風洋食","日式","r",874],["小圓滿－湯圓店","湯圓甜點","c",927],["文茶悟語","茶飲簡餐","r",935],["妙膳廳","餐廳","r",1016],["八方雲集","餃子","f",1020],["85度C","咖啡甜點","c",1031],["銘記牛肉麵店","牛肉麵","r",1148],["湘壽司","壽司","r",1233],["早安美芝城","早餐","r",1469]],"南華":[["大陸麵店","麵食","r",291],["松湖驛站","餐廳","r",453],["南華麵店","麵食","r",530],["吉城客棧","餐廳","r",779],["飛馬餐廳","餐廳","r",1115],["兩津農莊食堂","烤魚烤雞","r",1353],["阿嬌早餐店","早餐","r",2530],["阿娥姊包子","包子","f",2607],["老古牛肉麵","牛肉麵","r",2691],["轟炸雞","炸雞","f",2708],["佳味早餐店","早餐","r",2774]],"吉安":[["早午餐店","早午餐","r",329],["佳味早餐店","早餐","r",493],["史老猴 小吃","麵食","r",568],["阿娥姊包子","包子","f",657],["八方雲集","餃子","f",673],["慶園自助餐","自助餐","r",786],["慶豐冰店","冰品","c",794],["八街章魚燒","章魚燒","f",827],["鍋燒Yeh!花蓮店","鍋燒麵","r",830],["宮前 咪呀麥 臭豆腐","臭豆腐","r",837],["徐媽媽蔥油餅慶豐店","蔥油餅","f",852],["慶豐鐵路便當","便當","r",854],["慶豐麵店","麵食","r",856],["吉祥小火鍋","火鍋","r",879],["阿清現炸雞排","雞排","f",879],["欣瑩爌肉飯","爌肉飯","r",881],["拉亞漢堡","早餐","f",888],["雲廚味道","雲南料理","r",928],["壽豐小吃慶豐店","鵝肉熱炒","r",931],["川本家","日式","r",950],["牛脾氣牛肉麵","牛肉麵","r",998],["家傳東山鴨頭慶豐店","鴨頭","f",1044],["輪胎麵店","麵食","r",1110]],"光華":[["轟炸雞","炸雞","f",1030],["老古牛肉麵","牛肉麵","r",1040],["主動廚房","餐廳","r",1446],["星巴克","咖啡","c",1711],["玉里橋頭臭豆腐（吉安店）","臭豆腐","r",1819],["牛巴達","牛排","r",2196],["阿嬌早餐店","早餐","r",2649],["南華麵店","麵食","r",2879],["福鼎小館","在地料理","r",3215],["屋銤海鮮","海鮮","r",3385],["丸山和食","日式","r",3485]],"溪口":[["山姆先生咖啡館","咖啡","c",2053],["莊園咖啡廳","咖啡","c",2210],["豐年餐廳","餐廳","r",2214],["福軒園大閘蟹","海鮮","r",2673],["縱谷傳香","餐廳","r",2724],["家園小吃店","小吃","r",2760],["美而美早餐店","早餐","r",2796],["孫叔叔滷肉飯","滷肉飯","r",2809],["青葉餐廳","餐廳","r",2856],["添丁野菜園","野菜料理","r",2880],["青葉小館","餐廳","r",2994]],"中正":[["山西刀削麵","麵食","r",61],["廟口水煎包","水煎包","f",107],["幸福早一點點","早餐","r",125],["闔家歡南北餚餐館","中式","r",378],["天梅海產店","海鮮","r",383],["八方雲集","餃子","f",466],["米噹泰式烤肉","泰式","r",470],["樂咖哩","咖哩","r",537],["田村壽司","壽司","r",642],["Dolphin","義式","r",679],["和平肉羹","肉羹","r",715],["戴記扁食","扁食","r",734],["江媽媽香酥雞","鹹酥雞","f",740],["自在煮義","義式","r",812],["海埔蚵仔煎","小吃","r",814],["德州牛肉麵","牛肉麵","r",849],["一心泡泡冰","冰品","c",883],["NU Pasta","義式","r",918],["阿香虱目魚肉湯","小吃","r",987],["阿妹清粥小菜","清粥","r",1072],["周家蒸餃","蒸餃","r",1089],["公正街包子店","包子","f",1115]],"豐裡":[["竹霖食堂（梅子雞）","雞料理","r",1261],["賀佳小吃","小吃","r",1491],["禾田野","咖啡","c",1524],["雲山水咖啡餐坊","咖啡簡餐","r",1849],["小雨蛙","中式","r",2379],["山姆先生咖啡館","咖啡","c",2517],["御風壽司","壽司","r",2983],["壽豐早餐店","早餐","r",2990],["池上便當","便當","r",3000],["壽豐肉羹麵","肉羹","r",3014],["豐春冰菓店","冰品","c",3023],["阿瑛牛肉麵","牛肉麵","r",3034],["大陸妹小吃店","小吃","r",3057],["壽豐小吃","小吃","r",3062],["小紅荳雞翅包飯","雞翅包飯","f",3135],["168小館","熱炒","r",3194]],"佳民":[["山腳下居酒屋","居酒屋","r",637],["伊敏風味餐","原民料理","r",894],["洄瀾灣景觀餐廳","餐廳","r",1654],["魚刺人雞蛋糕咖啡館","咖啡甜點","c",1706],["廖榕小吃","小吃","r",1992],["阿力廣東粥","粥品","r",2021],["貴族雞排","雞排","f",2061],["大巷亭","餐廳","r",2075],["榕樹下早餐店","早餐","r",2081],["湘水餃","水餃","r",2127],["林嘉香扁食紅油炒手","扁食","r",2242],["李姐灶腳","台式","r",2272],["八方雲集","餃子","f",2295],["悟饕便當","便當","r",2301],["龍華燒臘店","燒臘","r",2316],["許家炒飯","炒飯","r",2367]],"中城":[["柴燒窯烤手工披薩","披薩","r",278],["香園小館","餐廳","r",421],["期香茶棧","手搖飲","c",433],["85度C","咖啡甜點","c",445],["玉里魚羹","魚羹","r",519],["玉里老店燒仙草","甜品","c",736],["傻師傅湯包","湯包","r",773],["馬蓋先美食","玉里麵","r",776],["好味道美食","中式","r",776],["彭哥美食館","小吃","r",777],["美味臭豆腐","臭豆腐","r",787],["韓小弟韓式料理","韓式","r",788],["關山便當","便當","r",789],["八方雲集","餃子","f",789],["三寶大腸麵線","麵線","f",797],["和昌火鍋市場","火鍋","r",818],["鍋貼豆漿","早餐","r",837],["必勝客","披薩","r",853],["新興街燒餅店","燒餅","f",908],["傳統美食玉里麵","玉里麵","r",1034],["小木屋玉里麵","玉里麵","r",1053],["玉里橋頭臭豆腐","臭豆腐","r",1095],["真味玉里麵","玉里麵","r",1097],["不思閣米甜圈","甜點","c",1109]],"樂合":[["柴燒窯烤手工披薩","披薩","r",2074],["85度C","咖啡甜點","c",2497],["玉里魚羹","魚羹","r",2568],["玉里老店燒仙草","甜品","c",2638],["三寶大腸麵線","麵線","f",2676],["八方雲集","餃子","f",2693],["韓小弟韓式料理","韓式","r",2697],["香園小館","餐廳","r",2735],["不思閣米甜圈","甜點","c",2748],["黑熊黑輪","黑輪","f",2751],["玉里橋頭臭豆腐","臭豆腐","r",2768],["關山便當","便當","r",2804],["馬蓋先美食","玉里麵","r",2809],["傻師傅湯包","湯包","r",2846],["璞石閣麵餃坊","麵食","r",2874],["真味玉里麵","玉里麵","r",2892],["小木屋玉里麵","玉里麵","r",2914],["美又美早餐店","早餐","r",2919]],"源城":[["香園小館","餐廳","r",1566],["美味臭豆腐","臭豆腐","r",1616],["張太太美食","小吃","r",1713],["必勝客","披薩","r",1723],["鍋貼豆漿","早餐","r",1740],["台北餐廳","餐廳","r",1746],["和昌火鍋市場","火鍋","r",1797],["彭哥美食館","小吃","r",1828],["傻師傅湯包","湯包","r",1837],["范媽媽","小吃","r",1839],["好味道美食","中式","r",1882],["馬蓋先美食","玉里麵","r",1890],["關山便當","便當","r",1914],["玉里魚羹","魚羹","r",1920],["麥味登","早餐","r",2027],["韓小弟韓式料理","韓式","r",2038],["玉里老店燒仙草","甜品","c",2047],["傳統美食玉里麵","玉里麵","r",2073],["阿發米糕","米糕","r",2140],["錢都涮涮鍋","火鍋","r",2162]],"卓楓":[["德森有機農莊","農莊料理","r",4388],["Sora天空小舖","餐廳","r",4562],["安土窟咖啡","咖啡","c",6248],["溫媽媽火山豆腐","豆腐料理","r",6553],["大自然體驗農家泥火山豆腐","豆腐料理","r",6756]],"富里":[["馥茶堂（富里車站對面）","咖啡簡餐","c",900],["富麗禾風 田媽媽（富里鄉農會二樓）","在地料理","r",900],["安土窟咖啡","咖啡","c",2142],["大自然體驗農家泥火山豆腐","豆腐料理","r",4273],["溫媽媽火山豆腐","豆腐料理","r",4475],["尚如意小吃部","中式小吃","r",4957],["薌園早餐","早餐","r",5401],["HAYASHI日本料理","日式","r",5712],["三兄弟小吃部","台式","r",5839],["大陸婆婆麵食館","麵食","r",5854],["家鄉池上飯包","便當","r",5923],["宛美越南河粉","越式","r",5924],["全美行池上鐵路月台便當","便當","r",5933],["秋香手工包子","包子","f",5937],["呆呆熊牛肉麵","牛肉麵","r",5982],["翠華小館","合菜","r",6000]]};
+const SNAP_DATE = "2026/12/1";
+
+const CUISINE = { chinese:"中式", taiwanese:"台式", japanese:"日式", korean:"韓式", italian:"義式", pizza:"披薩", burger:"漢堡", noodle:"麵食", ramen:"拉麵",
+  sushi:"壽司", hot_pot:"火鍋", thai:"泰式", vietnamese:"越式", american:"美式", breakfast:"早餐", chicken:"雞肉料理", fried_chicken:"炸雞", seafood:"海鮮",
+  regional:"在地料理", dumpling:"餃子", vegetarian:"素食", ice_cream:"冰品", bubble_tea:"手搖飲", tea:"茶飲", coffee_shop:"咖啡", sandwich:"三明治",
+  barbecue:"燒烤", steak_house:"牛排", indian:"印度料理", curry:"咖哩", rice:"飯類", haka_food:"客家菜", hakka:"客家菜", beef_noodle:"牛肉麵", dessert:"甜點",
+  cake:"蛋糕", bagel:"貝果", soup:"湯品", indigenous:"原民料理", local:"在地料理", western:"西式", asian:"亞洲料理", donut:"甜甜圈", crepe:"可麗餅", fish:"魚料理" };
+const KIND = { r:"餐廳", f:"小吃速食", c:"咖啡飲料" };
+const AMENITY = { restaurant:"r", fast_food:"f", food_court:"f", cafe:"c" };
+const KINDS = [["meal","🍚 正餐小吃"], ["cafe","☕ 咖啡飲料甜點"]];
+const WHEEL_N = 10;
+const COLORS = ["#f2d25c","#9ff5cf","#e8664f","#ffd166","#4fc3f7","#f7c38d","#c4ddcd","#ef8a72","#b2d98e","#ffe7b0"];
+
+const $ = s => document.querySelector(s);
+const store = { get(k, d){ try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } }, set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch {} } };
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const typeOf = it => it[1] || KIND[it[2]] || "餐廳";
+const labelOf = c => (c || "").split(/[;,]/).map(x => CUISINE[x.trim()] || (/[\u4e00-\u9fff]/.test(x) ? x.trim() : "")).filter(Boolean).slice(0, 2).join("・");
+const distTxt = d => d < 1000 ? `${d} 公尺` : `${(d / 1000).toFixed(1)} 公里`;
+const mapUrl = it => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent("花蓮 " + (SCHOOLS[school] ? SCHOOLS[school].town : "") + " " + it[0])}`;
+
+let school = store.get("food_school", "忠孝");
+if (!SCHOOLS[school]) school = Object.keys(SCHOOLS)[0];
+let kinds = new Set(store.get("food_kinds", ["meal"]));
+let live = {};            // 這次重新抓到的店家
+let onWheel = [], angle = 0, spinning = false;
+
+$("#school").innerHTML = Object.entries(SCHOOLS).map(([k, s]) => `<option value="${k}">${k}國小（${s.town}）</option>`).join("");
+$("#school").value = school;
+$("#kinds").innerHTML = KINDS.map(([k, l]) => `<button class="chip" type="button" data-k="${k}" aria-pressed="${kinds.has(k)}">${l}</button>`).join("");
+
+function pool(){
+  const all = live[school] || FOOD[school] || [];
+  return all.filter(it => (it[2] === "c" ? kinds.has("cafe") : kinds.has("meal")));
+}
+function pick(){
+  const p = pool();
+  // 從最近的 30 間裡隨機挑 10 間放上轉盤（越近越容易被選上）
+  const near = p.slice(0, 30), chosen = [];
+  const bag = near.slice();
+  while (chosen.length < Math.min(WHEEL_N, near.length)) {
+    const w = bag.map((_, i) => 1 / (1 + i * 0.08)), sum = w.reduce((a, b) => a + b, 0);
+    let r = Math.random() * sum, k = 0;
+    while ((r -= w[k]) > 0) k++;
+    chosen.push(bag.splice(k, 1)[0]);
+  }
+  onWheel = chosen;
+  draw();
+  renderList(p);
+  const s = SCHOOLS[school], src = live[school] ? "剛剛重新抓取" : `網站內建資料・${SNAP_DATE}`;
+  $("#info").textContent = p.length
+    ? `${school}國小方圓 ${(s.rad / 1000).toFixed(1)} 公里內找到 ${p.length} 間（${src}），轉盤上放了 ${onWheel.length} 間。`
+    : "這個條件下附近找不到店家，換個種類試試看，或按「抓最新店家」。";
+  $("#spin").disabled = !onWheel.length;
+}
+function renderList(p){
+  $("#listTitle").textContent = `${school}國小附近店家（由近到遠）`;
+  $("#list").innerHTML = p.slice(0, 30).map(it => `<li><a href="${mapUrl(it)}" target="_blank" rel="noopener" style="color:inherit">${esc(it[0])}</a> <span>${esc(typeOf(it))}・${distTxt(it[3])}</span></li>`).join("") || "<li>附近沒有資料</li>";
+}
+
+/* ---- 畫轉盤 ---- */
+const cv = $("#wheel"), ctx = cv.getContext("2d"), R = cv.width / 2;
+function draw(){
+  ctx.clearRect(0, 0, cv.width, cv.height);
+  const n = onWheel.length || 1, seg = Math.PI * 2 / n;
+  ctx.save(); ctx.translate(R, R); ctx.rotate(angle);
+  for (let i = 0; i < n; i++) {
+    ctx.beginPath(); ctx.moveTo(0, 0); ctx.arc(0, 0, R - 14, i * seg - Math.PI / 2, (i + 1) * seg - Math.PI / 2); ctx.closePath();
+    ctx.fillStyle = onWheel.length ? COLORS[i % COLORS.length] : "#eee2cf"; ctx.fill();
+    ctx.lineWidth = 6; ctx.strokeStyle = "#5b3424"; ctx.stroke();
+    if (!onWheel.length) continue;
+    ctx.save(); ctx.rotate(i * seg + seg / 2 - Math.PI / 2);
+    ctx.fillStyle = "#5b3424"; ctx.font = "800 30px 'Noto Sans TC','PingFang TC','Microsoft JhengHei',sans-serif"; ctx.textAlign = "right"; ctx.textBaseline = "middle";
+    let name = onWheel[i][0]; if (name.length > 9) name = name.slice(0, 8) + "…";
+    ctx.fillText(name, R - 44, 0);
+    ctx.restore();
+  }
+  ctx.restore();
+  ctx.beginPath(); ctx.arc(R, R, R - 8, 0, Math.PI * 2); ctx.lineWidth = 14; ctx.strokeStyle = "#5b3424"; ctx.stroke();
+  for (let i = 0; i < 24; i++) { const a = i / 24 * Math.PI * 2; ctx.beginPath(); ctx.arc(R + Math.cos(a) * (R - 8), R + Math.sin(a) * (R - 8), 6, 0, Math.PI * 2); ctx.fillStyle = i % 2 ? "#ffd166" : "#fff7ea"; ctx.fill(); }
+}
+function spin(){
+  if (spinning || !onWheel.length) return;
+  spinning = true; $("#spin").disabled = true;
+  const n = onWheel.length, seg = Math.PI * 2 / n, win = Math.floor(Math.random() * n);
+  // 讓第 win 格停在正上方的指針下
+  const target = -(win * seg + seg / 2) + (Math.random() - .5) * seg * .6;
+  const TAU = Math.PI * 2, start = angle, turns = 6 + Math.floor(Math.random() * 3);
+  const end = start + turns * TAU + ((((target - start) % TAU) + TAU) % TAU);
+  const dur = 4200, t0 = performance.now();
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function step(t){
+    const k = reduce ? 1 : Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - k, 4);
+    angle = start + (end - start) * e; draw();
+    if (k < 1) requestAnimationFrame(step);
+    else { angle = ((end % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2); spinning = false; $("#spin").disabled = false; showResult(onWheel[win]); }
+  }
+  requestAnimationFrame(step);
+}
+function showResult(it){
+  $("#rName").textContent = it[0];
+  $("#rMeta").textContent = `${typeOf(it)}・離${school}國小約 ${distTxt(it[3])}`;
+  const a = $("#rMap"); a.href = mapUrl(it); a.hidden = false;
+  const r = $("#result"); r.classList.remove("pop"); void r.offsetWidth; r.classList.add("pop");
+}
+
+/* ---- 重新抓開放街圖 ---- */
+const MIRRORS = ["https://maps.mail.ru/osm/tools/overpass/api/interpreter", "https://overpass-api.de/api/interpreter", "https://overpass.private.coffee/api/interpreter"];
+async function refresh(){
+  const s = SCHOOLS[school], btn = $("#refresh");
+  btn.disabled = true; btn.textContent = "📡 抓取中…";
+  const q = `[out:json][timeout:20];nwr(around:${s.rad},${s.lat},${s.lon})["amenity"~"^(restaurant|fast_food|food_court|cafe)$"]["name"];out center 200;`;
+  let ok = false;
+  for (const u of MIRRORS) {
+    try {
+      const c = new AbortController(); const tm = setTimeout(() => c.abort(), 15000);
+      const r = await fetch(u + "?data=" + encodeURIComponent(q), { signal: c.signal }); clearTimeout(tm);
+      const j = await r.json();
+      const cos = Math.cos(s.lat * Math.PI / 180);
+      const list = j.elements.map(e => { const a = e.lat ?? e.center.lat, b = e.lon ?? e.center.lon;
+        return [e.tags.name, labelOf(e.tags.cuisine), AMENITY[e.tags.amenity] || "r", Math.round(Math.hypot((a - s.lat) * 111000, (b - s.lon) * 111000 * cos))]; })
+        .sort((x, y) => x[3] - y[3]);
+      if (list.length) { live[school] = list; ok = true; break; }
+    } catch (e) {}
+  }
+  btn.disabled = false; btn.textContent = "📡 抓最新店家";
+  if (!ok) $("#info").textContent = "現在開放街圖的伺服器比較忙，先用網站內建的店家資料，晚點再試試看。";
+  else pick();
+}
+
+$("#school").addEventListener("change", e => { school = e.target.value; store.set("food_school", school); pick(); });
+$("#kinds").addEventListener("click", e => {
+  const b = e.target.closest(".chip"); if (!b) return;
+  const k = b.dataset.k;
+  if (kinds.has(k) && kinds.size > 1) kinds.delete(k); else kinds.add(k);
+  document.querySelectorAll("#kinds .chip").forEach(c => c.setAttribute("aria-pressed", kinds.has(c.dataset.k)));
+  store.set("food_kinds", [...kinds]); pick();
+});
+$("#shuffle").addEventListener("click", pick);
+$("#refresh").addEventListener("click", refresh);
+$("#spin").addEventListener("click", spin);
+pick();
+</script>
+</body>
+</html>

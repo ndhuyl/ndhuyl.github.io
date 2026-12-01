@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>野餐休憩區｜東華航空啟航站</title>
+<style>
+:root{ --cocoa:#5b3424; --orange:#ee7f2d; --brick:#c9452f; --apricot:#f7c38d; --cream:#fff7ea; --muted:#8a6a52; --sage:#c4ddcd; }
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{
+  font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif; color:var(--cocoa); min-height:100vh;
+  background:
+    radial-gradient(ellipse 45% 35% at 8% 12%, rgba(168,206,196,.55), transparent 70%),
+    radial-gradient(ellipse 40% 40% at 95% 85%, rgba(150,196,212,.5), transparent 70%),
+    radial-gradient(ellipse 50% 30% at 70% 5%, rgba(247,195,141,.45), transparent 70%),
+    #fbf0dc;
+}
+.wrap{max-width:760px;margin:0 auto;padding:16px 16px 40px}
+.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.home{display:inline-flex;align-items:center;gap:6px;text-decoration:none;color:var(--cocoa);font-weight:800;border:3px solid var(--cocoa);background:var(--cream);padding:6px 12px;box-shadow:0 4px 0 var(--cocoa)}
+.home:active{transform:translateY(3px);box-shadow:0 1px 0 var(--cocoa)}
+h1{margin:0;font-size:26px;color:var(--orange);letter-spacing:.08em;
+  text-shadow:3px 0 #fff,-3px 0 #fff,0 3px #fff,0 -3px #fff,2px 2px #fff,-2px 2px #fff,2px -2px #fff,-2px -2px #fff,0 6px 0 rgba(91,52,36,.3)}
+.sub{color:var(--muted);font-size:14px;margin:10px 0 18px}
+
+.scene{position:relative;border:4px solid var(--cocoa);box-shadow:0 0 0 3px #fffdf6,0 6px 0 var(--cocoa);overflow:hidden;
+  background:linear-gradient(#9fd1ec 0 45%,#bfe1f4 45% 62%,#7fb56a 62% 100%);min-height:360px;display:flex;align-items:center;justify-content:center;padding:28px 18px 70px}
+.cloud{position:absolute;background:#fff;height:12px;box-shadow:8px -8px 0 0 #fff, 22px -8px 0 0 #fff, 30px 0 0 0 #fff;width:30px;opacity:.95;animation:drift 40s linear infinite}
+.c1{top:30px;left:-60px}.c2{top:70px;left:-60px;animation-duration:58s;animation-delay:-20s;transform:scale(.8)}
+@keyframes drift{to{left:110%}}
+.mat{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);width:220px;height:44px;border:3px solid var(--cocoa);
+  background:repeating-conic-gradient(#c9452f 0 25%,#fff2e0 0 50%) 0 0/16px 16px}
+.basket{position:absolute;bottom:40px;left:calc(50% + 60px);width:34px;height:22px;background:#b47a45;border:3px solid var(--cocoa);box-shadow:inset 0 4px 0 #d39a5e}
+.basket::before{content:"";position:absolute;left:4px;right:4px;top:-16px;height:14px;border:3px solid var(--cocoa);border-bottom:0;border-radius:12px 12px 0 0}
+.tree{position:absolute;bottom:36px;width:46px;height:56px;background:#5f9a58;border:3px solid #4a2a1a;border-radius:10px}
+.tree::after{content:"";position:absolute;left:15px;bottom:-26px;width:10px;height:24px;background:#5a3b22;border:3px solid #4a2a1a;border-top:0}
+.t1{left:22px}.t2{right:22px;background:#6faa62}
+
+.card{position:relative;z-index:2;max-width:560px;width:100%;background:var(--cream);border:4px solid var(--cocoa);
+  box-shadow:inset 0 0 0 3px #fffdf6,inset 0 0 0 6px var(--apricot),inset 0 0 0 8px var(--cocoa),0 6px 0 var(--cocoa);
+  padding:30px 26px 22px;text-align:center}
+.tag{position:absolute;top:-16px;left:50%;transform:translateX(-50%);background:var(--brick);color:#fff;font-weight:800;font-size:15px;
+  padding:2px 14px;border:3px solid var(--cocoa);border-radius:14px;box-shadow:0 3px 0 var(--cocoa);white-space:nowrap}
+.quote{font-size:22px;line-height:1.75;font-weight:700;min-height:120px;display:flex;align-items:center;justify-content:center;transition:opacity .45s, transform .45s}
+.quote.fade{opacity:0;transform:translateY(6px)}
+.from{color:var(--muted);font-size:14px;margin-top:6px;min-height:20px;transition:opacity .45s}
+.dots{display:flex;gap:6px;justify-content:center;margin-top:14px;flex-wrap:wrap}
+.dots i{width:8px;height:8px;background:#e6cfae;border:1.5px solid var(--cocoa)}
+.dots i.on{background:var(--orange)}
+
+.ctrl{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:22px}
+.btn{font:inherit;font-weight:800;font-size:16px;color:#fff;cursor:pointer;padding:8px 16px;border:3px solid var(--cocoa);
+  background:linear-gradient(#ffad62,#ee7f2d);text-shadow:2px 2px 0 #b45318;box-shadow:inset 0 -4px 0 #c9621f,inset 0 3px 0 #ffd2a3,0 4px 0 var(--cocoa)}
+.btn:active{transform:translateY(3px);box-shadow:inset 0 -4px 0 #c9621f,0 1px 0 var(--cocoa)}
+.btn.ghost{background:var(--cream);color:var(--cocoa);text-shadow:none;box-shadow:0 4px 0 var(--cocoa)}
+.note{margin-top:22px;text-align:center;color:var(--muted);font-size:13px;line-height:1.8}
+@media (max-width:560px){ h1{font-size:22px} .quote{font-size:19px;min-height:140px} .scene{min-height:420px} .tree{display:none} }
+@media (prefers-reduced-motion:reduce){ .cloud{animation:none} .quote{transition:none} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <a class="home" href="../">← 回首頁</a>
+    <h1>野餐休憩區</h1>
+  </header>
+  <p class="sub">在格子野餐墊上坐一下吧。這裡的話會慢慢輪播，給今天辛苦的你 🌿</p>
+
+  <section class="scene" aria-label="心情小語">
+    <span class="cloud c1"></span><span class="cloud c2"></span>
+    <span class="tree t1"></span><span class="tree t2"></span>
+    <span class="mat"></span><span class="basket"></span>
+    <div class="card">
+      <span class="tag" id="tagText">✦ 心情小語 ✦</span>
+      <div class="quote" id="quote" aria-live="polite"></div>
+      <div class="from" id="from"></div>
+      <div class="dots" id="dots" aria-hidden="true"></div>
+    </div>
+  </section>
+
+  <div class="ctrl">
+    <button class="btn ghost" type="button" id="prev">◀ 上一句</button>
+    <button class="btn" type="button" id="pause">❚❚ 停在這句</button>
+    <button class="btn ghost" type="button" id="next">下一句 ▶</button>
+    <button class="btn ghost" type="button" id="rand">🎲 隨機一句</button>
+  </div>
+  <p class="note">每 8 秒換一句。想新增或修改句子，改程式裡的 WORDS 清單就可以。</p>
+</div>
+
+<script>
+/* 心情小語清單：text 是句子，from 是出處（自己寫的可以留空）。想加句子就照格式往下加一行 */
+const WORDS = [
+  { text: "你今天陪伴的那一小時，可能是某個孩子這週最安心的時刻。", from: "" },
+  { text: "學而不厭，誨人不倦。", from: "《論語・述而》" },
+  { text: "慢慢來，比較快。孩子在長大，你也是。", from: "" },
+  { text: "十年樹木，百年樹人。", from: "《管子・權修》" },
+  { text: "今天沒教完的進度，明天還在；今天給出的耐心，會一直在。", from: "" },
+  { text: "千里之行，始於足下。", from: "《老子》" },
+  { text: "被孩子問倒不丟臉，那代表他真的在想。", from: "" },
+  { text: "不積跬步，無以至千里；不積小流，無以成江海。", from: "《荀子・勸學》" },
+  { text: "累了就坐下來喝口水。照顧好自己，才能好好照顧別人。", from: "" },
+  { text: "教然後知困。知困，然後能自強也。", from: "《禮記・學記》" },
+  { text: "記得那個孩子第一次舉手的樣子嗎？那就是你努力的證明。", from: "" },
+  { text: "三人行，必有我師焉。", from: "《論語・述而》" },
+  { text: "每一段陪伴，都是故事的全新篇章。", from: "東華航空啟航站" },
+  { text: "下雨的花蓮也很美，就像不順利的日子也有它的意義。", from: "" },
+  { text: "己欲立而立人，己欲達而達人。", from: "《論語・雍也》" },
+  { text: "你不需要完美，只需要一直都在。", from: "" },
+  { text: "知之者不如好之者，好之者不如樂之者。", from: "《論語・雍也》" },
+  { text: "今天辛苦了。謝謝你願意走這一趟山路，去見那些等你的孩子。", from: "" },
+  { text: "合抱之木，生於毫末；九層之臺，起於累土。", from: "《老子》" },
+  { text: "有時候一句「你做得很好」，就是孩子願意再試一次的理由。", from: "" }
+];
+
+const $ = s => document.querySelector(s);
+const INTERVAL = 8000;
+// 每天第一句不同：用日期決定起點
+let i = Math.floor(Date.now() / 864e5) % WORDS.length;
+let paused = false, timer = null;
+
+$("#dots").innerHTML = WORDS.map(() => "<i></i>").join("");
+function show(n){
+  i = (n + WORDS.length) % WORDS.length;
+  const q = $("#quote"), f = $("#from");
+  q.classList.add("fade"); f.style.opacity = 0;
+  setTimeout(() => {
+    q.textContent = WORDS[i].text;
+    f.textContent = WORDS[i].from ? "—— " + WORDS[i].from : "";
+    q.classList.remove("fade"); f.style.opacity = 1;
+    document.querySelectorAll("#dots i").forEach((d, k) => d.classList.toggle("on", k === i));
+  }, 300);
+}
+function restart(){ clearInterval(timer); if (!paused) timer = setInterval(() => { if (!document.hidden) show(i + 1); }, INTERVAL); }
+$("#prev").onclick = () => { show(i - 1); restart(); };
+$("#next").onclick = () => { show(i + 1); restart(); };
+$("#rand").onclick = () => { let n; do { n = Math.floor(Math.random() * WORDS.length); } while (n === i && WORDS.length > 1); show(n); restart(); };
+$("#pause").onclick = () => {
+  paused = !paused;
+  $("#pause").textContent = paused ? "▶ 繼續輪播" : "❚❚ 停在這句";
+  $("#tagText").textContent = paused ? "✦ 先停在這句 ✦" : "✦ 心情小語 ✦";
+  restart();
+};
+show(i); restart();
+</script>
+</body>
+</html>
