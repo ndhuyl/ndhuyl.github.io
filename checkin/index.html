@@ -27,7 +27,10 @@ a{color:inherit}
 .back{font-weight:800; text-decoration:none; background:var(--panel2); border:3px solid var(--line); padding:4px 10px; white-space:nowrap}
 .title{font-weight:800; font-size:16px; flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
 .me{display:flex; align-items:center; gap:6px; max-width:600px; margin:8px auto 0; font-size:14px}
-.me input{flex:1; min-width:0; font:inherit; font-size:16px; padding:6px 10px; background:var(--panel); color:var(--ink); border:3px solid var(--line)}
+.me select{flex:1; min-width:0; width:auto; font:inherit; font-size:16px; padding:6px 10px; background:var(--panel); color:var(--ink); border:3px solid var(--line)}
+.me-msg{max-width:600px; margin:6px auto 0; font-size:13px; font-weight:700; background:#5a1e2d; border:3px solid var(--line); padding:6px 10px}
+.me-msg:empty{display:none}
+.notice a{color:var(--accent); font-weight:800}
 .tabs{
   display:flex; gap:6px; overflow-x:auto; max-width:600px; margin:8px auto 0; padding-bottom:8px;
   scrollbar-width:none;
@@ -110,9 +113,72 @@ input:focus,select:focus,textarea:focus{outline:3px solid var(--accent); outline
 }
 [hidden]{display:none !important}
 .spin{display:inline-block; animation:sp 1s steps(8) infinite} @keyframes sp{to{transform:rotate(360deg)}}
+
+/* ===== 登入門禁畫面 ===== */
+html.locked body > *:not(#gate){ display:none !important }
+#gate{ display:none; min-height:100vh; padding:24px 16px; align-items:center; justify-content:center }
+html.locked #gate{ display:flex }
+.gate-card{ max-width:420px; width:100%; text-align:center; background:var(--panel); border:4px solid var(--line); padding:28px 22px }
+.gate-card .ico{ font-size:52px; line-height:1 }
+.gate-card h1{ font-size:21px; margin:10px 0 6px; color:var(--accent) }
+.gate-card p{ font-size:15px; line-height:1.8; margin:8px 0 }
+.gate-card .btn{ margin:16px 0 10px }
+.gate-card small{ display:block; color:var(--muted); font-size:13px; line-height:1.7 }
+.gate-card .gate-retry{ margin-top:10px; font:inherit; font-size:14px; font-weight:700; background:none; border:0; color:var(--accent); text-decoration:underline; cursor:pointer }
+.me-lock{ font-size:12px; color:var(--muted); white-space:nowrap }
+
+/* 登入框：直接嵌入課輔紀錄系統（督導的系統）的登入頁 */
+#gate{ padding:12px }
+.gate-wrap{ width:100%; max-width:560px; display:flex; flex-direction:column; gap:10px }
+.gate-head{ display:flex; align-items:center; gap:12px; background:var(--panel); border:4px solid var(--line); padding:12px 14px }
+.gate-head .ico{ font-size:36px; line-height:1 }
+.gate-head h1{ font-size:19px; margin:0 0 2px; color:var(--accent) }
+.gate-head p{ margin:0; font-size:14px }
+.gate-frame{ border:4px solid var(--line); background:#0f1115; height:min(600px, calc(100vh - 170px)); min-height:420px }
+.gate-frame iframe{ display:block; width:100%; height:100%; border:0 }
+.gate-help{ text-align:center; color:var(--muted); font-size:13px; line-height:1.8 }
+.gate-help a{ color:var(--accent); font-weight:700 }
+.gate-help .gate-retry{ margin:0; font-size:13px }
 </style>
+<script>
+/* =====================================================================
+   【登入門禁】先在「課輔紀錄系統」登入，才進得了東華航空啟航站
+   - 兩個系統都在 ndhuyl.github.io 底下，課輔紀錄系統登入後會在瀏覽器記一筆「登入記號」
+     （yl-cloud-session）。這裡只「讀」這個記號，不改它、也不把它送到任何地方。
+   - 沒有登入記號 → 只顯示「請先登入」畫面。
+   - 課輔紀錄系統本身完全不用改。
+   ※ 這是入口門禁，用來擋一般誤入；打卡資料的真實性仍以專員審核為準。
+   ===================================================================== */
+const KEFU_URL = "https://ndhuyl.github.io/kefu/";
+const KEFU_SESSION_KEY = "yl-cloud-session";
+function kefuSession(){
+  for (const st of ["sessionStorage", "localStorage"]){
+    try {
+      const s = JSON.parse(window[st].getItem(KEFU_SESSION_KEY) || "null");
+      // 有登入記號（token）就算登入；名字有時要等課輔紀錄系統同步後才會寫進來，所以名字可以先是空的
+      if (s && s.token) return { name: String((s.me && s.me.name) || "").trim(), role: (s.me && s.me.role) || "", email: s.email || "" };
+    } catch (e) {}
+  }
+  return null;
+}
+window.KEFU_USER = kefuSession();
+if (!window.KEFU_USER) document.documentElement.classList.add("locked");
+</script>
 </head>
 <body>
+<!-- ===== 登入門禁：沒有在課輔紀錄系統登入時，只看得到這一塊 ===== -->
+<div id="gate">
+  <div class="gate-wrap">
+    <div class="gate-head">
+      <div class="ico">🔐</div>
+      <div><h1>請先登入</h1><p>用永齡課輔系統登入後，會自動進入打卡頁</p></div>
+    </div>
+    <div class="gate-frame" id="gateFrame"></div>
+    <small class="gate-help">登入框沒有出現？<a href="https://ndhuyl.github.io/kefu/" target="_blank" rel="noopener">點這裡另開登入頁</a>，登入後回到這裡按
+      <button class="gate-retry" type="button" onclick="location.reload()">我已經登入了</button></small>
+  </div>
+</div>
+
 
 <header class="top">
   <div class="top-row">
@@ -120,8 +186,10 @@ input:focus,select:focus,textarea:focus{outline:3px solid var(--accent); outline
     <div class="title" id="pageTitle">現場簽到退 ＆ 教具借還</div>
   </div>
   <label class="me">👤 我是
-    <input id="me" autocomplete="name" placeholder="請輸入你的姓名（會記在這支手機）">
+    <select id="me" aria-describedby="meMsg"><option value="">名單載入中…</option></select>
+    <span class="me-lock" id="meLock" hidden>🔒 登入身分</span>
   </label>
+  <div class="me-msg" id="meMsg" role="status"></div>
   <nav class="tabs" role="tablist" id="tabs">
     <button class="tab" role="tab" data-v="clock">🕘 簽到退</button>
     <button class="tab" role="tab" data-v="makeup">🧾 忘記打卡</button>
@@ -169,7 +237,7 @@ input:focus,select:focus,textarea:focus{outline:3px solid var(--accent); outline
   <section id="v-makeup" class="view" hidden>
     <form class="card" id="makeupForm" novalidate>
       <h2>忘記打卡・自助補打卡</h2>
-      <p class="muted" style="margin-top:0">補打卡的紀錄會標記為「補登」，專員會再確認。</p>
+      <p class="muted" style="margin-top:0">補打卡的紀錄會標記為「補登」，送出後由主責專員審核，<b>核准後才會計入時數</b>。</p>
       <div data-picker="m"></div>
       <div class="seg">
         <label><input type="radio" name="mType" value="簽到" checked><span>補簽到</span></label>
@@ -202,7 +270,7 @@ input:focus,select:focus,textarea:focus{outline:3px solid var(--accent); outline
         <label class="field"><span>開始 <em>*</em></span><input type="time" id="g-start" value="12:10"></label>
         <label class="field"><span>結束 <em>*</em></span><input type="time" id="g-end" value="13:10"></label>
       </div>
-      <div class="status-line" id="g-total">本學期會議時數：輸入姓名後顯示</div>
+      <div class="status-line" id="g-total">本學期會議時數：選擇名字後顯示</div>
       <p class="muted">導師會議與團隊月會按基本工資時薪計算，期末統一核發。</p>
       <div class="notice bad" id="gMsg"></div>
       <button class="btn" type="submit">會議簽到</button>
@@ -213,6 +281,7 @@ input:focus,select:focus,textarea:focus{outline:3px solid var(--accent); outline
   <section id="v-leave" class="view" hidden>
     <form class="card" id="leaveForm" novalidate>
       <h2>線上請假與代課交接單</h2>
+      <div class="notice warn">這裡登記請假申請。代課老師確定後，請專員在「<a href="https://ndhuyl.github.io/kefu/">課輔紀錄系統</a>」排代課，代課老師才能進班填紀錄。</div>
       <label class="field"><span>請假日期 <em>*</em></span><input type="date" id="l-date"></label>
       <h3>請假的班級</h3>
       <div data-picker="l"></div>
@@ -223,7 +292,7 @@ input:focus,select:focus,textarea:focus{outline:3px solid var(--accent); outline
 
       <h3>代課老師</h3>
       <label class="field"><span>代課老師姓名 <em>*</em></span><input id="l-sub"></label>
-      <p class="muted" style="margin-top:-4px">如果代課老師平常帶別的班，請一併填寫，系統會判斷是否需要通知兩位專員。</p>
+      <p class="muted" style="margin-top:-4px">如果代課老師平常帶別的班，請一併填寫，系統會標示是否為跨專員代課。</p>
       <div data-picker="s" data-optional="1"></div>
       <label class="field"><span>交接事項 <em>*</em></span><textarea id="l-hand" placeholder="進度、作業、要注意的學生（請用座號）、教具放哪裡…"></textarea></label>
 
@@ -277,7 +346,7 @@ input:focus,select:focus,textarea:focus{outline:3px solid var(--accent); outline
       <ul id="d-list"></ul>
     </div>
     <div class="journal-bar">
-      <a class="btn blue" href="../journal/">前往填寫今日教學日誌 →</a>
+      <a class="btn blue" href="https://ndhuyl.github.io/kefu/">前往課輔紀錄系統填寫今日紀錄 →</a>
     </div>
   </section>
 </main>
@@ -288,12 +357,13 @@ input:focus,select:focus,textarea:focus{outline:3px solid var(--accent); outline
    ① 部署 Code.gs 後，把「網路應用程式網址」貼在下面引號中。
       留空白 = 示範模式（資料只存在本機，方便先試用）。
    ===================================================================== */
-const API_URL = "https://script.google.com/macros/s/AKfycbyaVqhnktc_edYECsQ2-Tjwn0bivvSBKJbMiulcpSaVGzCEL3E5xjgrWYpDLIBh6Tga/exec";
+const API_URL = "https://script.google.com/macros/s/AKfycbxIIU1cH0OUwsGMM_eMHXeDFBPo0kg37p0FE-F88OHuqN7RkGhjUIt8-6Muw36J-1s0/exec";  // 公用帳號（superndhuyl）的 Apps Script，2026-11-30 搬家
 
 /* =====================================================================
    【全系統共用資料結構 SCHEMA】（與 ../index.html 同一份，修改時一起更新）
-   ※ 這支程式會上雲端，只放公開的行政規則與老師姓名，
-     不收身分證字號、帳號、學生姓名等個資。
+   ※ 這支程式放在公開的 GitHub，只放公開的行政規則、班級與專員名字。
+     老師名單不寫在這裡，改由 Apps Script 從試算表「人員名單」讀取（action=staff）。
+     不收身分證字號、帳號、學生姓名等個資；學生資料只放在課輔紀錄系統。
    ===================================================================== */
 const SCHEMA = {
   version: "2026-11-29",
@@ -378,20 +448,27 @@ class AppError extends Error {}
 /* ===================== 與後端溝通 ===================== */
 const DEMO = !API_URL;
 
+/* 暫時性的問題（後端忙碌、有人正在存檔）：不算失敗，先存在手機、幾秒後自動重送 */
+const RETRYABLE = /忙碌|稍後再試|正在存檔|busy|timeout|逾時|Service invoked too many times/i;
+function enqueue(payload){
+  const q = store.get("yl_queue", []);
+  if (!q.some(x => x.id === payload.id)) q.push(payload);      // 同一筆只排一次（後端也會用 ID 擋重複）
+  store.set("yl_queue", q); showQueue(); scheduleFlush();
+}
 async function post(action, data){
   const payload = { action, data, id: uid(), sentAt: new Date().toISOString() };
   if (DEMO) return demoPost(payload);
+  let j;
   try {
     const r = await fetch(API_URL, { method: "POST", body: JSON.stringify(payload) }); // text/plain，避免跨網域預檢
-    const j = await r.json();
-    if (!j.ok) throw new AppError(j.error || "伺服器沒有接受這筆資料");
-    return j;
+    j = await r.json();
   } catch (e) {
-    if (e instanceof AppError) throw e;
-    const q = store.get("yl_queue", []); q.push(payload); store.set("yl_queue", q);  // 沒網路先存起來
-    showQueue();
+    enqueue(payload);                                            // 沒網路 → 先存起來
     return { ok: true, queued: true };
   }
+  if (j.ok) return j;
+  if (RETRYABLE.test(j.error || "")){ enqueue(payload); return { ok: true, queued: true, busy: true }; }
+  throw new AppError(j.error || "伺服器沒有接受這筆資料");
 }
 async function get(action, params = {}){
   if (DEMO) return demoGet(action, params);
@@ -400,24 +477,43 @@ async function get(action, params = {}){
     return await r.json();
   } catch { return null; }
 }
+let flushing = false, flushTimer = null;
+function scheduleFlush(){                                        // 5～12 秒後重送（錯開時間，避免大家同時擠進來）
+  if (flushTimer || DEMO) return;
+  flushTimer = setTimeout(() => { flushTimer = null; flushQueue(); }, 5000 + Math.random() * 7000);
+}
 async function flushQueue(){
-  if (DEMO) return;
+  if (DEMO || flushing) return;
   const q = store.get("yl_queue", []); if (!q.length) return;
+  flushing = true;
   const left = [], failed = store.get("yl_failed", []);
-  for (const p of q){
-    try {
-      const r = await fetch(API_URL, { method: "POST", body: JSON.stringify(p) });
-      const j = await r.json();
-      if (!j.ok) failed.push({ ...p, error: j.error });   // 伺服器拒收（例如重複借出）就不再重送
-    } catch { left.push(p); }                              // 還是沒網路 → 下次再試
-  }
-  store.set("yl_queue", left); store.set("yl_failed", failed.slice(-20)); showQueue();
+  try {
+    for (const p of q){
+      try {
+        const r = await fetch(API_URL, { method: "POST", body: JSON.stringify(p) });
+        const j = await r.json();
+        if (j.ok) continue;
+        if (RETRYABLE.test(j.error || "")) left.push(p);             // 還在忙 → 等一下再送
+        else failed.push({ ...p, error: j.error, at: new Date().toISOString() });   // 伺服器拒收（例如重複借出）就不再重送
+      } catch { left.push(p); }                                    // 還是沒網路 → 下次再試
+    }
+    // 送的過程中又有新的排進來，也要留著
+    const now = store.get("yl_queue", []);
+    now.forEach(x => { if (!q.some(y => y.id === x.id)) left.push(x); });
+    store.set("yl_queue", left); store.set("yl_failed", failed.slice(-20));
+  } finally { flushing = false; }
+  showQueue();
+  if (left.length) scheduleFlush();
 }
 function showQueue(){
   const q = store.get("yl_queue", []);
   const b = $("#queueBanner");
-  b.hidden = !q.length;
-  b.innerHTML = `📶 有 <b>${q.length}</b> 筆資料還沒送出（剛才可能沒有網路），恢復連線後會自動補送。`;
+  const f = store.get("yl_failed", []).filter(x => !x.seen);
+  b.hidden = !q.length && !f.length;
+  b.innerHTML = (q.length ? `📶 有 <b>${q.length}</b> 筆資料等待送出（網路不穩或系統忙碌），會自動補送，<b>不用再按一次</b>。` : "")
+    + (f.length ? `${q.length ? "<br>" : ""}⚠️ 有 <b>${f.length}</b> 筆沒有送成功：${esc(f[f.length - 1].error || "")}　請聯絡主責專員。<button type="button" id="failOk" class="btn ghost sm" style="display:inline-flex;width:auto;margin:6px 0 0">知道了</button>` : "");
+  const ok = $("#failOk");
+  if (ok) ok.onclick = () => { store.set("yl_failed", store.get("yl_failed", []).map(x => ({ ...x, seen: true }))); showQueue(); };
 }
 
 /* ---- 示範模式：在手機本機模擬後端行為 ---- */
@@ -441,8 +537,11 @@ function demoPost({ action, data }){
   store.set("yl_demo", db);
   return { ok: true, demo: true };
 }
+/* 示範模式用的假名字（正式名單在試算表「人員名單」，不寫在程式裡） */
+const DEMO_STAFF = ["王小明（示範）", "陳小美（示範）", "林大同（示範）"];
 function demoGet(action, p){
   const db = demoDB();
+  if (action === "staff") return { ok: true, names: DEMO_STAFF };
   if (action === "gearStatus") return { ok: true, loan: db.gear.find(g => g.box === p.box && g.status === "借出中") || null };
   if (action === "points"){
     const totals = {};
@@ -457,13 +556,51 @@ function demoGet(action, p){
   return { ok: true };
 }
 
-/* ===================== 「我是誰」 ===================== */
-const meEl = $("#me");
-meEl.value = store.get("yl_me", "");
-meEl.addEventListener("change", () => { store.set("yl_me", meEl.value.trim()); loadMeetingTotal(); });
+/* ===================== 「我是誰」：只能從名單選 =====================
+   名單由 Apps Script 從試算表「人員名單」讀取（姓名＋在職狀態），不寫死在公開程式碼裡。
+   讀到的名單會暫存在這支手機（yl_staff），沒網路時也能選。
+   手機裡記住的舊名字（yl_me）如果不在名單上，就請老師重新選。 */
+const meEl = $("#me"), meMsg = $("#meMsg");
+let STAFF = [];
+function renderStaff(names, msg = ""){
+  /* 有登入課輔紀錄系統：名字直接用登入的名字，鎖住不能換人 */
+  const login = window.KEFU_USER && window.KEFU_USER.name;
+  if (login && !names.length) names = [login];                    // 名單暫時讀不到時，至少能用自己的名字
+  if (login && names.includes(login)){
+    STAFF = names; store.set("yl_me", login);
+    meEl.innerHTML = `<option value="${esc(login)}">${esc(login)}</option>`;
+    meEl.value = login; meEl.disabled = true; $("#meLock").hidden = false;
+    meMsg.textContent = "";
+    return;
+  }
+  meEl.disabled = false; $("#meLock").hidden = true;
+  if (login) msg = msg || `你的登入名字「${login}」不在打卡名單上，請先從選單選擇，並告訴執秘更新名單。`;
+  STAFF = names;
+  const saved = store.get("yl_me", "");
+  meEl.innerHTML = `<option value="">${names.length ? "請選擇你的名字" : "名單載入不到"}</option>` +
+    names.map(n => `<option value="${esc(n)}">${esc(n)}</option>`).join("");
+  if (saved && names.includes(saved)){ meEl.value = saved; meMsg.textContent = msg; }
+  else {
+    meEl.value = "";
+    meMsg.textContent = msg || (saved && names.length ? "請重新選擇你的名字（名單已更新）" : "");
+  }
+}
+async function loadStaff(){
+  const cached = store.get("yl_staff", []);
+  if (cached.length) renderStaff(cached);
+  const r = await get("staff");
+  const names = r && r.ok && Array.isArray(r.names) ? r.names.map(n => String(n).trim()).filter(Boolean) : null;
+  if (names && names.length){ store.set("yl_staff", names); renderStaff(names); }
+  else if (!cached.length) renderStaff([], "暫時讀不到人員名單，請確認網路後重新整理頁面。");
+  loadMeetingTotal();
+}
+meEl.addEventListener("change", () => {
+  if (STAFF.includes(meEl.value)){ store.set("yl_me", meEl.value); meMsg.textContent = ""; }
+  loadMeetingTotal();
+});
 function requireMe(msgEl){
-  const me = meEl.value.trim();
-  if (!me){ msgEl.textContent = "請先在最上面填寫你的姓名 🙏"; meEl.focus(); return null; }
+  const me = meEl.value;
+  if (!me || !STAFF.includes(me)){ msgEl.textContent = "請先在最上面選擇你的名字 🙏"; meEl.focus(); return null; }
   store.set("yl_me", me);
   return me;
 }
@@ -563,14 +700,20 @@ function done(title, lines, res, icon = "✅"){
   $("#d-title").textContent = title;
   $("#d-list").innerHTML = lines.filter(Boolean).map(([k, v]) => `<li><b>${esc(k)}</b>：${esc(v)}</li>`).join("");
   const note = $("#d-note");
-  note.textContent = res.queued ? "目前沒有網路，這筆已先存在手機，連線後會自動送出。"
+  note.textContent = res.busy ? "系統現在有點忙，這筆已先存在手機，幾秒後會自動送出，不用再按一次 🙏"
+                   : res.queued ? "目前沒有網路，這筆已先存在手機，連線後會自動送出。"
                    : res.demo ? "示範模式：這筆只存在這支手機。" : "";
   show("done");
 }
 
-async function busy(btn, fn){
+async function busy(btn, fn, onErr){
   const old = btn.innerHTML; btn.disabled = true; btn.innerHTML = `<span class="spin">⏳</span> 送出中…`;
-  try { await fn(); } finally { btn.disabled = false; btn.innerHTML = old; }
+  try { await fn(); }
+  catch (err){                                                   // 沒送成功一定要說清楚，避免老師以為已經打卡
+    const m = "沒有送成功：" + (err && err.message || err) + "（請截圖給主責專員）";
+    if (onErr) onErr(m); else alert(m);
+  }
+  finally { btn.disabled = false; btn.innerHTML = old; }
 }
 
 /* ===================== ① 現場簽到／簽退 ===================== */
@@ -600,7 +743,7 @@ $("#btnIn").addEventListener("click", e => {
       billing: c.billing, staff: c.staff, teacher: c.me, term: termOf(d) });
     store.set(todayKey(), { ...r, "簽到": t }); refreshToday();
     done("簽到完成，上課加油！", [["班別", c.cls], ["老師", c.me], ["時間", `${d} ${t}`]], res, "🕘");
-  });
+  }, alertBox);
 });
 function alertBox(t){ const n = $("#c-today"); n.textContent = "⚠️ " + t; n.style.borderColor = "var(--danger)"; setTimeout(() => { n.style.borderColor = ""; refreshToday(); }, 2600); }
 
@@ -646,7 +789,7 @@ $("#outForm").addEventListener("submit", e => {
     $("#photo").value = ""; photoData = null; $("#photoPrev").hidden = true; $("#outForm").hidden = true;
     done("簽退完成，辛苦了！", [["班別", c.cls], ["老師", c.me], ["時間", `${d} ${t}`], ["安全檢核", "三項皆已確認"],
       hadPhoto && ["教室照片", res.queued ? "連線後上傳" : "已存證"]], res, "🌙");
-  });
+  }, m => $("#outMsg").textContent = m);
 });
 
 /* ===================== ② 忘記打卡・補打卡 ===================== */
@@ -665,10 +808,12 @@ $("#makeupForm").addEventListener("submit", e => {
   if (reason === "其他" && !note) return msg.textContent = "選「其他」時，請在補充說明寫一下原因";
   busy(e.submitter, async () => {
     const res = await post("clock", { date: d, time: t, type, source: "補登", school: v.school, cls: v.cls,
-      billing: v.billing, staff: v.staff, teacher: me, term: termOf(d), reason: note ? `${reason}：${note}` : reason });
+      billing: v.billing, staff: v.staff, teacher: me, term: termOf(d), reason: note ? `${reason}：${note}` : reason,
+      review: "待審核" });   // 試算表「審核狀態」欄預設待審核；只有「核准」的補打卡才計入時數
     $("#m-note").value = ""; $("#m-reason").value = ""; $("#m-time").value = "";
-    done("補打卡已送出", [["類型", `${type}（補登）`], ["班別", v.cls], ["時間", `${d} ${t}`], ["原因", reason], ["主責專員", v.staff || "—"]], res, "🧾");
-  });
+    done("已送出，待專員審核", [["類型", `${type}（補登）`], ["班別", v.cls], ["時間", `${d} ${t}`], ["原因", reason],
+      ["主責專員", v.staff || "—"], ["審核狀態", "待審核（核准後才計入時數）"]], res, "🧾");
+  }, m => $("#mMsg").textContent = m);
 });
 
 /* ===================== ③ 會議簽到 ===================== */
@@ -684,8 +829,8 @@ function meetHours(){
 ["#g-start", "#g-end"].forEach(s => $(s).addEventListener("input", () => $("#g-hours").value = meetHours() + " 小時"));
 $("#g-hours").value = meetHours() + " 小時";
 async function loadMeetingTotal(){
-  const me = meEl.value.trim(), el = $("#g-total");
-  if (!me){ el.textContent = "本學期會議時數：輸入姓名後顯示"; return; }
+  const me = STAFF.includes(meEl.value) ? meEl.value : "", el = $("#g-total");
+  if (!me){ el.textContent = "本學期會議時數：選擇名字後顯示"; return; }
   const term = termOf(today()), r = await get("meetingHours", { teacher: me, term });
   el.innerHTML = r && r.ok ? `本學期（${term}）${esc(me)} 會議時數累計：<b>${r.hours}</b> 小時` : "本學期會議時數：暫時查不到";
 }
@@ -703,9 +848,9 @@ $("#meetForm").addEventListener("submit", e => {
     const r = await get("meetingHours", { teacher: me, term });
     loadMeetingTotal();
     done("會議簽到完成", [["會議", type], ["日期", d], ["時數", `${h} 小時`], r && r.ok && ["本學期累計", `${r.hours} 小時`]], res, "👥");
-  });
+  }, m => $("#gMsg").textContent = m);
 });
-loadMeetingTotal();
+loadStaff();
 
 /* ===================== ④ 請假與代課交接 ===================== */
 $("#l-date").value = addDays(today(), SCHEMA.leaveNoticeDays);
@@ -716,12 +861,12 @@ function updateLeaveNotice(){
   if (d){
     const n = diffDays(today(), d);
     if (n < 0) out.push(["bad", "請假日期已經過了，如果是事後補請假，請直接聯絡主責專員。"]);
-    else if (n < SCHEMA.leaveNoticeDays) out.push(["warn", `距離請假日只剩 ${n} 天，規定是一週前提出。還是可以送出，系統也會通知專員，請記得再打電話跟專員說一聲 🙏`]);
+    else if (n < SCHEMA.leaveNoticeDays) out.push(["warn", `距離請假日只剩 ${n} 天，規定是一週前提出。還是可以送出，但系統不會寄信通知，請記得再打電話跟專員說一聲 🙏`]);
   }
   const L = readPicker("l"), S = readPicker("s");
   if (L.staff && S.staff && L.staff !== S.staff)
-    out.push(["", `🔔 這是<b>跨專員代課</b>：請假班由「${esc(L.staff)}」負責，代課老師平常歸「${esc(S.staff)}」。送出後兩位專員都會收到通知。`]);
-  else if (L.staff) out.push(["", `送出後會通知主責專員「${esc(L.staff)}」。`]);
+    out.push(["", `🔔 這是<b>跨專員代課</b>：請假班由「${esc(L.staff)}」負責，代課老師平常歸「${esc(S.staff)}」。送出後請<b>主動告知兩位專員</b>（系統不會寄信通知）。`]);
+  else if (L.staff) out.push(["", `主責專員是「${esc(L.staff)}」，專員會在系統查看請假單（系統不會寄信通知）。`]);
   const level = out.some(o => o[0] === "bad") ? "bad" : out.some(o => o[0] === "warn") ? "warn" : "";
   el.className = "notice " + level;
   el.innerHTML = out.map(o => `<div>${o[1]}</div>`).join("");
@@ -746,9 +891,9 @@ $("#leaveForm").addEventListener("submit", e => {
       teacher: me, leaveType: type, reason: $("#l-reason").value.trim(), sub, subCls: S.cls, subStaff: S.staff,
       cross, lateNotice: lead < SCHEMA.leaveNoticeDays, handover: hand, term: termOf(d) });
     ["#l-type", "#l-reason", "#l-sub", "#l-hand"].forEach(s => $(s).value = ""); setPicker("s", "", "");
-    done("請假單已送出", [["請假日期", d], ["班別", L.cls], ["代課老師", sub], ["通知專員", cross ? `${L.staff}、${S.staff}（跨專員）` : (L.staff || "—")],
+    done("請假單已送出", [["請假日期", d], ["班別", L.cls], ["代課老師", sub], ["主責專員", cross ? `${L.staff}、${S.staff}（跨專員，請主動告知兩位）` : (L.staff || "—")],
       lead < SCHEMA.leaveNoticeDays && ["提醒", "未滿一週，請再電話告知專員"]], res, "📝");
-  });
+  }, m => $("#lMsg").textContent = m);
 });
 
 /* ===================== ⑤ 教具借還 ===================== */
@@ -850,6 +995,33 @@ $("#returnForm").addEventListener("submit", e => {
   $("#demoBanner").hidden = !DEMO;
   showQueue(); flushQueue();
   window.addEventListener("online", flushQueue);
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) flushQueue(); });
+})();
+</script>
+<script>
+/* 登入門禁：沒登入時，在最前面嵌入課輔紀錄系統的登入頁（督導的系統，原封不動）。
+   登入成功後瀏覽器會出現登入記號，這裡一偵測到就自動進入。
+   已經登入的人完全不會載入登入頁，不會增加負擔。 */
+(function(){
+  if (window.KEFU_USER) return;
+  const box = document.getElementById("gateFrame");
+  if (box){
+    const f = document.createElement("iframe");
+    f.src = "/kefu/"; f.title = "永齡課輔系統登入"; f.setAttribute("allow", "clipboard-write");
+    box.appendChild(f);
+  }
+  let done = false;
+  const recheck = () => {
+    if (done || !kefuSession()) return;
+    done = true;
+    if (box) box.innerHTML = "";          // 收起登入框（停止載入課輔紀錄系統的其他資料）
+    location.reload();
+  };
+  window.addEventListener("storage", e => { if (e.key === KEFU_SESSION_KEY) recheck(); });
+  window.addEventListener("focus", recheck);
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) recheck(); });
+  window.addEventListener("pageshow", recheck);
+  setInterval(recheck, 800);               // 備援：每 0.8 秒看一次有沒有登入
 })();
 </script>
 </body>
