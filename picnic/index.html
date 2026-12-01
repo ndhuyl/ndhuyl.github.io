@@ -43,7 +43,8 @@ h1{margin:0;font-size:26px;color:var(--orange);letter-spacing:.08em;
   padding:30px 26px 22px;text-align:center}
 .tag{position:absolute;top:-16px;left:50%;transform:translateX(-50%);background:var(--brick);color:#fff;font-weight:800;font-size:15px;
   padding:2px 14px;border:3px solid var(--cocoa);border-radius:14px;box-shadow:0 3px 0 var(--cocoa);white-space:nowrap}
-.quote{font-size:22px;line-height:1.75;font-weight:700;min-height:120px;display:flex;align-items:center;justify-content:center;transition:opacity .45s, transform .45s}
+.quote{--fs:22px;font-size:var(--fs);line-height:1.8;font-weight:700;min-height:130px;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity .45s, transform .45s;width:100%;overflow:hidden}
+.quote .ln{display:block;white-space:nowrap;max-width:100%}
 .quote.fade{opacity:0;transform:translateY(6px)}
 .from{color:var(--muted);font-size:14px;margin-top:6px;min-height:20px;transition:opacity .45s}
 .dots{display:flex;gap:6px;justify-content:center;margin-top:14px;flex-wrap:wrap}
@@ -56,7 +57,7 @@ h1{margin:0;font-size:26px;color:var(--orange);letter-spacing:.08em;
 .btn:active{transform:translateY(3px);box-shadow:inset 0 -4px 0 #c9621f,0 1px 0 var(--cocoa)}
 .btn.ghost{background:var(--cream);color:var(--cocoa);text-shadow:none;box-shadow:0 4px 0 var(--cocoa)}
 .note{margin-top:22px;text-align:center;color:var(--muted);font-size:13px;line-height:1.8}
-@media (max-width:560px){ h1{font-size:22px} .quote{font-size:19px;min-height:140px} .scene{min-height:420px} .tree{display:none} }
+@media (max-width:560px){ h1{font-size:22px} .card{padding:26px 12px 18px} .scene{padding:22px 8px 70px} .quote{--fs:19px;min-height:150px} .scene{min-height:420px} .tree{display:none} }
 @media (prefers-reduced-motion:reduce){ .cloud{animation:none} .quote{transition:none} }
 </style>
 </head>
@@ -86,32 +87,35 @@ h1{margin:0;font-size:26px;color:var(--orange);letter-spacing:.08em;
     <button class="btn ghost" type="button" id="next">下一句 ▶</button>
     <button class="btn ghost" type="button" id="rand">🎲 隨機一句</button>
   </div>
-  <p class="note">每 8 秒換一句。想新增或修改句子，改程式裡的 WORDS 清單就可以。</p>
+  <p class="note">每 8 秒換一句。收錄新詩、教育家的話，和一些寫給花蓮與課輔老師的句子。</p>
 </div>
 
 <script>
-/* 心情小語清單：text 是句子，from 是出處（自己寫的可以留空）。想加句子就照格式往下加一行 */
+/* 心情小語清單：lines 是要顯示的句子，一行放一句（太長會自動縮小字，不會換行）；from 是作者或出處，自己寫的可以留空。
+   想加句子就照格式往下加一筆。 */
 const WORDS = [
-  { text: "你今天陪伴的那一小時，可能是某個孩子這週最安心的時刻。", from: "" },
-  { text: "學而不厭，誨人不倦。", from: "《論語・述而》" },
-  { text: "慢慢來，比較快。孩子在長大，你也是。", from: "" },
-  { text: "十年樹木，百年樹人。", from: "《管子・權修》" },
-  { text: "今天沒教完的進度，明天還在；今天給出的耐心，會一直在。", from: "" },
-  { text: "千里之行，始於足下。", from: "《老子》" },
-  { text: "被孩子問倒不丟臉，那代表他真的在想。", from: "" },
-  { text: "不積跬步，無以至千里；不積小流，無以成江海。", from: "《荀子・勸學》" },
-  { text: "累了就坐下來喝口水。照顧好自己，才能好好照顧別人。", from: "" },
-  { text: "教然後知困。知困，然後能自強也。", from: "《禮記・學記》" },
-  { text: "記得那個孩子第一次舉手的樣子嗎？那就是你努力的證明。", from: "" },
-  { text: "三人行，必有我師焉。", from: "《論語・述而》" },
-  { text: "每一段陪伴，都是故事的全新篇章。", from: "東華航空啟航站" },
-  { text: "下雨的花蓮也很美，就像不順利的日子也有它的意義。", from: "" },
-  { text: "己欲立而立人，己欲達而達人。", from: "《論語・雍也》" },
-  { text: "你不需要完美，只需要一直都在。", from: "" },
-  { text: "知之者不如好之者，好之者不如樂之者。", from: "《論語・雍也》" },
-  { text: "今天辛苦了。謝謝你願意走這一趟山路，去見那些等你的孩子。", from: "" },
-  { text: "合抱之木，生於毫末；九層之臺，起於累土。", from: "《老子》" },
-  { text: "有時候一句「你做得很好」，就是孩子願意再試一次的理由。", from: "" }
+  { lines: ["捧著一顆心來，不帶半根草去。"], from: "陶行知" },
+  { lines: ["清晨的太平洋，", "把第一道光送進教室的窗。"], from: "" },
+  { lines: ["成功的花，人們只驚羨她現時的明豔！", "然而當初她的芽兒，浸透了奮鬥的淚泉，", "灑遍了犧牲的細雨。"], from: "冰心《繁星》" },
+  { lines: ["孩子的問題像一顆小石子，", "丟進心裡，就泛起一圈一圈的漣漪。"], from: "" },
+  { lines: ["教育者，養成人格之事業也。"], from: "蔡元培〈教育獨立議〉" },
+  { lines: ["中央山脈站在那裡很久了，", "就像有些陪伴，不必說出口。"], from: "" },
+  { lines: ["如果你因錯過太陽而流淚，", "那麼你也將錯過群星。"], from: "泰戈爾《漂鳥集》" },
+  { lines: ["慢慢來，", "每一朵花都有自己的花期。"], from: "" },
+  { lines: ["千教萬教教人求真，千學萬學學做真人。"], from: "陶行知" },
+  { lines: ["花東縱谷的稻浪一陣一陣，", "像孩子終於聽懂時的笑聲。"], from: "" },
+  { lines: ["你記得也好，", "最好你忘掉，", "在這交會時互放的光亮！"], from: "徐志摩〈偶然〉" },
+  { lines: ["我們不是替孩子點燈的人，", "我們陪他們找到自己的火柴。"], from: "" },
+  { lines: ["教育即生活，學校即社會。"], from: "杜威的教育主張" },
+  { lines: ["下過雨的花蓮，", "山會把雲披在肩上。"], from: "" },
+  { lines: ["世界用痛苦親吻我的靈魂，", "要我以歌聲回報。"], from: "泰戈爾《漂鳥集》" },
+  { lines: ["今天沒教完的進度，明天還在。", "今天給出的耐心，會一直在。"], from: "" },
+  { lines: ["蝴蝶計算的不是月份，而是片刻，", "所以牠的時間總是足夠。"], from: "泰戈爾《螢火集》" },
+  { lines: ["海邊的石頭被浪磨了好多年，", "才變得那麼圓，那麼溫柔。"], from: "" },
+  { lines: ["輕輕的我走了，", "正如我輕輕的來；", "我輕輕的招手，", "作別西天的雲彩。"], from: "徐志摩〈再別康橋〉" },
+  { lines: ["傍晚的縱谷公路很長，", "長到剛好能想想，今天哪個孩子笑了。"], from: "" },
+  { lines: ["謝謝你走了這麼遠的路，", "去見那些在等你的孩子。"], from: "" },
+  { lines: ["每一段陪伴，", "都是故事的全新篇章。"], from: "東華航空啟航站" }
 ];
 
 const $ = s => document.querySelector(s);
@@ -126,12 +130,23 @@ function show(n){
   const q = $("#quote"), f = $("#from");
   q.classList.add("fade"); f.style.opacity = 0;
   setTimeout(() => {
-    q.textContent = WORDS[i].text;
+    q.innerHTML = "";
+    WORDS[i].lines.forEach(s => { const d = document.createElement("span"); d.className = "ln"; d.textContent = s; q.appendChild(d); });
+    fit();
     f.textContent = WORDS[i].from ? "—— " + WORDS[i].from : "";
     q.classList.remove("fade"); f.style.opacity = 1;
     document.querySelectorAll("#dots i").forEach((d, k) => d.classList.toggle("on", k === i));
   }, 300);
 }
+/* 一句一行、不換行：太長就整段一起縮小字 */
+function fit(){
+  const q = $("#quote"); q.style.fontSize = "";
+  const base = parseFloat(getComputedStyle(q).fontSize);
+  let fs = base;
+  const tooWide = () => [...q.children].some(l => l.scrollWidth > q.clientWidth + 0.5);
+  while (tooWide() && fs > 11) { fs -= 0.5; q.style.fontSize = fs + "px"; }
+}
+let rz; addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(fit, 120); });
 function restart(){ clearInterval(timer); if (!paused) timer = setInterval(() => { if (!document.hidden) show(i + 1); }, INTERVAL); }
 $("#prev").onclick = () => { show(i - 1); restart(); };
 $("#next").onclick = () => { show(i + 1); restart(); };
