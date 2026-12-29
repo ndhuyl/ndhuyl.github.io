@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>今天帶哪個桌遊？｜東華航空啟航站</title>
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/assets/icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="啟航站">
+<meta name="theme-color" content="#a9d0c5">
+<style>
+:root{--ink:#3B2A20;--cocoa:#5C3D2E;--paper:#FBF5E6;--apricot:#F4BF94;--sky:#EFE6D2;--hill:#CFC6AE;--field:#DDD3B9;--plane:#EFE3CB;--trim:#CDBB9B;--accent:#CDBB9B}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;color-scheme:light;color:var(--ink);font:400 17px/1.65 "Noto Sans TC","Microsoft JhengHei","PingFang TC",sans-serif;word-break:keep-all;overflow-wrap:anywhere;overflow-x:clip;min-height:100vh;
+background:radial-gradient(ellipse 420px 300px at 5% 8%,rgba(157,191,152,.38),transparent 70%),radial-gradient(ellipse 480px 320px at 95% 22%,rgba(143,193,217,.36),transparent 70%),radial-gradient(ellipse 560px 360px at 70% 98%,rgba(244,191,148,.42),transparent 70%),var(--paper)}
+h1,h2,h3,p,ul{margin:0;padding:0}
+button,.btn{font-family:inherit;font-weight:700;font-size:17px;line-height:1.4;color:var(--ink);background:#fff;border:3px solid var(--cocoa);border-radius:10px;box-shadow:3px 3px 0 var(--cocoa);min-height:44px;padding:8px 18px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:10px}
+button:hover,.btn:hover{box-shadow:1px 1px 0 var(--cocoa)}
+button:active,.btn:active{transform:translate(3px,3px);box-shadow:none}
+:focus-visible{outline:4px solid #2F6F93;outline-offset:3px}
+h1:focus,h2:focus{outline:0}
+.go{background:#B5452F;color:#fff}.soft{background:var(--apricot)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{max-width:1120px;margin:auto;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+header span{font-weight:700;font-size:15px}
+header nav{display:flex;gap:10px;flex:none}
+header button{font-size:15px;padding:6px 14px}
+main{max-width:1120px;margin:auto;padding:4px 16px 40px;display:grid;gap:18px;grid-template-columns:minmax(0,1fr)}
+.frame{border:4px solid var(--cocoa);border-radius:18px;box-shadow:inset 0 0 0 5px var(--apricot),5px 5px 0 var(--cocoa);overflow:hidden;background:var(--apricot);padding:5px;align-self:start}
+.frame svg{display:block;width:100%;height:auto;border-radius:9px}
+#panel{text-align:center;display:flex;flex-direction:column;align-items:center;gap:16px}
+@media(min-width:900px){main{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:36px;padding-top:16px}.frame{position:sticky;top:16px}body:not(.done) #panel{align-self:center}}
+/* 場景：作答時是米色草稿，揭曉後才上色 */
+#scene *{transition:fill .9s}
+.sk{fill:var(--sky)}.h1{fill:var(--hill)}.h2{fill:var(--field)}
+.pl{fill:var(--plane)}.tr{fill:var(--trim)}
+#scene .part *{stroke:var(--cocoa);stroke-width:2.6;stroke-linejoin:round;stroke-linecap:round}
+#scene .part .n{fill:none}
+.solid{opacity:0;transform:translateY(-16px);transition:opacity .3s,transform .4s cubic-bezier(.3,1.6,.6,1)}
+.solid.on{opacity:1;transform:none}
+#scene .ghost .part *{fill:none;stroke-width:1.6;stroke-dasharray:4 4;opacity:.45}
+.fly{transform:translate(222px,170px);transition:transform 1.5s cubic-bezier(.45,0,.3,1)}
+.done .fly{transform:translate(276px,92px) rotate(-6deg)}
+.ghost{transition:opacity .4s}.run{opacity:.25;transition:opacity .4s}.done .ghost,.done .run{opacity:0}
+.flag{opacity:0;transition:opacity .5s 1s}.done .flag{opacity:1}
+.blade{transform-box:fill-box;transform-origin:center}
+.ready .blade{animation:spin .22s linear infinite alternate}
+@keyframes spin{to{transform:scaleY(.25)}}
+</style>
+<header>
+  <span>東華航空啟航站</span>
+  <nav><button type="button" id="home">回首頁</button><button type="button" id="logout">登出</button></nav>
+</header>
+<main>
+<div class="frame">
+<svg id="scene" viewBox="0 0 400 236" role="img" aria-label="山腳跑道上，正在組裝的雙翼飛機">
+  <defs>
+    <g id="p1"><g class="part"><path class="pl" d="M-74-6Q-30-21 18-21L46-19Q60-15 60 0T46 18L14 20Q-32 15-74 3Z"/><path class="tr" d="M44-19Q60-15 60 0T44 18Q50 0 44-19Z"/><path class="n" d="M-58 0Q-20 7 30 6"/></g></g>
+    <g id="p2"><g class="part"><rect class="tr" x="-32" y="11" width="78" height="10" rx="5"/></g></g>
+    <g id="p3"><g class="part"><path class="n" d="M-22-46L-18 11M-18 11L4-46M36-46L38 11M36-46L18 11"/><rect class="tr" x="-40" y="-56" width="92" height="11" rx="5.5"/><path class="n" d="M-28-50H40"/></g></g>
+    <g id="p4"><g class="part"><path class="tr" d="M-76-4L-88-33Q-72-41-61-29L-48-11Z"/><rect class="pl" x="-90" y="-5" width="36" height="7" rx="3.5"/></g></g>
+    <g id="p5"><g class="part"><path class="n" d="M10 20L18 38M30 19L20 38M-66 4L-72 14"/><circle cx="19" cy="39" r="9" fill="#5C3D2E"/><circle cx="19" cy="39" r="3.5" fill="#FBF5E6"/></g></g>
+    <g id="p6"><g class="part"><ellipse class="blade" cx="67" cy="-1" rx="4.5" ry="31" fill="#C99B6B"/><path d="M58-8Q72-7 73-1T58 7Z" fill="#E9DFC9"/></g></g>
+    <g id="p7"><g class="part"><path d="M-16-18Q-34-22-46-13Q-34-13-28-9Z" fill="#C8472F"/><path d="M-19-31a12.500 12.500 0 0 1 25 0v6a10 10 0 0 1-25 0Z" fill="#F6D3B0"/><path d="M-20-29a13 13 0 0 1 26-2L4-33H-10L-11-18Q-20-20-20-29Z" fill="#8A5A3C"/><rect x="-7" y="-33" width="14" height="8" rx="4" fill="#A9DCCB"/><path d="M-18-17Q-6-11 6-18L5-13Q-6-7-17-12Z" fill="#C8472F"/></g></g>
+  </defs>
+  <rect class="sk" width="400" height="236"/>
+  <circle cx="338" cy="42" r="19" fill="#FFF6DC"/>
+  <g fill="#FFFDF6"><path d="M34 62q3-14 17-12q7-14 21-6q15-3 15 12q10 1 9 8H30q-3 0 4-2Z"/><path d="M196 34q3-9 12-7q6-9 15-3q10-1 10 8q7 1 6 5h-46q-2 0 3-3Z"/></g>
+  <path class="h1" d="M0 156Q36 112 70 118T126 92Q152 84 178 112T240 128Q276 90 312 98T400 138V236H0Z"/>
+  <path fill="#fff" opacity=".22" d="M126 92Q152 84 178 112Q150 106 138 126Q134 104 126 92ZM298 98Q312 96 330 108Q314 110 306 126Q306 108 298 98Z"/>
+  <path class="h2" d="M0 178Q90 156 190 170T400 162V236H0Z"/>
+  <path fill="#5C3D2E" opacity=".14" d="M0 196H400V224H0Z"/><path stroke="#FFFDF6" stroke-width="3" stroke-dasharray="20 14" d="M0 211H400"/>
+  <g><path d="M34 178v-28" stroke="#5C3D2E" stroke-width="3"/><path d="M34 151l26 6-26 8Z" fill="#E9874F" stroke="#5C3D2E" stroke-width="2" stroke-linejoin="round"/></g>
+  <ellipse class="run" cx="222" cy="221" rx="80" ry="5" fill="#5C3D2E" opacity=".25"/>
+  <g class="fly">
+    <g class="flag"><path d="M-88 0Q-100 6-110 2" fill="none" stroke="#5C3D2E" stroke-width="2"/><path d="M-232-14Q-200-22-170-14T-110-14V16Q-140 24-170 16T-232 16L-222 1Z" fill="#FFFDF6" stroke="#5C3D2E" stroke-width="2.600" stroke-linejoin="round"/><text id="flag" x="-168" y="7" text-anchor="middle" font-size="16" font-weight="900" fill="#3B2A20"></text></g>
+    <g class="ghost"><use href="#p3"/><use href="#p7"/><use href="#p1"/><use href="#p2"/><use href="#p4"/><use href="#p5"/><use href="#p6"/></g>
+    <g id="build"><g class="solid" data-n="7"><use href="#p7"/></g><g class="solid" data-n="1"><use href="#p1"/></g><g class="solid" data-n="4"><use href="#p4"/></g><g class="solid" data-n="5"><use href="#p5"/></g><g class="solid" data-n="2"><use href="#p2"/></g><g class="solid" data-n="3"><use href="#p3"/></g><g class="solid" data-n="6"><use href="#p6"/></g></g>
+  </g>
+</svg>
+</div>
+
+<style>
+h1{font-size:clamp(32px,8.500vw,46px);line-height:1.2;font-weight:900;color:#D65F17;text-shadow:2px 0 #fff,-2px 0 #fff,0 2px #fff,0 -2px #fff,2px 2px #fff,-2px -2px #fff,3px 4px 0 var(--cocoa)}
+h2{font-size:clamp(23px,6.200vw,29px);line-height:1.45;font-weight:900;text-wrap:balance}
+.small{font-size:15px;color:#5C3D2E}
+.steps{font-weight:700;font-size:16px;color:var(--cocoa)}
+.opts{display:flex;flex-direction:column;align-items:center;gap:14px;width:100%}
+.opts button{padding:10px 20px 10px 14px;min-height:54px;max-width:100%;text-align:center}
+.opts svg{flex:none;width:26px;height:26px}
+.opts [aria-pressed=true]{background:#FFE3C8;box-shadow:inset 0 0 0 2px var(--cocoa),3px 3px 0 var(--cocoa)}
+.row{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
+.card{width:100%;background:#FFFDF6;border:3px solid var(--cocoa);border-radius:16px;box-shadow:4px 4px 0 var(--cocoa);overflow:hidden}
+.pic{background:var(--sky);padding:16px;transition:background .5s;border-bottom:3px solid var(--cocoa)}
+.pic svg,.pic img{display:block;width:min(170px,44vw);height:auto;margin:auto}
+.body{padding:16px;display:flex;flex-direction:column;gap:10px;align-items:center}
+.body h2{font-size:clamp(28px,8vw,36px);line-height:1.2}
+.facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 14px;width:100%;margin:0}
+.facts div{border-top:2px dashed #CDB99B;padding-top:6px}
+.facts dt{font-size:14px;color:#5C3D2E}.facts dd{margin:0;font-weight:700}
+.tip{background:#FFE9C9;border-radius:8px;padding:6px 14px;font-size:15px;font-weight:700}
+section{width:100%;text-align:start;display:flex;flex-direction:column;gap:10px;margin-top:8px}
+section h3{font-size:21px;font-weight:900;line-height:1.4}
+.bar{display:grid;grid-template-columns:7em minmax(0,1fr) 3em;gap:10px;align-items:center;font-weight:700;font-size:16px}
+.bar i{display:block;height:16px;border:2px solid var(--cocoa);border-radius:9px;background:#fff;overflow:hidden}
+.bar b{display:block;height:100%;background:var(--accent);transition:background .5s}
+.why{list-style:none;display:grid;gap:10px}
+.why li{background:rgba(255,253,246,.85);border:2px solid #CDB99B;border-radius:10px;padding:10px 14px}
+.why q{font-weight:700;quotes:"「" "」"}
+.why span{display:block;font-size:15px;color:#5C3D2E}
+#toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:10px;padding:10px 18px;font-size:16px;width:max-content;max-width:calc(100vw - 32px);text-align:center;z-index:9}
+textarea{width:100%;min-height:150px;font-family:inherit;font-size:16px;line-height:1.6;border:2px solid var(--cocoa);border-radius:10px;padding:10px;background:#fff;color:var(--ink)}
+</style>
+<div id="panel"></div>
+</main>
+<div id="toast" role="status" hidden></div>
+
+<script>
+/* ============================================================
+   一、設定資料區：換主題、換桌遊、改文字，都只改這一區
+   ============================================================ */
+const DATA = {
+  title: '今天帶哪個桌遊？',
+  intro: '回答 7 題，把飛機組裝起來，看看哪款桌遊適合你和這個班。',
+  privacy: '答案只留在這個畫面，不會儲存或上傳。結果只供選桌遊參考。',
+  // 回首頁、其他小遊戲（遊戲摩天輪）的位置
+  links: { home: '../', more: '../wheel/' },
+  cabinet: '請洽辦公室',
+
+  // 向度 A：班級狀態（3 類）；向度 B：老師帶法（2 類）。排列順序就是同分時的固定順序
+  A: { name: '班級狀態', types: { v: '活力型', s: '慢熟型', g: '程度落差型' }, flag: { v: '活力', s: '慢熟', g: '落差' } },
+  B: { name: '你的帶法', types: { l: '帶動型', c: '陪伴型' }, flag: { l: '帶動', c: '陪伴' } },
+
+  // 每題：dim 是向度；o 是選項 [類別, 選項文字, 結果頁的說明]。最後一題必須是向度 A
+  questions: [
+    { dim: 'A', q: '剛上課時，班上通常是什麼樣子？', o: [
+      ['v', '已經聊開了，要花點時間收心', '一開始就能投入的遊戲，可以幫忙收心。'],
+      ['s', '安安靜靜，等我先開口', '輪流進行的遊戲，能讓孩子慢慢暖身。'],
+      ['g', '有人準備好了，有人還在狀況外', '規則不難的遊戲，比較容易一起開始。']] },
+    { dim: 'B', q: '帶活動時，你最自在的位置是？', o: [
+      ['l', '站在中間當主持人', '選有主持空間的遊戲，你會更好發揮。'],
+      ['c', '坐在旁邊一起玩', '選老師能一起坐下來玩的遊戲。']] },
+    { dim: 'A', q: '玩新遊戲時，孩子們最常怎麼反應？', o: [
+      ['v', '規則還沒講完，就想開始', '規則要短，最好馬上就能動手。'],
+      ['s', '先看別人玩，再決定要不要加入', '可以先觀察的遊戲，壓力比較小。'],
+      ['g', '有人馬上懂，有人需要再講一次', '可以邊玩邊提示的遊戲，比較好帶。']] },
+    { dim: 'B', q: '遊戲玩到一半卡住了，你會？', o: [
+      ['l', '馬上帶頭示範，把節奏拉回來', '需要有人帶節奏的遊戲，很適合你。'],
+      ['c', '先等一下，問問孩子怎麼想', '留有思考時間的遊戲，很適合你。']] },
+    { dim: 'A', q: '帶活動時，你最常需要留意什麼？', o: [
+      ['v', '音量和秩序', '目標明確的遊戲，能把注意力拉回來。'],
+      ['s', '有沒有人一直沒說話', '不必搶著說話，也能參與的遊戲。'],
+      ['g', '會不會總是同一個人贏', '有運氣或合作成分，大家都有機會。']] },
+    { dim: 'B', q: '哪種時刻，讓你覺得這堂課很棒？', o: [
+      ['l', '全班一起大笑', '選大家能一起投入的遊戲。'],
+      ['c', '有個孩子悄悄跟我分享想法', '選步調比較從容的遊戲。']] },
+    { dim: 'A', q: '今天最想看到哪個畫面？', o: [
+      ['v', '孩子把精力用在遊戲裡', '選能讓孩子投入精力的遊戲。'],
+      ['s', '平常安靜的孩子主動開口', '選能安心參與的遊戲，再慢慢開口。'],
+      ['g', '每個孩子都有機會幫上忙', '選每個人都有事情可以做的遊戲。']] }
+  ],
+
+  // 6 種結果：games 第一個是主要推薦，後面是備案；配色跟著推薦一起換
+  results: {
+    vl: { games: ['egg', 'farm', 'ghost'], text: '班上能量很足，你也喜歡帶頭炒熱氣氛。讓孩子動起來的遊戲，能讓這股活力有地方發揮。',
+          color: { sky: '#FFD9A8', hill: '#E8A66B', field: '#A9C48C', plane: '#F0883E', trim: '#FFE08A', accent: '#E9773A' } },
+    vc: { games: ['tower', 'pig'], text: '班上能量很足，你習慣坐下來一起玩。規則簡單的遊戲，孩子很快就能自己玩起來。',
+          color: { sky: '#FBD3C6', hill: '#D99A88', field: '#C9C98F', plane: '#D9604A', trim: '#FFD9C2', accent: '#D9604A' } },
+    sl: { games: ['queen', 'story'], text: '孩子需要一點時間暖身，你剛好能帶頭開場。輪流進行的遊戲，會讓他們比較安心。',
+          color: { sky: '#DDD6F0', hill: '#A79CC9', field: '#B9CDA5', plane: '#8674BD', trim: '#F6D98B', accent: '#8674BD' } },
+    sc: { games: ['tile', 'four'], text: '孩子喜歡先觀察，你也願意等他們。可以安靜參與的遊戲，很適合你們的步調。',
+          color: { sky: '#BFE0EE', hill: '#86B3C6', field: '#A9C9A0', plane: '#4F9CC0', trim: '#FFF3D6', accent: '#4F9CC0' } },
+    gl: { games: ['king', 'mind'], text: '孩子的程度不太一樣，你能幫大家抓住節奏。選有運氣或合作成分的遊戲，每個人都有機會。',
+          color: { sky: '#FCEBAE', hill: '#C9B467', field: '#9DBF98', plane: '#E3B02E', trim: '#B5452F', accent: '#DDA91F' } },
+    gc: { games: ['animal', 'dino'], text: '孩子的程度不太一樣，你會在旁邊適時引導。可以邊玩邊提示的遊戲，帶起來最順手。',
+          color: { sky: '#D3EBD3', hill: '#8DB38A', field: '#B8D19A', plane: '#5E9A66', trim: '#F4BF94', accent: '#5E9A66' } }
+  },
+
+  // 桌遊資料。photo 填照片檔名就會取代插圖；video 空白就不顯示按鈕；cabinet 沒填就用「請洽辦公室」
+  games: {
+    egg:   { name: '快樂舞蛋', feature: '搶蛋、夾蛋，邊玩邊動身體', why: '孩子要用身體夾住蛋，精力都會用在遊戲裡。', people: '2～4 人', age: '5 歲以上', time: '約 15 分鐘', video: 'https://www.youtube.com/watch?v=a3-LrdT-ppY' },
+    farm:  { name: '農場趴踢', feature: '收集同種動物，還能到鄰居農場搗蛋', why: '出牌會影響彼此的農場，互動多，也很熱鬧。', people: '2～5 人', age: '8 歲以上', time: '約 20 分鐘', video: 'https://youtu.be/8JFZudsa-ZE', tip: '低年級建議老師帶著玩' },
+    ghost: { name: '閃靈快手', feature: '看牌找物品，比誰反應快', why: '要先看清楚再出手，很能抓住注意力。', people: '2～8 人', age: '8 歲以上', time: '約 20 分鐘' },
+    tower: { name: '疊疊樂', feature: '輪流抽木塊，小心別倒下來', why: '輪到自己就要慢下來，剛好幫助收心。', people: '2 人以上', age: '6 歲以上', time: '約 10 分鐘' },
+    pig:   { name: '髒小豬', feature: '比誰先讓自己的小豬全身泥巴', why: '規則直覺、畫面好笑，坐下來就能一起玩。', people: '2～4 人', age: '7 歲以上', time: '約 15 分鐘' },
+    queen: { name: '沉睡皇后', feature: '出牌喚醒一位位皇后', why: '輪流出牌，不用急，你可以順著角色帶故事。', people: '2～5 人', age: '8 歲以上', time: '約 20 分鐘' },
+    story: { name: '妙語說書人', feature: '看圖說一句話，讓大家猜是哪張', why: '有圖可以看，開口會比較容易。', people: '3～6 人', age: '8 歲以上', time: '約 30 分鐘', tip: '數量較少，請先問辦公室' },
+    tile:  { name: '形色牌', feature: '把同色或同形的牌接在一起', why: '看顏色和形狀就能玩，不用急著說話。', people: '2～4 人', age: '6 歲以上', time: '約 45 分鐘', video: 'https://youtu.be/fs6JCwBktac' },
+    four:  { name: '四連戰', feature: '把有共同特徵的木柱連成一線', why: '兩個人安靜對戰，很適合一對一陪伴。', people: '2 人', age: '8 歲以上', time: '約 15 分鐘' },
+    king:  { name: '多米諾王國', feature: '選板塊、接地形，拼出自己的王國', why: '有運氣，也有選擇，每個孩子都有機會贏。', people: '2～4 人', age: '8 歲以上', time: '約 20 分鐘' },
+    mind:  { name: '心靈同步', feature: '不說話，合力把數字由小排到大', why: '全隊一起過關，不會總是同一個人贏。', people: '2～4 人', age: '8 歲以上', time: '約 20 分鐘', tip: '數量較少，請先問辦公室' },
+    animal:{ name: '拉長島', feature: '把動物的頭和尾巴接起來', why: '有頭有尾就能完成，你可以在旁邊提示。', people: '看盒子標示', age: '看盒子標示', time: '看盒子標示' },
+    dino:  { name: '龍龍公園', feature: '把恐龍放進園區，收集分數', why: '每次只放一隻恐龍，邊玩邊引導剛剛好。', people: '2～5 人', age: '8 歲以上', time: '約 15 分鐘', video: 'https://www.youtube.com/watch?v=jSI6jNTXT_U' }
+  },
+
+  parts: ['機身', '下機翼', '上機翼', '尾翼', '輪子', '螺旋槳', '飛行員']
+};
+
+/* 示意插圖（不是產品照片） */
+const ART = {
+  egg: '<ellipse cx="34" cy="62" rx="17" ry="22" fill="#F7D774" transform="rotate(-18 34 62)"/><ellipse cx="68" cy="60" rx="17" ry="22" fill="#fff" transform="rotate(16 68 60)"/><path d="M24 57l8 6 7-7 6 6M58 56l7 5 7-6 7 5" fill="none"/><path d="M12 36q6-9 14-9M88 34q-6-9-14-9M50 16v10" fill="none"/>',
+  farm: '<path d="M18 46L50 18L82 46V84H18Z" fill="#D9604A"/><path d="M12 48L50 14L88 48" fill="none"/><path d="M36 84V58H64V84ZM36 58L64 84M64 58L36 84" fill="#FFF3D6"/><circle cx="50" cy="40" r="6" fill="#FFF3D6"/>',
+  ghost: '<path d="M16 24h42v56H16Z" fill="#fff" transform="rotate(-8 37 52)"/><path d="M24 62V48a11 11 0 0 1 22 0v14l-5-4-6 5-6-5Z" fill="#A9DCCB"/><path d="M62 76q-10-14 0-26l6 6V34a5 5 0 0 1 10 0v18q14 2 12 18l-4 14H70Z" fill="#F6D3B0"/>',
+  tower: '<path d="M28 74h44v12H28ZM28 50h44v12H28ZM34 26h44v12H34Z" fill="#E3B27A"/><path d="M30 62h12v12H30ZM58 62h12v12H58ZM34 38h12v12H34ZM60 38h12v12H60Z" fill="#C98F55"/><path d="M78 68h16v10H78Z" fill="#E3B27A"/>',
+  pig: '<ellipse cx="50" cy="86" rx="40" ry="8" fill="#9A6B45"/><circle cx="50" cy="52" r="29" fill="#F6B7B2"/><path d="M26 36l-3-17 17 8ZM74 36l3-17-17 8Z" fill="#F6B7B2"/><ellipse cx="50" cy="60" rx="13" ry="9" fill="#EE938D"/><path d="M45 58v4M55 58v4M38 45v3M62 45v3"/><path d="M26 62q9-6 11 4t-7 7ZM62 27q10-1 10 8t-10 1Z" fill="#9A6B45"/>',
+  queen: '<rect x="22" y="12" width="56" height="76" rx="7" fill="#fff"/><path d="M34 46l-3-19 11 8 8-13 8 13 11-8-3 19Z" fill="#F7C548"/><circle cx="50" cy="60" r="13" fill="#F6D3B0"/><path d="M43 60q3 3 5 0M52 60q3 3 5 0M46 67q4 3 8 0" fill="none"/>',
+  story: '<rect x="14" y="26" width="40" height="56" rx="5" fill="#BFE0EE" transform="rotate(-10 34 54)"/><rect x="44" y="24" width="40" height="56" rx="5" fill="#fff" transform="rotate(9 64 52)"/><path d="M54 66l10-18 8 11 5-6 5 16Z" fill="#9DBF98"/><circle cx="76" cy="38" r="5" fill="#F7C548"/><path d="M22 58q10-14 24-6" fill="none"/>',
+  tile: '<rect x="12" y="36" width="25" height="25" rx="4" fill="#3B2A20"/><rect x="38" y="36" width="25" height="25" rx="4" fill="#3B2A20"/><rect x="64" y="36" width="25" height="25" rx="4" fill="#3B2A20"/><rect x="38" y="62" width="25" height="25" rx="4" fill="#3B2A20"/><circle cx="24.500" cy="48.500" r="7" fill="#F0883E"/><path d="M50.500 41l7 7.500-7 7.500-7-7.500Z" fill="#F0883E"/><rect x="70" y="42" width="13" height="13" fill="#F0883E"/><path d="M50.500 67l7 7.500-7 7.500-7-7.500Z" fill="#4F9CC0"/>',
+  four: '<path d="M10 66L50 46L90 66L50 88Z" fill="#C98F55"/><g fill="#F3DDB7"><path d="M24 40h12v26H24Z"/><ellipse cx="30" cy="40" rx="6" ry="3"/><path d="M62 50h12v16H62Z"/></g><g fill="#8A5A3C"><path d="M44 28h12v28H44Z"/><path d="M44 62h12v14H44Z"/></g>',
+  king: '<path d="M10 56h40v30H10Z" fill="#9DBF98"/><path d="M50 56h40v30H50Z" fill="#8FC1D9"/><path d="M34 56V26h7v6h6v-6h7v6h6v-6h7v30Z" fill="#fff"/><path d="M45 56V46a5 5 0 0 1 11 0v10Z" fill="#8A5A3C"/><path d="M20 76l6-10 6 10ZM60 74q5-6 10 0t10 0" fill="#5E9A66"/>',
+  mind: '<rect x="10" y="30" width="30" height="44" rx="5" fill="#BFE0EE" transform="rotate(-9 25 52)"/><rect x="35" y="26" width="30" height="44" rx="5" fill="#fff"/><rect x="60" y="30" width="30" height="44" rx="5" fill="#F4BF94" transform="rotate(9 75 52)"/><g stroke="none" fill="#3B2A20" font-size="17" font-weight="900" text-anchor="middle"><text x="25" y="58">7</text><text x="50" y="54">23</text><text x="75" y="58">41</text></g><path d="M22 88h54M69 82l8 6-8 6" fill="none"/>',
+  animal: '<rect x="6" y="32" width="29" height="40" rx="4" fill="#fff"/><rect x="36" y="32" width="29" height="40" rx="4" fill="#fff"/><rect x="66" y="32" width="29" height="40" rx="4" fill="#fff"/><path d="M14 46H76V60H14Z" fill="#F0A04E"/><circle cx="80" cy="50" r="9" fill="#F0A04E"/><path d="M74 43l-1-8 7 5ZM87 43l1-8-7 5ZM14 48q-6-3-4-11M20 60v7M44 60v7M58 60v7M72 60v7M78 50v1M84 50v1" fill="#F0A04E"/>',
+  dino: '<path d="M10 82H92" fill="none"/><path d="M16 74Q24 48 48 50Q60 50 62 34Q62 20 76 20Q88 20 88 30Q86 36 76 36Q78 62 66 70V82H56V72H42V82H32V70Q24 70 16 74Z" fill="#7DB37F"/><path d="M34 52l4-9 6 7 5-8 5 7" fill="#F4BF94"/><circle cx="76" cy="27" r="1.500" fill="#3B2A20"/>'
+};
+
+/* ============================================================
+   二、計分程式：換主題時不用改
+   ============================================================ */
+const QS = DATA.questions, AK = Object.keys(DATA.A.types), BK = Object.keys(DATA.B.types);
+// picks：每一題選到的類別代號
+function score(picks) {
+  const n = {}; [...AK, ...BK].forEach(k => n[k] = 0); picks.forEach(k => n[k]++);
+  const top = (keys, dim) => {
+    const max = Math.max(...keys.map(k => n[k])), tied = keys.filter(k => n[k] === max);
+    let win = tied[0];
+    if (tied.length > 1) for (let i = QS.length - 1; i >= 0; i--) if (QS[i].dim === dim && tied.includes(picks[i])) { win = picks[i]; break; }
+    return { win, tied, max };
+  };
+  const a = top(AK, 'A'), b = top(BK, 'B');
+  // 推薦順序：同類主推與備案 → 同帶法、班級狀態次高分 → 另一種帶法；再同分照固定順序
+  const rankA = [a.win, ...AK.filter(k => k !== a.win).sort((x, y) => n[y] - n[x] || AK.indexOf(x) - AK.indexOf(y))];
+  const rankB = [b.win, ...BK.filter(k => k !== b.win)];
+  const seen = new Set(), list = [];
+  rankB.forEach(y => rankA.forEach(x => DATA.results[x + y].games.forEach(g => { if (!seen.has(g)) { seen.add(g); list.push({ g, a: x, b: y }); } })));
+  return { n, a, b, list };
+}
+
+/* ============================================================
+   三、畫面
+   ============================================================ */
+const $ = s => document.querySelector(s), panel = $('#panel'), root = document.documentElement;
+const ICON = [
+  '<path d="M7 19q-5 0-5-5t5-5q2-6 8-5 5 1 5 6 5 0 5 5t-5 4Z" fill="#fff"/>',
+  '<path d="M3 13L24 4l-6 19-5-8Z M13 15L24 4" fill="#fff"/>',
+  '<path d="M13 3l3 7 7 1-5 5 1 7-6-4-6 4 1-7-5-5 7-1Z" fill="#fff"/>'];
+const svgI = i => `<svg viewBox="0 0 26 26" aria-hidden="true" stroke="#5C3D2E" stroke-width="2" stroke-linejoin="round">${ICON[i % 3]}</svg>`;
+// 把零件圖複製進場景，草稿虛線和正式零件才能分開上色
+document.querySelectorAll('#scene use').forEach(u => u.replaceWith($(u.getAttribute('href')).firstElementChild.cloneNode(true)));
+let st = { view: 'start', i: 0, ans: [], order: [], rec: 0 }, busy = false, tt;
+
+function shuffle(n) { const a = [...Array(n).keys()]; for (let i = n - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function toast(t) { const e = $('#toast'); e.textContent = t; e.hidden = false; clearTimeout(tt); tt = setTimeout(() => e.hidden = true, 2800); }
+const picks = () => st.ans.map((o, i) => QS[i].o[o][0]);
+const typeName = r => `${DATA.A.types[r.a.win]}班級 × ${DATA.B.types[r.b.win]}老師`;
+
+function plane() {
+  const done = st.ans.filter(x => x != null).length, n = Math.round(done / QS.length * DATA.parts.length);
+  document.querySelectorAll('.solid').forEach(e => e.classList.toggle('on', +e.dataset.n <= n));
+  document.body.classList.toggle('ready', done === QS.length);
+  document.body.classList.toggle('done', st.view === 'result' || st.view === 'takeoff');
+  return n;
+}
+function paint(c) { for (const k of ['sky', 'hill', 'field', 'plane', 'trim', 'accent']) c ? root.style.setProperty('--' + k, c[k]) : root.style.removeProperty('--' + k); }
+
+function reasons(r, rec) {
+  return QS.map((q, i) => ({ q: q.q, o: q.o[st.ans[i]] })).filter(x => x.o[0] === rec.a || x.o[0] === rec.b);
+}
+function recIntro(r, rec) {
+  const A = DATA.A.types, B = DATA.B.types;
+  if (rec.a === r.a.win && rec.b === r.b.win) return '';
+  return `這款原本配給「${A[rec.a]} × ${B[rec.b]}」，可以當作換換口味的選擇。你的類型沒有改變。`;
+}
+function judge(r) {
+  const A = DATA.A.types;
+  if (r.a.tied.length < 2) return `${A[r.a.win]}的分數最高，是 ${r.a.max} 分。`;
+  const last = QS[QS.length - 1];
+  return `${r.a.tied.map(k => A[k]).join('和')}同樣是 ${r.a.max} 分，所以用最後一題判斷。你選了「${last.o[st.ans[QS.length - 1]][1]}」，因此歸在${A[r.a.win]}。`;
+}
+function copyText() {
+  const r = score(picks()), rec = r.list[st.rec], g = DATA.games[rec.g];
+  return [DATA.title, `推薦桌遊：${g.name}（${g.feature}）`, `我的類型：${typeName(r)}`, `推薦原因：${g.why}`, `人數：${g.people}／年齡：${g.age}／時間：${g.time}`, `櫃位：${g.cabinet || DATA.cabinet}`, g.video ? `教學影片：${g.video}` : ''].filter(Boolean).join('\n');
+}
+
+function draw(focus) {
+  const n = plane();
+  if (st.view !== 'result' && st.view !== 'takeoff') paint(null);
+  if (st.view === 'start') {
+    panel.innerHTML = `<h1 tabindex="-1">${DATA.title}</h1><p>${DATA.intro}</p><button type="button" class="go" data-do="begin">開始組裝</button><a class="btn" href="${DATA.links.more}">其他小遊戲</a><p class="small">${DATA.privacy}</p>`;
+  } else if (st.view === 'quiz') {
+    const q = QS[st.i], has = st.ans[st.i] != null;
+    panel.innerHTML = `<p class="steps">第 ${st.i + 1} 題，共 ${QS.length} 題</p><h2 tabindex="-1">${q.q}</h2>
+      <div class="opts">${st.order[st.i].map((o, p) => `<button type="button" data-o="${o}" aria-pressed="${st.ans[st.i] === o}">${svgI(p)}<span>${q.o[o][1]}</span></button>`).join('')}</div>
+      <div class="row"><button type="button" class="soft" data-do="back">${st.i ? '上一題' : '回開始頁'}</button>${has ? '<button type="button" class="soft" data-do="next">下一題</button>' : ''}</div>
+      <p class="small">${n ? `已裝上：${DATA.parts.slice(0, n).join('、')}` : '答完第一題，就會裝上機身'}</p>`;
+  } else if (st.view === 'ready' || st.view === 'takeoff') {
+    panel.innerHTML = `<h2 tabindex="-1">飛機組裝完成，可以起飛了！</h2><p>飛行員已經就位。</p><button type="button" class="go" data-do="reveal" ${st.view === 'takeoff' ? 'disabled' : ''}>${st.view === 'takeoff' ? '起飛中…' : '起飛揭曉'}</button><button type="button" class="soft" data-do="back">上一題</button>`;
+    if (st.view === 'takeoff') panel.querySelector('.soft').remove();
+  } else {
+    const r = score(picks()), rec = r.list[st.rec], g = DATA.games[rec.g], cell = DATA.results[r.a.win + r.b.win], rs = reasons(r, rec), intro = recIntro(r, rec);
+    paint(DATA.results[rec.a + rec.b].color);
+    $('#flag').textContent = `${DATA.A.flag[r.a.win]} × ${DATA.B.flag[r.b.win]}`;
+    const max = { A: QS.filter(q => q.dim === 'A').length, B: QS.filter(q => q.dim === 'B').length };
+    const bars = (D, keys, m) => keys.map(k => `<div class="bar"><span>${D.types[k]}</span><i><b style="width:${r.n[k] / m * 100}%"></b></i><span>${r.n[k]} 分</span></div>`).join('');
+    const end = st.rec === r.list.length - 1;
+    panel.innerHTML = `
+      <div class="card"><div class="pic">${g.photo ? `<img src="${g.photo}" alt="${g.name}">` : `<svg viewBox="0 0 100 100" role="img" aria-label="${g.name}示意插圖" stroke="#5C3D2E" stroke-width="2.400" stroke-linejoin="round" stroke-linecap="round">${ART[rec.g]}</svg>`}</div>
+        <div class="body"><p class="small">${st.rec ? '也可以試試' : '今天推薦帶'}</p><h2 tabindex="-1">${g.name}</h2><p>${g.feature}</p>
+        ${g.tip ? `<p class="tip">${g.tip}</p>` : ''}
+        <dl class="facts"><div><dt>人數</dt><dd>${g.people}</dd></div><div><dt>年齡</dt><dd>${g.age}</dd></div><div><dt>時間</dt><dd>${g.time}</dd></div><div><dt>櫃位</dt><dd>${g.cabinet || DATA.cabinet}</dd></div></dl>
+        <p class="small">圖片為示意，人數和年齡以盒子標示為準</p>
+        <div class="row">${g.video ? `<a class="btn" href="${g.video}" target="_blank" rel="noopener">看教學影片</a>` : ''}<button type="button" class="go" data-do="swap">${end ? '回到第一個推薦' : '換下一個'}</button></div></div></div>
+      <section><h3>${typeName(r)}</h3><p>${cell.text}</p></section>
+      <section><h3>為什麼推薦這個</h3><p>${g.why}</p>${intro ? `<p>${intro}</p>` : ''}
+        ${rs.length ? `<p>和這款有關的答案：</p><ul class="why">${rs.map(x => `<li>${x.q}<br><q>${x.o[1]}</q><span>${x.o[2]}</span></li>`).join('')}</ul>` : '<p>你的答案沒有直接指向這款，想換口味時可以試試。</p>'}</section>
+      <section><h3>${DATA.A.name}</h3>${bars(DATA.A, AK, max.A)}<p class="small">${judge(r)}</p></section>
+      <section><h3>${DATA.B.name}</h3>${bars(DATA.B, BK, max.B)}</section>
+      <div class="row"><button type="button" class="soft" data-do="copy">複製結果</button><button type="button" data-do="again">重新測驗</button><a class="btn" href="${DATA.links.more}">其他小遊戲</a></div><div id="manual" style="width:100%"></div>
+      <p class="small">結果只供選桌遊參考，不作為人員考核或評價。</p>`;
+  }
+  if (focus) { panel.querySelector('[tabindex]')?.focus({ preventScroll: true }); if (st.view !== 'quiz' || scrollY > 200) scrollTo(0, 0); }
+}
+
+const go = {
+  begin() { st = { view: 'quiz', i: 0, ans: [], order: QS.map(q => shuffle(q.o.length)), rec: 0 }; },
+  back() { if (st.view === 'ready') st.view = 'quiz'; else if (st.i) st.i--; else st.view = 'start'; },
+  next() { if (st.i < QS.length - 1) st.i++; else st.view = 'ready'; },
+  reveal() {
+    const r = score(picks()); st.view = 'takeoff'; st.rec = 0; busy = true;
+    paint(DATA.results[r.a.win + r.b.win].color); $('#flag').textContent = `${DATA.A.flag[r.a.win]} × ${DATA.B.flag[r.b.win]}`;
+    setTimeout(() => { busy = false; st.view = 'result'; draw(true); }, matchMedia('(prefers-reduced-motion:reduce)').matches ? 50 : 1700);
+  },
+  swap() { st.rec = (st.rec + 1) % score(picks()).list.length; },
+  again() { st = { view: 'start', i: 0, ans: [], order: [], rec: 0 }; }
+};
+async function copy() {
+  const t = copyText();
+  try { await navigator.clipboard.writeText(t); toast('已複製結果'); }
+  catch { $('#manual').innerHTML = '<label for="copybox" class="small">請長按或全選下方文字來複製：</label><textarea id="copybox" readonly></textarea>'; $('#copybox').value = t; $('#copybox').select(); }
+}
+panel.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b || busy) return;
+  if (b.dataset.do === 'copy') return copy();
+  if (b.dataset.do) { go[b.dataset.do](); return draw(true); }
+  // 作答：先裝上零件，再換下一題
+  st.ans[st.i] = +b.dataset.o; busy = true; plane();
+  panel.querySelectorAll('[data-o]').forEach(x => x.setAttribute('aria-pressed', x === b));
+  setTimeout(() => { busy = false; go.next(); draw(true); }, 480);
+});
+const KEFU_SESSION_KEY = "yl-cloud-session";
+function logout(){
+  if (!confirm("確定要登出嗎？\n（課輔紀錄系統也會一起登出）")) return;
+  for (const st of ["localStorage", "sessionStorage"]) { try { window[st].removeItem(KEFU_SESSION_KEY); } catch (e) {} }
+  location.href = "../";
+}
+$('#home').addEventListener('click', () => { location.href = DATA.links.home; });
+$('#logout').addEventListener('click', logout);
+draw();
+</script>
+</body>
+</html>
