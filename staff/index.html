@@ -292,8 +292,14 @@ const canSeeAllByDefault = () => ALL_VIEW_ROLES.includes(me.role) || !me.staffKe
 
 /* 門禁：在網站上要先登入，課輔老師身分不能進入（本機打開檔案預覽時不檢查） */
 if (location.protocol.startsWith("http") && !LOCAL_PREVIEW) {
-  if (!KEFU) { location.replace("../"); }
-  else if (REAL_ME && REAL_ME.role === "課輔老師") {
+  if (!KEFU) { location.replace("../"); throw new Error("stop"); }
+  /* 剛登入時，身分會晚一點才寫入：還不知道是誰就先不讓進，讀到再重新打開 */
+  if (!KEFU.me || !KEFU.me.role) {
+    document.body.innerHTML = '<div style="max-width:420px;margin:80px auto;text-align:center;font-size:17px;line-height:1.9;padding:20px">正在確認你的身分，請稍等一下…<br><span style="font-size:15px">如果停很久，請先到<a href="/kefu/">課輔紀錄系統</a>打開一次，再回來這裡。</span><br><a href="../">← 回首頁</a></div>';
+    setInterval(() => { const k = readKefuSession(); if (!k || (k.me && k.me.role)) location.reload(); }, 1000);
+    throw new Error("stop");
+  }
+  if (REAL_ME && REAL_ME.role === "課輔老師") {
     document.body.innerHTML = '<div style="max-width:420px;margin:80px auto;text-align:center;font-size:17px;line-height:1.9;padding:20px">🔒 專員工作區只開放給專職人員。<br><a href="../">← 回首頁</a></div>';
     throw new Error("stop");
   }

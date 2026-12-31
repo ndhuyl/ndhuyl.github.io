@@ -50,10 +50,12 @@ h1,h2,h3,p{margin:0}h1{font-size:28px;font-weight:900;color:#C9601B;line-height:
 </style>
 <script>
 /* 門禁：和專員工作區同一套。沒登入回首頁，課輔老師身分不能進入。本機打開檔案時不檢查。 */
-window.KEFU=(()=>{for(const st of [sessionStorage,localStorage]){try{const s=JSON.parse(st.getItem("yl-cloud-session")||"null");if(s&&s.token)return s}catch{}}return null})();
+window.readKefu=()=>{for(const st of [sessionStorage,localStorage]){try{const s=JSON.parse(st.getItem("yl-cloud-session")||"null");if(s&&s.token)return s}catch{}}return null};window.KEFU=window.readKefu();
 if(location.protocol.startsWith("http")){
   if(!window.KEFU){location.replace("../");throw new Error("stop")}
-  if(window.KEFU.me&&window.KEFU.me.role==="teacher"){document.addEventListener("DOMContentLoaded",()=>{document.body.innerHTML='<div style="max-width:420px;margin:80px auto;text-align:center;font-size:17px;line-height:1.9;padding:20px">培訓簽到還在試用，目前只開放給專職人員。<br><a href="../">← 回首頁</a></div>'})}
+  /* 剛登入時，身分會晚一點才寫入：還不知道是誰就先不讓進，讀到再重新打開 */
+  if(!window.KEFU.me||!window.KEFU.me.role){document.addEventListener("DOMContentLoaded",()=>{document.body.innerHTML='<div style="max-width:420px;margin:80px auto;text-align:center;font-size:17px;line-height:1.9;padding:20px">正在確認你的身分，請稍等一下…<br><span style="font-size:15px">如果停很久，請先到<a href="/kefu/">課輔紀錄系統</a>打開一次，再回來這裡。</span><br><a href="../">← 回首頁</a></div>';setInterval(()=>{const k=window.readKefu();if(!k||(k.me&&k.me.role))location.reload()},1000)})}
+  else if(window.KEFU.me.role==="teacher"){document.addEventListener("DOMContentLoaded",()=>{document.body.innerHTML='<div style="max-width:420px;margin:80px auto;text-align:center;font-size:17px;line-height:1.9;padding:20px">培訓簽到還在試用，目前只開放給專職人員。<br><a href="../">← 回首頁</a></div>'})}
 }
 </script>
 </head>

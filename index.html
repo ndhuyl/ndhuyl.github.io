@@ -1604,14 +1604,15 @@ document.addEventListener("visibilitychange", () => { if (document.hidden) stopS
 </script>
 <script>
 /* 顯示目前登入的人（名字來自課輔紀錄系統的登入記號） */
-(function(){
-  const u = window.KEFU_USER, el = document.getElementById("whoLine");
+(function showWho(){
+  const u = kefuSession(), el = document.getElementById("whoLine");
   if (!u || !el) return;
-  const role = u.role === "teacher" ? "課輔老師" : "專職人員";
+  if (!u.name || !u.role) setTimeout(showWho, 1000);          // 剛登入時，姓名和身分會晚一點才寫入，等一下再看
+  const role = u.role === "teacher" ? "課輔老師" : u.role ? "專職人員" : "";
   el.innerHTML = "";
   const pre = document.createElement("span"); pre.className = "who-pre"; pre.textContent = "已登入：";
   const b = document.createElement("b"); b.textContent = u.name || u.email || "已登入";
-  const ro = document.createElement("span"); ro.className = "who-role"; ro.textContent = u.name ? `（${role}）` : "";
+  const ro = document.createElement("span"); ro.className = "who-role"; ro.textContent = u.name && role ? `（${role}）` : "";
   el.append(pre, b, ro);
   el.title = `已登入：${b.textContent}${ro.textContent}`;
   el.hidden = false;

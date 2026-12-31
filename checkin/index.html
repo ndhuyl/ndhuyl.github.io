@@ -39,7 +39,7 @@ a{color:inherit}
 .back{font-weight:800; text-decoration:none; background:var(--panel2); border:3px solid var(--line); padding:4px 10px; white-space:nowrap}
 .title{font-weight:800; font-size:16px; flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
 .me{display:flex; align-items:center; gap:6px; max-width:600px; margin:8px auto 0; font-size:14px}
-.me select{flex:1; min-width:0; width:auto; font:inherit; font-size:16px; font-weight:700; padding:6px 10px; background:var(--panel); color:var(--ink); border:2px solid var(--edge); opacity:1}
+.me b{flex:1; min-width:0; font-size:17px; padding:7px 12px; background:var(--panel); color:var(--ink); border:2px solid var(--edge); border-radius:8px; overflow-wrap:anywhere}
 .me-msg{max-width:600px; margin:6px auto 0; font-size:13px; font-weight:700; background:#fbe4e0; color:#8f2a20; border:2px solid #d98a7e; padding:6px 10px}
 .me-msg:empty{display:none}
 .notice a{color:var(--link); font-weight:800}
@@ -110,7 +110,6 @@ input:focus,select:focus,textarea:focus{outline:3px solid #7fb6c9; outline-offse
 .seg input:checked + span{background:var(--accent); color:var(--ink)}
 .seg input:checked + span small{color:#3a3a3a}
 .seg input:focus-visible + span{outline:3px dashed var(--blue)}
-.photo-prev{max-width:100%; display:block; margin-top:8px; border:3px solid var(--line)}
 .status-line{font-size:14px; padding:8px 10px; background:#eef5f5; border:2px solid #b9d3d6; border-radius:8px; margin:10px 0}
 .loan{background:#eef5f5; border:2px solid #b9d3d6; border-radius:8px; padding:10px 12px; margin:8px 0; font-size:15px}
 .loan b{color:#2f6b84}
@@ -138,7 +137,7 @@ input:focus,select:focus,textarea:focus{outline:3px solid #7fb6c9; outline-offse
 #qTip{position:fixed;z-index:60;max-width:min(290px,calc(100vw - 24px));background:#fff7ea;color:#3a2a22;border:2px solid #0b0f1a;border-radius:12px;padding:10px 14px;font-size:14px;font-weight:600;line-height:1.6;box-shadow:0 4px 0 rgba(0,0,0,.2)}
 
 /* 觸控目標：至少 44px */
-.back,.tab,.btn.sm,.me select{min-height:44px}.back{display:inline-flex;align-items:center}
+.back,.tab,.btn.sm{min-height:44px}.back{display:inline-flex;align-items:center}
 .tab{padding:6px 14px}
 .btn,.tab{transition:transform .12s ease-out,background .2s ease}
 /* 費茲定律：手機上簽到、簽退固定在下方，大拇指直接按得到 */
@@ -247,10 +246,7 @@ if (!window.KEFU_USER) document.documentElement.classList.add("locked");
     <a class="back" href="../">← 回首頁</a>
     <div class="title" id="pageTitle">現場簽到退 ＆ 教具借還</div>
   </div>
-  <label class="me">👤 我是
-    <select id="me" aria-describedby="meMsg"><option value="">名單載入中…</option></select>
-    <span class="me-lock" id="meLock" hidden>🔒 登入身分</span>
-  </label>
+  <div class="me">👤 我是 <b id="me">讀取中…</b><span class="me-lock">🔒 登入身分</span></div>
   <div class="me-msg" id="meMsg" role="status"></div>
   <nav class="tabs" role="tablist" id="tabs">
     <button class="tab" role="tab" data-v="clock">🕘 簽到退</button>
@@ -283,11 +279,6 @@ if (!window.KEFU_USER) document.documentElement.classList.add("locked");
       <label class="check"><input type="checkbox" name="safe" value="學童離校確認"><span><b>學童離校確認</b><br><span class="muted">每位學生都已由家長接回或安全離校</span></span></label>
       <label class="check"><input type="checkbox" name="safe" value="門窗電源關閉"><span><b>門窗電源關閉</b><br><span class="muted">門窗上鎖，電燈、冷氣、電扇都已關閉</span></span></label>
       <label class="check"><input type="checkbox" name="safe" value="教室整潔帶走垃圾"><span><b>教室整潔、帶走垃圾</b><br><span class="muted">桌椅歸位，垃圾已帶走</span></span></label>
-
-      <h3>📷 教室現況拍照存證（選填）</h3>
-      <p class="muted" style="margin-top:0">請拍教室環境就好，避免拍到學生的臉。</p>
-      <input type="file" id="photo" accept="image/*" capture="environment">
-      <img id="photoPrev" class="photo-prev" alt="照片預覽" hidden>
 
       <div class="notice bad" id="outMsg"></div>
       <button class="btn green cta" type="submit">✓ 確認簽退</button>
@@ -333,7 +324,6 @@ if (!window.KEFU_USER) document.documentElement.classList.add("locked");
         <label class="field"><span>開始 <em>*</em></span><input type="time" id="g-start" value="12:10"></label>
         <label class="field"><span>結束 <em>*</em></span><input type="time" id="g-end" value="13:10"></label>
       </div>
-      <div class="status-line" id="g-total">本學期會議時數：選擇名字後顯示</div>
       <div class="notice bad" id="gMsg"></div>
       <button class="btn green cta" type="submit">✓ 會議簽到</button>
     </form>
@@ -427,7 +417,7 @@ const API_URL = "https://script.google.com/macros/s/AKfycbxIIU1cH0OUwsGMM_eMHXeD
 /* =====================================================================
    【全系統共用資料結構 SCHEMA】（與 ../index.html 同一份，修改時一起更新）
    ※ 這支程式放在公開的 GitHub，只放公開的行政規則、班級與專員名字。
-     老師名單不寫在這裡，改由 Apps Script 從試算表「人員名單」讀取（action=staff）。
+     老師名單不寫在這裡，網頁也不會下載；送出時由後台核對試算表「人員名單」。
      不收身分證字號、帳號、學生姓名等個資；學生資料只放在課輔紀錄系統。
    ===================================================================== */
 const SCHEMA = {
@@ -592,7 +582,7 @@ function showQueue(){
 function demoDB(){ return store.get("yl_demo", { clock: [], gear: [], leave: [], meeting: [] }); }
 function demoPost({ action, data }){
   const db = demoDB();
-  if (action === "clock") db.clock.push({ ...data, photo: data.photo ? "(示範照片)" : "" });
+  if (action === "clock") db.clock.push(data);
   else if (action === "meeting") db.meeting.push(data);
   else if (action === "leave") db.leave.push(data);
   else if (action === "gearBorrow"){
@@ -609,73 +599,29 @@ function demoPost({ action, data }){
   store.set("yl_demo", db);
   return { ok: true, demo: true };
 }
-/* 示範模式用的假名字（正式名單在試算表「人員名單」，不寫在程式裡） */
-const DEMO_STAFF = ["王小明（示範）", "陳小美（示範）", "林大同（示範）"];
 function demoGet(action, p){
   const db = demoDB();
-  if (action === "staff") return { ok: true, names: DEMO_STAFF };
   if (action === "gearStatus") return { ok: true, loan: db.gear.find(g => g.box === p.box && g.status === "借出中") || null };
-  if (action === "points"){
-    const totals = {};
-    db.clock.filter(c => c.cls === p.cls && c.term === p.term && c.points)
-      .forEach(c => Object.entries(c.points).forEach(([s, n]) => totals[s] = (totals[s] || 0) + Number(n)));
-    return { ok: true, totals };
-  }
-  if (action === "meetingHours"){
-    const hours = db.meeting.filter(m => m.teacher === p.teacher && m.term === p.term).reduce((a, m) => a + Number(m.hours), 0);
-    return { ok: true, hours };
-  }
   return { ok: true };
 }
 
-/* ===================== 「我是誰」：只能從名單選 =====================
-   名單由 Apps Script 從試算表「人員名單」讀取（姓名＋在職狀態），不寫死在公開程式碼裡。
-   讀到的名單會暫存在這支手機（yl_staff），沒網路時也能選。
-   手機裡記住的舊名字（yl_me）如果不在名單上，就請老師重新選。 */
+/* ===================== 「我是誰」：直接用登入的人 =====================
+   名字來自課輔紀錄系統的登入，不能改、也不能選別人；網頁不下載任何老師名單。
+   名字對不對，送出時由打卡後台和「人員名單」核對。 */
 const meEl = $("#me"), meMsg = $("#meMsg");
-let STAFF = [];
-function renderStaff(names, msg = ""){
-  /* 有登入課輔紀錄系統：名字直接用登入的名字，鎖住不能換人 */
-  const login = window.KEFU_USER && window.KEFU_USER.name;
-  if (login && !names.length) names = [login];                    // 名單暫時讀不到時，至少能用自己的名字
-  if (login && names.includes(login)){
-    STAFF = names; store.set("yl_me", login);
-    meEl.innerHTML = `<option value="${esc(login)}">${esc(login)}</option>`;
-    meEl.value = login; meEl.disabled = true; $("#meLock").hidden = false;
-    meMsg.textContent = "";
-    return;
-  }
-  meEl.disabled = false; $("#meLock").hidden = true;
-  if (login) msg = msg || `你的登入名字「${login}」不在打卡名單上，請先從選單選擇，並告訴執秘更新名單。`;
-  STAFF = names;
-  const saved = store.get("yl_me", "");
-  meEl.innerHTML = `<option value="">${names.length ? "請選擇你的名字" : "名單載入不到"}</option>` +
-    names.map(n => `<option value="${esc(n)}">${esc(n)}</option>`).join("");
-  if (saved && names.includes(saved)){ meEl.value = saved; meMsg.textContent = msg; }
-  else {
-    meEl.value = "";
-    meMsg.textContent = msg || (saved && names.length ? "請重新選擇你的名字（名單已更新）" : "");
-  }
+let myName = "";
+function readMe(){
+  const u = kefuSession(); if (u) window.KEFU_USER = u;
+  myName = (u && u.name) || "";
+  meEl.textContent = myName || "讀取中…";
+  meMsg.textContent = !u || myName ? "" : "正在讀取你的姓名。如果停很久，請先到課輔紀錄系統打開一次，再回來這裡。";
+  if (!u || myName) return true;
+  return false;
 }
-async function loadStaff(){
-  const cached = store.get("yl_staff", []);
-  if (cached.length) renderStaff(cached);
-  const r = await get("staff");
-  const names = r && r.ok && Array.isArray(r.names) ? r.names.map(n => String(n).trim()).filter(Boolean) : null;
-  if (names && names.length){ store.set("yl_staff", names); renderStaff(names); }
-  else if (!cached.length) renderStaff([], "暫時讀不到人員名單，請確認網路後重新整理頁面。");
-  loadMeetingTotal(); refreshToday();
-  if (currentLoan && !$("#returnForm").hidden) showReturn(boxId(), currentLoan);   // 名字載入後，重新判斷是不是本人借的
-}
-meEl.addEventListener("change", () => {
-  if (STAFF.includes(meEl.value)){ store.set("yl_me", meEl.value); meMsg.textContent = ""; }
-  loadMeetingTotal(); refreshToday();
-});
+["yl_staff", "yl_me"].forEach(k => { try { localStorage.removeItem(k); } catch {} });   // 清掉以前存在這支手機的老師名單
 function requireMe(msgEl){
-  const me = meEl.value;
-  if (!me || !STAFF.includes(me)){ msgEl.textContent = "請先在最上面選擇你的名字 🙏"; meEl.focus(); return null; }
-  store.set("yl_me", me);
-  return me;
+  if (myName) return myName;
+  msgEl.textContent = "還在讀取你的姓名，請等一下再按一次 🙏"; return null;
 }
 
 /* ===================== 學校／班別選擇器（共用） ===================== */
@@ -790,7 +736,7 @@ async function busy(btn, fn, onErr){
 }
 
 /* ===================== ① 現場簽到／簽退 ===================== */
-function todayKey(){ const v = readPicker("c"); return `yl_today_${today()}_${v.cls}_${meEl.value}`; }   // 加上名字：共用裝置時只看得到自己的打卡時間
+function todayKey(){ const v = readPicker("c"); return `yl_today_${today()}_${v.cls}_${myName}`; }   // 加上名字：共用裝置時只看得到自己的打卡時間
 function refreshToday(){
   const r = store.get(todayKey(), {});
   const parts = [];
@@ -829,19 +775,6 @@ $("#btnOut").addEventListener("click", () => {
 $("#outCancel").addEventListener("click", () => { $("#outForm").hidden = true; });
 $$('input[name="safe"]').forEach(x => x.addEventListener("change", () => $("#outMsg").textContent = ""));
 
-// 照片：在手機上先壓縮，節省流量
-let photoData = null;
-$("#photo").addEventListener("change", async e => {
-  const f = e.target.files[0]; photoData = null; const prev = $("#photoPrev");
-  if (!f){ prev.hidden = true; return; }
-  const img = await new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = URL.createObjectURL(f); });
-  const max = 1280, k = Math.min(1, max / Math.max(img.width, img.height));
-  const c = document.createElement("canvas"); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
-  c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
-  photoData = { name: `教室_${today()}_${nowHM().replace(":", "")}.jpg`, dataUrl: c.toDataURL("image/jpeg", 0.72) };
-  prev.src = photoData.dataUrl; prev.hidden = false;
-});
-
 // 送出簽退
 $("#outForm").addEventListener("submit", e => {
   e.preventDefault();
@@ -854,16 +787,16 @@ $("#outForm").addEventListener("submit", e => {
     const d = today(), t = nowHM();
     const res = await post("clock", { date: d, time: t, type: "簽退", source: "現場", school: c.school, cls: c.cls,
       billing: c.billing, staff: c.staff, teacher: c.me, term: termOf(d),
-      safety: safe.map(x => x.value), photo: photoData });
+      safety: safe.map(x => x.value) });
     const r = store.get(todayKey(), {}); store.set(todayKey(), { ...r, "簽退": t }); refreshToday();
-    const hadPhoto = !!photoData;
     // 重置表單
     safe.forEach(x => x.checked = false);
-    $("#photo").value = ""; photoData = null; $("#photoPrev").hidden = true; $("#outForm").hidden = true;
-    done("簽退完成，辛苦了！", [["班別", c.cls], ["老師", c.me], ["時間", `${d} ${t}`], ["安全檢核", "三項皆已確認"],
-      hadPhoto && ["教室照片", res.queued ? "連線後上傳" : "已存證"]], res, "🌙");
+    $("#outForm").hidden = true;
+    done("簽退完成，辛苦了！", [["班別", c.cls], ["老師", c.me], ["時間", `${d} ${t}`], ["安全檢核", "三項皆已確認"]], res, "🌙");
   }, m => $("#outMsg").textContent = m);
 });
+
+if (!readMe()){ const h = setInterval(() => { if (readMe()){ clearInterval(h); refreshToday(); } }, 1000); }
 
 /* ===================== ② 忘記打卡・補打卡 ===================== */
 $("#m-date").value = today(); $("#m-date").max = today();
@@ -901,12 +834,6 @@ function meetHours(){
 }
 ["#g-start", "#g-end"].forEach(s => $(s).addEventListener("input", () => $("#g-hours").value = meetHours() + " 小時"));
 $("#g-hours").value = meetHours() + " 小時";
-async function loadMeetingTotal(){
-  const me = STAFF.includes(meEl.value) ? meEl.value : "", el = $("#g-total");
-  if (!me){ el.textContent = "本學期會議時數：選擇名字後顯示"; return; }
-  const term = termOf(today()), r = await get("meetingHours", { teacher: me, term });
-  el.innerHTML = r && r.ok ? `本學期（${term}）${esc(me)} 會議時數累計：<b>${r.hours}</b> 小時` : "本學期會議時數：暫時查不到";
-}
 $("#meetForm").addEventListener("submit", e => {
   e.preventDefault();
   const msg = $("#gMsg"); msg.textContent = "";
@@ -918,12 +845,9 @@ $("#meetForm").addEventListener("submit", e => {
   busy(e.submitter, async () => {
     const term = termOf(d);
     const res = await post("meeting", { date: d, type, teacher: me, start: $("#g-start").value, end: $("#g-end").value, hours: h, term });
-    const r = await get("meetingHours", { teacher: me, term });
-    loadMeetingTotal();
-    done("會議簽到完成", [["會議", type], ["日期", d], ["時數", `${h} 小時`], r && r.ok && ["本學期累計", `${r.hours} 小時`]], res, "👥");
+    done("會議簽到完成", [["會議", type], ["日期", d], ["時數", `${h} 小時`]], res, "👥");
   }, m => $("#gMsg").textContent = m);
 });
-loadStaff();
 
 /* ===================== ④ 請假與代課交接 ===================== */
 $("#l-date").value = addDays(today(), SCHEMA.leaveNoticeDays);
@@ -1006,10 +930,7 @@ function showReturn(box, loan){
   $("#r-box").textContent = box;
   const late = Math.max(0, diffDays(loan.due, today()));
   const fee = late * SCHEMA.loans.overdueFeePerDay;
-  /* 借用人姓名：只有本人和專職人員看得到，其他老師不顯示 */
-  const role = (window.KEFU_USER && window.KEFU_USER.role) || "", mine = loan.borrower === meEl.value;
-  const who = mine ? "<br>借用人：你" : role && role !== "teacher" ? `<br>借用人：${esc(loan.borrower)}` : "";
-  $("#r-loan").innerHTML = `<b>${esc(loan.item)}</b>（${esc(loan.category)}）${who}<br>借出日：${esc(loan.borrowDate)}<br>應還日：${esc(loan.due)}`;
+  $("#r-loan").innerHTML = `<b>${esc(loan.item)}</b>（${esc(loan.category)}）<br>借出日：${esc(loan.borrowDate)}<br>應還日：${esc(loan.due)}`;
   const f = $("#r-fee");
   if (late){ f.className = "notice bad"; f.innerHTML = `已逾期 <b>${late}</b> 天 × ${SCHEMA.loans.overdueFeePerDay} 元 ＝ <span class="big-num">${fee}</span> 元`; }
   else { f.className = "notice"; f.textContent = `沒有逾期，謝謝你準時歸還 😊（還剩 ${diffDays(today(), loan.due)} 天）`; }
