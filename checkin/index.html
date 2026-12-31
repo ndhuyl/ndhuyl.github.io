@@ -210,10 +210,11 @@ html.locked #gate{ display:flex }
 /* =====================================================================
    【登入門禁】先在「課輔紀錄系統」登入，才進得了東華航空啟航站
    - 兩個系統都在 ndhuyl.github.io 底下，課輔紀錄系統登入後會在瀏覽器記一筆「登入記號」
-     （yl-cloud-session）。這裡只「讀」這個記號，不改它、也不把它送到任何地方。
+     （yl-cloud-session）。這裡只「讀」這個記號，不改它；送出打卡時附給打卡後台，
+     讓後台向課輔紀錄系統確認「是不是本人」，後台不會存下來。
    - 沒有登入記號 → 只顯示「請先登入」畫面。
    - 課輔紀錄系統本身完全不用改。
-   ※ 這是入口門禁，用來擋一般誤入；打卡資料的真實性仍以專員審核為準。
+   ※ 這是入口門禁，用來擋一般誤入；真正的身分確認在打卡後台做。
    ===================================================================== */
 const KEFU_URL = "https://ndhuyl.github.io/kefu/";
 const KEFU_SESSION_KEY = "yl-cloud-session";
@@ -226,6 +227,13 @@ function kefuSession(){
     } catch (e) {}
   }
   return null;
+}
+/* 登入憑證：只在送出的當下讀取，不另外存、也不放進「等待補送」的資料裡 */
+function kefuToken(){
+  for (const st of ["sessionStorage", "localStorage"]){
+    try { const s = JSON.parse(window[st].getItem(KEFU_SESSION_KEY) || "null"); if (s && s.token) return s.token; } catch (e) {}
+  }
+  return "";
 }
 window.KEFU_USER = kefuSession();
 if (!window.KEFU_USER) document.documentElement.classList.add("locked");
@@ -525,18 +533,20 @@ function enqueue(payload){
   if (!q.some(x => x.id === payload.id)) q.push(payload);      // 同一筆只排一次（後端也會用 ID 擋重複）
   store.set("yl_queue", q); showQueue(); scheduleFlush();
 }
+const send = p => fetch(API_URL, { method: "POST", body: JSON.stringify({ ...p, token: kefuToken() }) }).then(r => r.json());   // text/plain，避免跨網域預檢
+let needLogin = false;                                           // 登入過期：先存著，重新登入後再補送
 async function post(action, data){
-  const payload = { action, data, id: uid(), sentAt: new Date().toISOString() };
+  const payload = { action, data, id: uid(), me: myName, sentAt: new Date().toISOString() };
   if (DEMO) return demoPost(payload);
   let j;
   try {
-    const r = await fetch(API_URL, { method: "POST", body: JSON.stringify(payload) }); // text/plain，避免跨網域預檢
-    j = await r.json();
+    j = await send(payload);
   } catch (e) {
     enqueue(payload);                                            // 沒網路 → 先存起來
     return { ok: true, queued: true };
   }
   if (j.ok) return j;
+  if (j.code === "auth"){ needLogin = true; enqueue(payload); return { ok: true, queued: true, auth: true }; }
   if (RETRYABLE.test(j.error || "")){ enqueue(payload); return { ok: true, queued: true, busy: true }; }
   throw new AppError(j.error || "伺服器沒有接受這筆資料");
 }
@@ -549,20 +559,23 @@ async function get(action, params = {}){
 }
 let flushing = false, flushTimer = null;
 function scheduleFlush(){                                        // 5～12 秒後重送（錯開時間，避免大家同時擠進來）
-  if (flushTimer || DEMO) return;
+  if (flushTimer || DEMO || needLogin) return;
   flushTimer = setTimeout(() => { flushTimer = null; flushQueue(); }, 5000 + Math.random() * 7000);
 }
 async function flushQueue(){
   if (DEMO || flushing) return;
+  if (!myName) return;
   const q = store.get("yl_queue", []); if (!q.length) return;
-  flushing = true;
+  flushing = true; needLogin = false;
   const left = [], failed = store.get("yl_failed", []); let sent = 0;
   try {
     for (const p of q){
+      const owner = p.me || p.data.teacher || p.data.borrower || p.data.returner;
+      if (needLogin || (owner && owner !== myName)){ left.push(p); continue; }   // 別人留下的，等本人登入再送
       try {
-        const r = await fetch(API_URL, { method: "POST", body: JSON.stringify(p) });
-        const j = await r.json();
+        const j = await send(p);
         if (j.ok){ sent++; continue; }
+        if (j.code === "auth"){ needLogin = true; left.push(p); continue; }
         if (RETRYABLE.test(j.error || "")) left.push(p);             // 還在忙 → 等一下再送
         else failed.push({ ...p, error: j.error, at: new Date().toISOString() });   // 伺服器拒收（例如重複借出）就不再重送
       } catch { left.push(p); }                                    // 還是沒網路 → 下次再試
@@ -574,14 +587,14 @@ async function flushQueue(){
   } finally { flushing = false; }
   showQueue();
   if (sent) toast(`剛才暫存的 ${sent} 筆已經送出囉`);
-  if (left.length) scheduleFlush();
+  if (left.some(p => !p.me || p.me === myName)) scheduleFlush();
 }
 function showQueue(){
-  const q = store.get("yl_queue", []);
+  const q = store.get("yl_queue", []).filter(p => !p.me || !myName || p.me === myName);
   const b = $("#queueBanner");
   const f = store.get("yl_failed", []).filter(x => !x.seen);
   b.hidden = !q.length && !f.length;
-  b.innerHTML = (q.length ? `📶 有 <b>${q.length}</b> 筆資料等待送出（網路不穩或系統忙碌），會自動補送，<b>不用再按一次</b>。` : "")
+  b.innerHTML = (q.length && needLogin ? `🔑 登入已經過期，有 <b>${q.length}</b> 筆先存在這支手機。請<a href="../kefu/">重新登入課輔紀錄系統</a>，再回到這一頁就會自動送出。` : q.length ? `📶 有 <b>${q.length}</b> 筆資料等待送出（網路不穩或系統忙碌），會自動補送，<b>不用再按一次</b>。` : "")
     + (f.length ? `${q.length ? "<br>" : ""}⚠️ 有 <b>${f.length}</b> 筆沒有送成功：${esc(f[f.length - 1].error || "")}　請聯絡主責專員。<button type="button" id="failOk" class="btn ghost sm" style="display:inline-flex;width:auto;margin:6px 0 0">知道了</button>` : "");
   const ok = $("#failOk");
   if (ok) ok.onclick = () => { store.set("yl_failed", store.get("yl_failed", []).map(x => ({ ...x, seen: true }))); showQueue(); };
@@ -743,6 +756,7 @@ function done(title, lines, res, icon = "✅"){
   $("#d-list").innerHTML = lines.filter(Boolean).map(([k, v]) => `<li><b>${esc(k)}</b>：${esc(v)}</li>`).join("");
   const note = $("#d-note");
   note.textContent = res.busy ? "系統現在有點忙，這筆已先存在手機，幾秒後會自動送出，不用再按一次 🙏"
+                   : res.auth ? "登入已經過期，這筆已先存在手機。請重新登入課輔紀錄系統，再回到這一頁就會自動送出。"
                    : res.queued ? "目前沒有網路，這筆已先存在手機，連線後會自動送出。"
                    : res.demo ? "示範模式：這筆只存在這支手機。" : "";
   show("done");
@@ -813,7 +827,7 @@ function prefillClass(){
 }
 async function loadMine(){                                        // 每次打開問一次；沒網路時用上次問到的
   if (!myName || DEMO) return;
-  const r = await get("myClass", { teacher: myName });
+  let r = null; try { r = await send({ action: "myClass" }); } catch {}
   if (r && r.ok && typeof r.classes === "string"){ store.set(mineKey(), r.classes); prefillClass(); }
 }
 ["#m-date", "#l-date"].forEach(s => $(s).addEventListener("change", prefillClass));
@@ -869,7 +883,7 @@ $("#outForm").addEventListener("submit", e => {
   }, m => $("#outMsg").textContent = m);
 });
 
-if (!readMe()){ const h = setInterval(() => { if (readMe()){ clearInterval(h); prefillClass(); loadMine(); refreshToday(); } }, 1000); }
+if (!readMe()){ const h = setInterval(() => { if (readMe()){ clearInterval(h); prefillClass(); loadMine(); refreshToday(); showQueue(); flushQueue(); } }, 1000); }
 
 /* ===================== ② 忘記打卡・補打卡 ===================== */
 $("#m-date").value = today(); $("#m-date").max = today();
