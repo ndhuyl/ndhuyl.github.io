@@ -190,7 +190,7 @@ html{overscroll-behavior-y:contain}
 .datebar .d:empty{display:none}.datebar .live{white-space:nowrap}
 .rf{min-height:30px;padding:2px 10px;font-size:13px;border-width:1.5px;border-radius:999px;position:relative;margin-left:0}
 .rf::after{content:"";position:absolute;inset:-7px -4px}.rf svg{width:15px;height:15px}
-.two label{min-width:0}.pane input[type=date]{min-width:0;padding-right:6px}
+.two label{min-width:0}
 .notes{background:#fdf0d2;color:#70490a;border:2px solid #e3bd72;border-radius:12px;padding:10px 14px;margin:0 0 12px;font-size:15px;font-weight:700;line-height:1.7}
 .extra{margin-top:16px;background:var(--card);border:2px dashed var(--cocoa);border-radius:14px;padding:12px 16px;font-size:15px;line-height:1.9}.extra h3{margin:0 0 4px;font-size:16px}
 .slot .note{font-size:13px;font-weight:700;color:#8a5a12}
@@ -205,6 +205,11 @@ html{overscroll-behavior-y:contain}
 .pane p{margin:0 0 10px;font-size:14px;color:var(--ink2)}
 .pane select,.pane input[type=text],.pane input[type=date]{font:inherit;font-size:16px;width:100%;min-height:46px;padding:8px 12px;border:2px solid var(--cocoa2);border-radius:10px;background:#fff;color:var(--ink)}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.two label{font-size:14px;font-weight:700}
+/* iPhone 的日期框有自己的最小寬度：關掉它，手機上改成上下排 */
+.pane .dmd{width:100%;overflow:hidden;border-radius:10px}.pane input[type=date]{-webkit-appearance:none;appearance:none;display:block;min-width:0;max-width:100%;margin:0;padding-right:8px}
+@media(max-width:560px){.two{grid-template-columns:1fr}}
+#cAll{border:2px solid var(--line);border-radius:14px;background:#fff;padding:2px 14px}#cAll[open]{padding-bottom:14px}#cAll summary{min-height:48px;display:flex;flex-wrap:wrap;align-items:center;gap:2px 10px;cursor:pointer;font-weight:800;padding:6px 0;list-style:none}#cAll summary::-webkit-details-marker{display:none}#cAll summary::before{content:"▸";color:var(--brick)}#cAll[open] summary::before{content:"▾"}#cAll summary small{color:var(--ink2);font-weight:600;font-size:13px}
+.dayPick{background:#FFF7E6;border:2px dashed var(--y);border-radius:12px;padding:12px;display:grid;gap:10px;font-size:15px}.go-btn.sm{margin:0;min-height:44px;font-size:15px;padding:4px 18px;background:var(--brick);outline-color:#7d2f1e;box-shadow:0 4px 0 #7d2f1e}
 .picks{display:flex;flex-wrap:wrap;gap:8px}.picks .chip{white-space:normal}
 .pick[aria-pressed=true]{background:#ffe2b8;color:var(--ink);border-color:var(--orange);box-shadow:inset 0 0 0 1px var(--orange)}
 .sum{margin:18px 0 12px;background:#FFF7E6;border:2px dashed var(--y);border-radius:12px;padding:10px 14px;font-size:15px;font-weight:700;line-height:1.7}
@@ -292,7 +297,7 @@ html{overscroll-behavior-y:contain}
 
   </main>
   <p class="foot">每一段陪伴，都是故事的全新篇章</p>
-  <p class="ver" style="text-align:center;font-size:13px;margin:10px 0 18px;opacity:.75">東華航空啟航站 v0.95.1・12/31 更新</p>
+  <p class="ver" style="text-align:center;font-size:13px;margin:10px 0 18px;opacity:.75">東華航空啟航站 v0.95.2・12/31 更新</p>
 </div>
 <div class="toast" id="toast" role="status"></div>
 <div class="ptr" id="ptr" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.500-5.800M20 3v5h-5"/></svg></div>
@@ -427,11 +432,12 @@ function saveKeep(){ const s = readKefuSession(), who = keepOwner(s); if (who &&
 const drawLive = () => { $("#liveText").textContent = !DEMO && LIVE.old && !LIVE.err ? `${hm(LIVE.at)} 的資料，更新中` : "每 2 分鐘自動更新"; };
 let loading = false;
 async function load(){
-  if (DEMO || loading) return; loading = true;
+  if (DEMO || loading) return; loading = true; const seq = closeSeq;
   try {
     const s = readKefuSession();
     const r = await fetch(API_URL, { method: "POST", body: JSON.stringify({ action: "board", token: s && s.token || "" }) });
     const j = await r.json();
+    if (seq !== closeSeq){ loading = false; return load(); }              // 讀的途中剛好登記或取消：重讀一次
     if (j.ok && j.roster && j.clock){ LIVE.data = j; LIVE.err = ""; LIVE.at = nowMin(); LIVE.old = false; saveKeep(); drawPanes(); }
     else if (j.code === "auth") { LIVE.data = null; dropKeep(); LIVE.err = "登入已經過期，請重新登入課輔紀錄系統，再回到這一頁。"; }
     else if (j.code === "forbidden") { LIVE.data = null; dropKeep(); LIVE.err = "這個帳號不是專職人員，看不到到班資料。"; }
@@ -732,19 +738,28 @@ $("#cGo").addEventListener("click", async () => {
     toast(r.added ? "已登記停課，記得也跟老師說一聲" : "這幾天之前就登記過了");
     $("#cFrom").value = $("#cTo").value = ""; $("#cOther").value = ""; cWhy = ""; $("#cOther").hidden = true; $("#cWhy").querySelectorAll(".pick").forEach(x => x.setAttribute("aria-pressed", false));
     $("#cSchool").value = ""; cPick = new Set(); drawCls();
-    if (DEMO) drawPanes(); else await load();
+    if (DEMO) drawPanes(); else closeLocal(a => a.concat(f.dates.filter(d => !a.some(x => x.date === d && x.target === f.target)).map(d => ({ date: d, note: f.note, target: f.target, by: KEFU.me.name }))));
   } catch (e){ toast(e.message); }
   b.disabled = false; b.textContent = "📅 登記停課";
 });
-/* 同一件事連續好幾天的，合成一列 */
+/* 連著的上課日合成一列（週末本來就沒課，不列）；原因不同的假日，5 天內才合在一起，寒假這種長假自己一列 */
 function closeGroups(list){
   const out = [];
-  list.slice().sort((a, b) => a.date < b.date ? -1 : 1).forEach(r => {
-    const g = out.find(x => x.target === r.target && x.note === r.note && x.by === r.by && (dayOf(r.date) - dayOf(x.dates.at(-1))) / 864e5 <= 4);
-    g ? g.dates.push(r.date) : out.push({ target: r.target, note: r.note, by: r.by, dates: [r.date] });
+  list.filter(r => dayOf(r.date).getDay() % 6).sort((a, b) => a.date < b.date ? -1 : 1).forEach(r => {
+    const near = x => { const d = dayOf(x.dates.at(-1)); do d.setDate(d.getDate() + 1); while (d.getDay() % 6 === 0); return iso(d) === r.date || x.dates.at(-1) === r.date; };
+    const g = out.find(x => x.target === r.target && x.by === r.by && x.notes.length === 1 && x.notes[0] === r.note && near(x));
+    g ? g.dates.push(r.date) : out.push({ target: r.target, notes: [r.note], by: r.by, dates: [r.date] });
   });
+  for (let i = 1; i < out.length; i++){
+    const b = out[i], d = dayOf(b.dates[0]); do d.setDate(d.getDate() - 1); while (d.getDay() % 6 === 0);
+    const a = out.find(x => x !== b && !x.target && !b.target && x.by === b.by && x.dates.at(-1) === iso(d));
+    if (a && a.dates.length + b.dates.length <= 5){ a.dates.push(...b.dates); a.notes = [...new Set([...a.notes, ...b.notes])]; out.splice(i--, 1); }
+  }
   return out;
 }
+/* 登記或取消成功後先改畫面，再到背景向後台要最新的 */
+let closeSeq = 0;
+function closeLocal(fn){ closeSeq++; LIVE.data.closed = fn(LIVE.data.closed); saveKeep(); drawPanes(); render(); load(); }
 const DEMO_CLOSED = [], DEMO_TASKS = [];
 if (DEMO){ const at = n => { const d = new Date(); d.setDate(d.getDate() + n); while (d.getDay() % 6 === 0) d.setDate(d.getDate() + 1); return iso(d); };
   DEMO_CLOSED.push({ date: at(5), note: "校慶補假", target: "光華", by: "示範專員" }); DEMO_TASKS.push({ due: at(2), item: "（示範）上個月出席、成績輸入核對", who: "專員", note: "" }, { due: at(8), item: "（示範）數學、國語表單回收截止", who: "", note: "" }); }
@@ -754,26 +769,40 @@ function drawPanes(){
   if (!D) return;
   const old = !D.tasks; $("#closeForm").hidden = old;
   groups = old ? [] : closeGroups(D.closed);
-  $("#cList").innerHTML = old ? box("打卡後台還是舊版，換上新的後台程式後就能使用。") : groups.map((g, i) => {
+  const row = (g, i) => {
     const a = g.dates[0], z = g.dates.at(-1), one = g.dates.length === 1;
-    return `<div class="li"><div class="d">${+a.slice(5, 7)}/${+a.slice(8)}<small>${one ? `週${WD[dayOf(a).getDay()]}` : `到 ${+z.slice(5, 7)}/${+z.slice(8)}`}</small></div><div class="m">${esc(g.target ? g.target + (SCH[g.target] ? "國小" : "") : "全部學校")}<small>${esc(g.note)}${g.by ? `・${esc(g.by)}登記` : ""}</small></div>${g.target || canAll() ? `<button class="cx" type="button" data-i="${i}">取消</button>` : ""}</div>`;
-  }).join("") || box("目前沒有登記停課");
+    return `<div class="li" data-i="${i}"><div class="d">${+a.slice(5, 7)}/${+a.slice(8)}<small>${one ? `週${WD[dayOf(a).getDay()]}` : `到 ${+z.slice(5, 7)}/${+z.slice(8)}`}</small></div><div class="m">${esc(g.target ? g.target + (SCH[g.target] ? "國小" : "") : "全部學校")}<small>${esc(g.notes.join("、"))}${g.by ? `・${esc(g.by)}登記` : ""}</small></div>${g.target || canAll() ? `<button class="cx" type="button">取消</button>` : ""}</div>`;
+  };
+  const one = groups.map((g, i) => g.target ? row(g, i) : "").join(""), all = groups.map((g, i) => g.target ? "" : row(g, i)).filter(Boolean), nx = groups.find(g => !g.target), wasOpen = !!$("#cAll[open]");
+  $("#cList").innerHTML = old ? box("打卡後台還是舊版，換上新的後台程式後就能使用。") : (one || box("各校目前沒有登記停課")) + (all.length ? `<details id="cAll"${wasOpen ? " open" : ""}><summary>🏫 全部學校的假日（${all.length} 筆）<small>最近：${+nx.dates[0].slice(5, 7)}/${+nx.dates[0].slice(8)} ${esc(nx.notes[0])}</small></summary><div class="rows">${all.join("")}</div></details>` : "");
   const T = D.tasks || [], left = d => Math.round((dayOf(d) - dayOf(iso(new Date()))) / 864e5);
   $("#tList").innerHTML = old ? box("打卡後台還是舊版，換上新的後台程式後就看得到。") : T.map(t => { const n = left(t.due);
     return `<div class="li"><div class="d ${n <= 2 ? "hot" : n <= 7 ? "soon2" : ""}">${+t.due.slice(5, 7)}/${+t.due.slice(8)}<small>${n <= 0 ? "今天" : `還有 ${n} 天`}</small></div><div class="m">${esc(t.item)}${t.who || t.note ? `<small>${esc([t.who, t.note].filter(Boolean).join("・"))}</small>` : ""}</div></div>`; }).join("") || box("🌤️ 兩個星期內沒有要到期的事");
   const hot = T.filter(t => left(t.due) <= 7).length; $("#taskN").hidden = !hot; $("#taskN").textContent = hot;
 }
 $("#cList").addEventListener("click", async e => {
-  const b = e.target.closest(".cx"); if (!b) return; const g = groups[+b.dataset.i];
-  const n = g.dates.length;
-  if (!confirm(`確定取消這筆停課嗎？\n${g.target || "全部學校"}・${mdw(g.dates[0])}${n > 1 ? `～${mdw(g.dates.at(-1))}（共 ${n} 天）` : ""}・${g.note}`)) return;
-  b.disabled = true;
-  try {
-    if (DEMO){ for (let i = DEMO_CLOSED.length; i--;) if (DEMO_CLOSED[i].target === g.target && g.dates.includes(DEMO_CLOSED[i].date)) DEMO_CLOSED.splice(i, 1); drawPanes(); }
-    else { await closeSend("closeDel", { dates: g.dates, target: g.target }); await load(); }
-    toast("已取消，那天恢復正常上課");
-  } catch (err){ b.disabled = false; toast(err.message); }
+  const li = e.target.closest(".li"); if (!li) return; const g = groups[+li.dataset.i], b = e.target.closest("button"); if (!b || !g) return;
+  const pan = li.nextElementSibling && li.nextElementSibling.classList.contains("dayPick") ? li.nextElementSibling : null;
+  if (pan) return pan.remove();
+  if (g.dates.length === 1){ if (confirm(`確定取消這筆停課嗎？\n${g.target || "全部學校"}・${mdw(g.dates[0])}・${g.notes[0]}`)) await closeCancel(g, g.dates, b); return; }
+  li.insertAdjacentHTML("afterend", `<div class="dayPick" data-i="${li.dataset.i}"><b>要取消哪幾天？</b><div class="picks">${g.dates.map(d => `<button type="button" class="chip pick" data-d="${d}" aria-pressed="false">${mdw(d)}</button>`).join("")}</div><div class="picks"><button type="button" class="chip" data-all>全選</button><button type="button" class="go-btn sm" data-ok disabled>取消選的日子</button></div></div>`);
 });
+$("#cList").addEventListener("click", async e => {
+  const p = e.target.closest(".dayPick"), b = e.target.closest("button"); if (!p || !b) return;
+  const days = [...p.querySelectorAll(".pick")], set = (x, v) => x.setAttribute("aria-pressed", v);
+  if (b.dataset.d) set(b, b.getAttribute("aria-pressed") !== "true");
+  else if (b.dataset.all != null){ const v = days.some(x => x.getAttribute("aria-pressed") !== "true"); days.forEach(x => set(x, v)); }
+  else return closeCancel(groups[+p.dataset.i], days.filter(x => x.getAttribute("aria-pressed") === "true").map(x => x.dataset.d), b);
+  const n = days.filter(x => x.getAttribute("aria-pressed") === "true").length, ok = p.querySelector("[data-ok]"); ok.disabled = !n; ok.textContent = n ? `取消這 ${n} 天` : "取消選的日子";
+});
+async function closeCancel(g, dates, b){
+  const keep = r => !(r.target === g.target && dates.includes(r.date)); b.disabled = true; b.textContent = "取消中…";
+  try {
+    if (DEMO){ const left = DEMO_CLOSED.filter(keep); DEMO_CLOSED.splice(0, Infinity, ...left); drawPanes(); }
+    else { await closeSend("closeDel", { dates, target: g.target }); closeLocal(a => a.filter(keep)); }
+    toast("已取消，恢復正常上課");
+  } catch (err){ b.disabled = false; b.textContent = "取消"; toast(err.message); }
+}
 
 /* ===================== 事件 ===================== */
 $("#chips").addEventListener("click", e => {
