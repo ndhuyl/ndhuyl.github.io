@@ -33,6 +33,13 @@ h1,h2,h3,p{margin:0}h1{font-size:28px;font-weight:900;color:#C9601B;line-height:
 .q::before{content:"?";width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font:800 14px/1 system-ui,sans-serif;background:var(--card);color:var(--cocoa);border:2px solid var(--cocoa)}
 #qTip{position:fixed;z-index:60;max-width:min(290px,calc(100vw - 24px));background:var(--card);color:var(--cocoa);border:2px solid var(--cocoa);border-radius:12px;padding:10px 14px;font-size:14px;font-weight:600;line-height:1.6;box-shadow:0 4px 0 rgba(0,0,0,.2)}
 
+/* 【全站按鈕規則】
+   1. 要「送出／執行」的主要按鈕：不撐滿整排，縮小置中、圓角、有亮邊和立體陰影，前面加圖示
+   2. 「已選取」的顏色，不能和主要按鈕同色（這頁：綠或咖啡＝已選取、橘＝送出）
+   3. 次要按鈕（取消、查詢）：同樣縮小，但用底色淡的樣式，不搶主要按鈕 */
+.phone .btn,.bp2 .btn.btn,#send{display:block;width:fit-content!important;min-width:220px;max-width:100%;margin-left:auto;margin-right:auto;padding-left:28px;padding-right:28px;border-radius:14px}
+.btn.go{border-color:#fff;outline:2px solid var(--cocoa);box-shadow:0 5px 0 2px var(--cocoa)}.btn.go:active{box-shadow:0 2px 0 2px var(--cocoa)}.btn.go:focus-visible{outline:3px solid #5B9BD5}
+#send{min-height:54px;font-size:18px;margin-top:20px;margin-bottom:10px}
 /* 進度條 */
 .pgb{margin:0 0 16px}.pgb p{display:flex;justify-content:space-between;gap:12px;font-size:15px;font-weight:800;margin-bottom:5px}
 .pgb i{display:block;height:14px;border:2px solid var(--cocoa);border-radius:99px;background:#fff;overflow:hidden}.pgb u{display:block;height:100%;background:var(--g);transition:width .5s cubic-bezier(.2,.8,.2,1)}
@@ -159,7 +166,7 @@ details.box summary{min-height:0;line-height:1.45;list-style:none;font-weight:40
 .mn{flex:none}.m-g{fill:#4CAF6A}.m-y{fill:#F2B33D}.m-r{fill:#D9534F}.m-n{fill:#CFC6BA}.m-b{fill:#5B9BD5}.m-p{fill:#9A63BD}
 .pp{display:flex;flex-wrap:wrap;gap:5px}.kv{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:15px;margin-top:8px}.kv span{display:inline-flex;align-items:center;gap:5px}.kv b{font-size:20px;font-variant-numeric:tabular-nums}
 .vz{padding:12px 14px 14px;border-top:2px solid var(--line);background:var(--card)}.bt{display:flex;align-items:center;gap:10px;margin-top:12px;font-size:14px;line-height:1.5}.bt>b{font-size:34px;font-weight:900;line-height:1}.bt em{font-style:normal;font-weight:800;background:var(--r-bg);color:var(--r-t);border-radius:7px;padding:1px 8px;margin-right:6px}.bt .v{background:var(--g-bg);color:var(--g-t)}
-details.tk{margin-top:0}details.tk summary{list-style:none;line-height:1.5;min-height:0;font-weight:400}details.tk summary::-webkit-details-marker{display:none}details.tk summary::after{content:"點開修改名單";display:block;text-align:center;font-weight:800;color:var(--b-t);background:var(--b-bg);padding:10px}details.tk[open] summary::after{content:"收起名單"}.ins{padding:0 14px 14px}
+details.tk{margin-top:0}details.tk summary{list-style:none;line-height:1.5;min-height:0;font-weight:400}details.tk summary::-webkit-details-marker{display:none}details.tk summary::after{content:"✎ 修改名單";display:block;text-align:center;font-weight:800;color:var(--b-t);background:#fff;border:2px solid var(--b-t);border-radius:12px;width:fit-content;margin:4px auto 14px;padding:8px 22px;box-shadow:0 3px 0 var(--b-t)}details.tk[open] summary::after{content:"收起名單"}.ins{padding:0 14px 14px}
 .av{display:flex;gap:10px;align-items:center}.tg button{display:inline-flex;align-items:center;gap:6px}
 .pick{display:flex;gap:8px;overflow-x:auto;padding:4px 4px 12px}.pick button{flex:none;display:grid;justify-items:center;gap:4px;width:72px;border:2px solid var(--line);background:#fff;border-radius:14px;padding:8px 4px;font-weight:900;font-size:17px;line-height:1.2}.pick .ico{width:36px;height:36px;border-radius:10px}.pick small{font-size:13px;font-weight:700;color:var(--ink2)}.pick button[aria-pressed=true]{border-color:var(--cocoa);background:var(--y-bg);box-shadow:0 3px 0 var(--cocoa)}
 .cd{display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px 16px;align-items:center;background:var(--y-bg);color:var(--y-t);padding:10px 16px;font-weight:700}.cd b{font-size:28px;letter-spacing:.1em;line-height:1.1;font-variant-numeric:tabular-nums;vertical-align:-3px}
@@ -217,7 +224,7 @@ dialog::backdrop{background:rgba(58,42,34,.55)}dialog h2{font-size:22px;color:va
 </div></section>
 </div>
 
-<dialog id="remind" aria-labelledby="rT"><div class="bp1"><b id="rT"></b><svg width="64" height="44" viewBox="0 0 64 44" aria-hidden="true"><path d="M2 22 62 2 44 42 28 30Z" fill="#fff"/><path d="M62 2 28 30 26 42 34 34" fill="#F4C9A0"/></svg></div><div class="bp2"><div class="d" id="rD"></div><div class="n" id="rN"></div><div id="rP"></div><p class="m">現場掃 QR Code 就能簽到，期待和你一起出發。</p><button type="button" class="btn go" id="rOk">我知道了</button></div></dialog>
+<dialog id="remind" aria-labelledby="rT"><div class="bp1"><b id="rT"></b><svg width="64" height="44" viewBox="0 0 64 44" aria-hidden="true"><path d="M2 22 62 2 44 42 28 30Z" fill="#fff"/><path d="M62 2 28 30 26 42 34 34" fill="#F4C9A0"/></svg></div><div class="bp2"><div class="d" id="rD"></div><div class="n" id="rN"></div><div id="rP"></div><p class="m">現場掃 QR Code 就能簽到，期待和你一起出發。</p><button type="button" class="btn go" id="rOk">✓ 我知道了</button></div></dialog>
 
 <style>
 .f2{display:grid;grid-template-columns:1fr 1fr;gap:12px}.f2 label{font-size:14px;font-weight:700}.f2 .w{grid-column:1/-1}@media(max-width:480px){.f2{grid-template-columns:1fr}}
@@ -237,8 +244,8 @@ dialog::backdrop{background:rgba(58,42,34,.55)}dialog h2{font-size:22px;color:va
   <label>開始時間<input id="f-s" type="time" required></label><label>結束時間<input id="f-e" type="time" required></label>
   <div class="w"><b style="font-size:14px">誰必須參加（可複選）</b><div class="tg" id="f-need"></div></div>
   <label class="w ck"><input type="checkbox" id="f-ci"> 這堂課之前要報到（沒勾選就沿用上一堂的簽到）</label>
-</div><p class="err" id="sdE"></p><div class="dl"><button type="button" class="btn" id="sDel" style="margin-right:auto">刪除這堂</button><button type="button" class="btn" data-x>取消</button><button class="btn go">儲存</button></div></form></dialog>
-<dialog id="cpDlg"><h2>複製成新的梯次</h2><form id="cpForm"><div class="f2"><label class="w">新梯次名稱<input id="cp-name" required maxlength="20"></label><label class="w">第一天的日期<input id="cp-date" type="date" required></label></div><p class="hint" style="margin-top:10px">課名、時間、講師和參加對象會照抄，日期依照間隔往後推。名單回報和簽到會重新開始。</p><div class="dl"><button type="button" class="btn" data-x>取消</button><button class="btn go">建立</button></div></form></dialog>
+</div><p class="err" id="sdE"></p><div class="dl"><button type="button" class="btn" id="sDel" style="margin-right:auto">刪除這堂</button><button type="button" class="btn" data-x>取消</button><button class="btn go">✓ 儲存</button></div></form></dialog>
+<dialog id="cpDlg"><h2>複製成新的梯次</h2><form id="cpForm"><div class="f2"><label class="w">新梯次名稱<input id="cp-name" required maxlength="20"></label><label class="w">第一天的日期<input id="cp-date" type="date" required></label></div><p class="hint" style="margin-top:10px">課名、時間、講師和參加對象會照抄，日期依照間隔往後推。名單回報和簽到會重新開始。</p><div class="dl"><button type="button" class="btn" data-x>取消</button><button class="btn go">✓ 建立</button></div></form></dialog>
 <style>.ck{display:flex!important;gap:10px;align-items:center;min-height:44px}.ck input{width:22px;height:22px;min-height:0;flex:none;accent-color:var(--brick)}</style>
 
 
@@ -247,7 +254,7 @@ dialog::backdrop{background:rgba(58,42,34,.55)}dialog h2{font-size:22px;color:va
   <div class="tools"><label>分成幾組<input id="gN" type="number" min="2" max="12" value="7"></label><button type="button" class="btn" id="gRand">隨機分組</button></div>
   <details><summary>從 Excel 貼上名單</summary><textarea id="gPaste" rows="4" placeholder="姓名　組別　座位（每人一行，從 Excel 複製三欄貼上）"></textarea><button type="button" class="btn" id="gApply" style="margin-top:8px">套用貼上的名單</button></details>
   <p class="err" id="gErr"></p><div class="gl" id="gList"></div></div>
-  <div class="dl"><button type="button" class="btn" data-x>取消</button><button type="button" class="btn go" id="gSave">儲存</button></div></dialog>
+  <div class="dl"><button type="button" class="btn" data-x>取消</button><button type="button" class="btn go" id="gSave">✓ 儲存</button></div></dialog>
 <div class="toast" id="toast" role="status"></div>
 
 <script>
@@ -392,17 +399,17 @@ function teacher(){
   if(!g){const n=nextG()[0];b.innerHTML=`<h2>現在沒有開放簽到</h2><p class="meta">${n?`下一場 ${hm(n.rep-20)} 開始可以簽到`:'目前沒有安排培訓。'}</p>${n?pass(n):''}${U.me!=null?back:''}`;if(U.me!=null)$('#bk').onclick=home2;return}
   const head=`<div style="margin-bottom:18px">${pass(g)}</div>`;
   if(U.step==='ts'){if(inAt(g,U.me)!=null)return sign(g,U.me);
-    b.innerHTML=step(1,'確認課程')+head+`<div class="soft" style="margin:0;background:var(--g-bg);color:var(--g-t)">簽到的老師：${esc(T[U.me].name)}</div><button type="button" class="btn go" id="op">開始簽到</button><p class="hint" style="margin-top:12px">第一次使用時，手機會詢問能不能使用相機，請按「允許」。</p>${back}`;
+    b.innerHTML=step(1,'確認課程')+head+`<div class="soft" style="margin:0;background:var(--g-bg);color:var(--g-t)">簽到的老師：${esc(T[U.me].name)}</div><button type="button" class="btn go" id="op">✓ 開始簽到</button><p class="hint" style="margin-top:12px">第一次使用時，手機會詢問能不能使用相機，請按「允許」。</p>${back}`;
     $('#op').onclick=()=>{U.step='scan';teacher()};$('#bk').onclick=home2;return}
   if(U.step==='scan'){b.innerHTML=step(2,'掃 QR Code')+`<h2>對準入口的 QR Code</h2><div class="cam"><video id="vd" playsinline muted></video><div class="box9"></div></div><p id="cm" role="status" style="text-align:center;font-weight:700;margin-top:12px">正在打開鏡頭…</p><button type="button" class="btn sm" id="nc">鏡頭打不開？改輸入簽到碼</button>${back}`;
     $('#tTip').innerHTML='<button type="button" class="btn" id="fk">手邊沒有 QR Code？假裝掃到</button>';$('#fk').onclick=()=>sign(g,U.me);
     $('#nc').onclick=()=>{U.step='code';teacher()};$('#bk').onclick=home2;startCam($('#vd'),$('#cm'),()=>sign(g,U.me));return}
-  if(U.step==='code'){b.innerHTML=(U.me!=null?step(2,'輸入簽到碼'):step(1,'輸入簽到碼'))+head+`<form id="cf"><label for="code"><b>請輸入現場的簽到碼</b></label><input id="code" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="0000"><p class="err" id="cE"></p><button class="btn go">下一步</button></form>`;
+  if(U.step==='code'){b.innerHTML=(U.me!=null?step(2,'輸入簽到碼'):step(1,'輸入簽到碼'))+head+`<form id="cf"><label for="code"><b>請輸入現場的簽到碼</b></label><input id="code" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="0000"><p class="err" id="cE"></p><button class="btn go">下一步 →</button></form>`;
     $('#tTip').textContent=`預覽用的簽到碼是 ${code(g.date)}`;
     $('#cf').onsubmit=e=>{e.preventDefault();if($('#code').value.trim()===code(g.date)){if(U.me!=null)return sign(g,U.me);U.step='name';teacher()}else $('#cE').textContent='簽到碼不太對，請再看一次入口的公告。'};return}
   if(U.step==='name'){b.innerHTML=step(2,'找到你的名字')+head+`<label for="q"><b>找到你的名字</b></label><input id="q" placeholder="輸入姓名或班級" value="${esc(U.q)}"><div class="names" id="nl"></div><button type="button" class="btn go" id="sg"></button>`;
     const nl=()=>{const l=T.filter(t=>!U.q||(t.name+t.cls.join()).includes(U.q));$('#nl').innerHTML=l.map(t=>`<button type="button" data-i="${t.id}" aria-pressed="${U.pick===t.id}">${esc(t.name)}<small>${esc(t.cls.join('、'))}</small></button>`).join('')||'<p style="grid-column:1/-1">找不到這個名字，請找現場同仁協助。</p>';
-      $('#sg').disabled=U.pick==null;$('#sg').textContent=U.pick==null?'請先點選名字':`我是${T[U.pick].name}，簽到`};
+      $('#sg').disabled=U.pick==null;$('#sg').textContent=U.pick==null?'請先點選名字':`✓ 我是${T[U.pick].name}，簽到`};
     nl();$('#q').oninput=e=>{U.q=e.target.value.trim();nl()};$('#nl').onclick=e=>{const x=e.target.closest('button');if(x){U.pick=+x.dataset.i;const y=$('#nl').scrollTop;nl();$('#nl').scrollTop=y}};
     $('#sg').onclick=()=>sign(g,U.pick);return}
   const t=T[U.pick],m=inAt(g,t.id);if(m==null){U.step=U.me!=null?'ts':'name';return teacher()}
@@ -468,7 +475,7 @@ function rep(){
       return`<details class="tk" data-g="${g.id}" ${openG===g.id?'open':''}><summary>${pass(g)}${viz(g,n)}</summary><div class="ins">
       ${mu.length?'<p class="lab">必須參加</p>':''}${mu.map(t=>{const r=R(g,t.id),z=r.s==='leave'?'leave':r.h||'go';return`<div class="rr"><div class="av">${man(z==='leave'?'b':'g',26)}<div><b>${esc(t.name)}</b><small>${t.new?'新任':'續任'}，${t.sub}</small></div></div><div class="seg">${[['go','出席'],...(g.full?[['am','只上午'],['pm','只下午']]:[]),['leave','請假']].map(([a,w])=>`<button type="button" ${dis} class="${a==='leave'?'lv':''}" data-r="${a}" data-i="${t.id}" aria-pressed="${z===a}">${w}</button>`).join('')}</div>${z==='leave'?`<input ${dis} data-y="${t.id}" aria-label="${esc(t.name)}的請假原因" placeholder="請假原因（只有專員、督導和執秘看得到）" value="${esc(r.why||'')}">`:''}</div>`}).join('')}
       ${fr.length?`<p class="lab">可自由參加，要來的請點選（增能）</p><div class="tg">${fr.map(t=>`<button type="button" ${dis} data-z="${t.id}" aria-pressed="${R(g,t.id).s==='zn'}">${man(R(g,t.id).s==='zn'?'p':'n',16)}${esc(t.name)}</button>`).join('')}</div>`:''}</div></details>`}).join('')}
-    ${can?`<button type="button" class="btn go" id="send" style="width:100%">${at?'送出更新':'送出回報'}</button>`:''}`;
+    ${can?`<button type="button" class="btn go" id="send" style="width:100%">✓ ${at?'送出更新':'送出回報'}</button>`:''}`;
     $$('#u-rep details').forEach(d=>d.ontoggle=()=>{if(d.open)openG=d.dataset.g;else if(openG===d.dataset.g)openG=''});
     if(can)$('#send').onclick=()=>{S.log.unshift({p:p.id,d:S.day,w:meN(),t:at?`更新${v}團隊的名單回報`:`送出${v}團隊的名單回報`});if(!at)p.sub[v]=S.day;toast(at?'已更新，督導會看到異動紀錄':'已送出，謝謝你！');staff()};
   }
@@ -498,7 +505,7 @@ function rec(){const l=mine(S.view).map(t=>({t,z:znList(t)})).sort((a,b)=>b.z.le
 $('#u-rec').onclick=e=>{const b=e.target.closest('[data-k]');if(b){S.view=b.dataset.k;staff()}};
 /* 課表 */
 function planV(){const l=S.C.filter(c=>c.p===S.prog).sort((a,b)=>a.date.localeCompare(b.date)||a.s-b.s),p=P();
-  $('#u-plan').innerHTML=`${boss()?'<div class="acts"><button type="button" class="btn go" id="newC">新增課程</button><button type="button" class="btn" id="cpP">複製成新的梯次</button></div>':'<p class="note">課表由督導和執秘維護。</p>'}${[...new Set(l.map(c=>c.date))].map(d=>`<div class="tk">${pass({date:d},{cs:l.filter(c=>c.date===d),by:1,x:c=>`<span class="who">${esc(c.need.includes('新任')&&c.need.includes('續任')?'所有大學生老師':c.need.join('、')||'自由參加')}</span><span>${c.ci!=null?hm(c.ci)+' 報到':'不另外報到'}</span>`+(boss()?`<button type="button" class="ebt" data-c="${c.id}" aria-label="修改 ${esc(c.name)}">修改</button>`:'')})}</div>`).join('')}
+  $('#u-plan').innerHTML=`${boss()?'<div class="acts"><button type="button" class="btn go" id="newC">＋ 新增課程</button><button type="button" class="btn" id="cpP">複製成新的梯次</button></div>':'<p class="note">課表由督導和執秘維護。</p>'}${[...new Set(l.map(c=>c.date))].map(d=>`<div class="tk">${pass({date:d},{cs:l.filter(c=>c.date===d),by:1,x:c=>`<span class="who">${esc(c.need.includes('新任')&&c.need.includes('續任')?'所有大學生老師':c.need.join('、')||'自由參加')}</span><span>${c.ci!=null?hm(c.ci)+' 報到':'不另外報到'}</span>`+(boss()?`<button type="button" class="ebt" data-c="${c.id}" aria-label="修改 ${esc(c.name)}">修改</button>`:'')})}</div>`).join('')}
   <div class="day">專員團隊時間的教室</div><div class="box f2">${TEAM.map(k=>boss()?`<label><span class="ico k-team sm">${sv(I.team,18)}</span> ${k}<input id="rm-${TEAM.indexOf(k)}" data-t="${k}" value="${esc(p.team[k]||'')}" placeholder="還沒安排"></label>`:`<div><b>${k}</b>　${esc(p.team[k]||'還沒安排')}</div>`).join('')}</div>`;
   if(boss()){$('#newC').onclick=()=>openS(null);$('#cpP').onclick=()=>{$('#cp-name').value='1152 期初培訓';$('#cp-date').value='2027-02-20';$('#cpDlg').showModal()}}}
 $('#u-plan').onclick=e=>{const c=e.target.closest('[data-c]');if(c)openS(S.C.find(x=>x.id===c.dataset.c))};

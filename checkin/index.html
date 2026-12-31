@@ -139,6 +139,15 @@ input:focus,select:focus,textarea:focus{outline:3px solid var(--accent); outline
   #v-clock:not(:has(#outForm:not([hidden]))) .punch{position:fixed;left:0;right:0;bottom:0;z-index:15;background:#0f1524;border-top:4px solid var(--line);padding:12px 12px calc(12px + env(safe-area-inset-bottom))}
   #v-clock:not([hidden]){padding-bottom:140px}
 }
+/* 【全站按鈕規則】
+   1. 要「送出／執行」的主要按鈕：不撐滿整排，縮小置中、圓角、有亮邊和立體陰影，前面加圖示
+   2. 「已選取」的顏色，不能和主要按鈕同色（這頁：黃＝已選取、綠＝送出、藍＝前往別的地方）
+   3. 次要按鈕（取消、查詢）：同樣縮小，但用底色淡的樣式，不搶主要按鈕 */
+.btn.cta{width:fit-content;min-width:210px;max-width:100%;margin:22px auto 8px;padding:12px 30px;font-size:19px;border-radius:14px;border-color:#eaf7e6;box-shadow:0 5px 0 #3f7d45}
+.btn.cta:active{box-shadow:none}
+.btn.cta.blue{border-color:#e3f5ff;box-shadow:0 5px 0 #1f7fab}.btn.cta.blue:active{box-shadow:none}
+.btn.ghost.sm{width:fit-content;min-width:150px;max-width:100%;margin:10px auto 8px;padding:8px 22px;border-radius:12px;border-color:#7f90ba}
+.btn.big{border-radius:14px}.btn.big.blue{border-color:#e3f5ff;box-shadow:0 5px 0 #1f7fab}.btn.big.green{border-color:#eaf7e6;box-shadow:0 5px 0 #3f7d45}.btn.big:active{box-shadow:none}
 /* 進度條 */
 .prog{margin:0 0 14px;font-size:14px;font-weight:800}
 .prog i{display:block;height:14px;margin-top:4px;background:#0f1524;border:3px solid var(--line)}
@@ -269,7 +278,7 @@ if (!window.KEFU_USER) document.documentElement.classList.add("locked");
       <img id="photoPrev" class="photo-prev" alt="照片預覽" hidden>
 
       <div class="notice bad" id="outMsg"></div>
-      <button class="btn green" type="submit" style="margin-top:12px">確認簽退</button>
+      <button class="btn green cta" type="submit">✓ 確認簽退</button>
       <button class="btn ghost sm" type="button" id="outCancel">先不要</button>
     </form>
   </section>
@@ -297,7 +306,7 @@ if (!window.KEFU_USER) document.documentElement.classList.add("locked");
       </label>
       <label class="field"><span>補充說明</span><textarea id="m-note" placeholder="選「其他」時請寫一下原因"></textarea></label>
       <div class="notice bad" id="mMsg"></div>
-      <button class="btn" type="submit">送出補打卡</button>
+      <button class="btn green cta" type="submit">✓ 送出補打卡</button>
     </form>
   </section>
 
@@ -313,9 +322,8 @@ if (!window.KEFU_USER) document.documentElement.classList.add("locked");
         <label class="field"><span>結束 <em>*</em></span><input type="time" id="g-end" value="13:10"></label>
       </div>
       <div class="status-line" id="g-total">本學期會議時數：選擇名字後顯示</div>
-      <p class="muted">導師會議與團隊月會按基本工資時薪計算，期末統一核發。</p>
       <div class="notice bad" id="gMsg"></div>
-      <button class="btn" type="submit">會議簽到</button>
+      <button class="btn green cta" type="submit">✓ 會議簽到</button>
     </form>
   </section>
 
@@ -342,8 +350,8 @@ if (!window.KEFU_USER) document.documentElement.classList.add("locked");
 
       <div class="notice" id="lNotice"></div>
       <div class="notice bad" id="lMsg"></div>
-      <button class="btn" type="submit">送出請假單</button>
-      <p class="muted">代課核准後，該堂鐘點費與油資會轉計給代課老師。</p>
+      <button class="btn green cta" type="submit">✓ 送出請假單</button>
+      <p class="muted" style="text-align:center">代課核准後，該堂鐘點費與油資會轉計給代課老師。</p>
     </form>
   </section>
 
@@ -355,7 +363,7 @@ if (!window.KEFU_USER) document.documentElement.classList.add("locked");
         <label class="field"><span>櫃位</span><select id="t-slot"></select></label>
         <label class="field"><span>格位編號</span><input id="t-no" inputmode="numeric" placeholder="例如 4"></label>
       </div>
-      <button class="btn ghost sm" type="button" id="t-check">查詢這一格</button>
+      <button class="btn ghost sm" type="button" id="t-check">🔍 查詢這一格</button>
       <div id="t-status"></div>
     </div>
 
@@ -365,7 +373,7 @@ if (!window.KEFU_USER) document.documentElement.classList.add("locked");
       <label class="field"><span>物品名稱 <em>*</em></span><input id="b-item" placeholder="例如：分數磁鐵組"></label>
       <div class="loan">應還日：<b id="b-due">—</b><br><span class="muted">逾期每日 5 元</span></div>
       <div class="notice bad" id="bMsg"></div>
-      <button class="btn purple" type="submit">確認借出</button>
+      <button class="btn green cta" type="submit">✓ 確認借出</button>
     </form>
 
     <form class="card" id="returnForm" hidden novalidate>
@@ -377,7 +385,7 @@ if (!window.KEFU_USER) document.documentElement.classList.add("locked");
       </label>
       <label class="field"><span>備註</span><input id="r-note" placeholder="缺件或損壞請說明"></label>
       <div class="notice bad" id="rMsg"></div>
-      <button class="btn green" type="submit">確認歸還</button>
+      <button class="btn green cta" type="submit">✓ 確認歸還</button>
     </form>
   </section>
 
@@ -390,7 +398,7 @@ if (!window.KEFU_USER) document.documentElement.classList.add("locked");
       <ul id="d-list"></ul>
     </div>
     <div class="journal-bar">
-      <a class="btn blue" href="https://ndhuyl.github.io/kefu/">前往課輔紀錄系統填寫今日紀錄 →</a>
+      <a class="btn blue cta" href="https://ndhuyl.github.io/kefu/">前往課輔紀錄系統填寫今日紀錄 →</a>
     </div>
   </section>
 </main>
