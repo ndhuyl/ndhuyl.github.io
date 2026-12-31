@@ -281,6 +281,7 @@ if (!window.KEFU_USER) document.documentElement.classList.add("locked");
     <div class="card">
       <h2>現場簽到／簽退</h2>
       <div data-picker="c"></div>
+      <div class="notice" id="c-closed" role="status" hidden style="margin:0 0 10px"></div>
       <div class="status-line" id="c-today">今天還沒有打卡紀錄</div>
       <div class="grid2 punch">
         <button class="btn blue big" id="btnIn" type="button">簽到<small>上課前</small></button>
@@ -386,7 +387,7 @@ if (!window.KEFU_USER) document.documentElement.classList.add("locked");
     </div>
   </section>
 </main>
-<p class="ver" style="text-align:center;font-size:13px;margin:10px 0 18px;opacity:.75">東華航空啟航站 v0.9・12/31 更新</p>
+<p class="ver" style="text-align:center;font-size:13px;margin:10px 0 18px;opacity:.75">東華航空啟航站 v0.95・12/31 更新</p>
 <div class="toast" id="toast" role="status"></div>
 
 
@@ -793,10 +794,16 @@ function prefillClass(){
   });
   drawProg("m"); drawProg("l");
 }
+function showClosed(list){                                        // 自己的班兩星期內停課：同一件事合成一句
+  const g = {}; list.forEach(x => { const k = x.cls + "|" + x.note; (g[k] ||= { cls: x.cls, note: x.note, d: [] }).d.push(x.date); });
+  const t = s => `${+s.slice(5, 7)}/${+s.slice(8, 10)}（${"日一二三四五六"[new Date(s + "T00:00:00").getDay()]}）`;
+  $("#c-closed").innerHTML = Object.values(g).map(x => `📅 ${esc(x.cls)} ${x.d.length > 2 ? `${t(x.d[0])}～${t(x.d[x.d.length - 1])}` : x.d.map(t).join("、")} 停課：${esc(x.note)}`).join("<br>");
+  $("#c-closed").hidden = !list.length;
+}
 async function loadMine(){                                        // 每次打開問一次；沒網路時用上次問到的
   if (!myName || DEMO) return;
   let r = null; try { r = await send({ action: "myClass" }); } catch {}
-  if (r && r.ok && typeof r.classes === "string"){ store.set(mineKey(), r.classes); prefillClass(); }
+  if (r && r.ok && typeof r.classes === "string"){ store.set(mineKey(), r.classes); prefillClass(); showClosed(r.closed || []); }
 }
 ["#m-date", "#l-date"].forEach(s => $(s).addEventListener("change", prefillClass));
 function clockCheck(msgEl){

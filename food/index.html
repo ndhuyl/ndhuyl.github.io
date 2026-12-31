@@ -35,13 +35,30 @@ h1{margin:0;font-size:26px;color:var(--orange);letter-spacing:.08em;
   repeating-linear-gradient(90deg,#ef476f 0 14px,#ffd166 14px 28px,#4fc3f7 28px 42px,#9ff5cf 42px 56px)}
 .box{background:var(--cream);border:4px solid var(--cocoa);box-shadow:inset 0 0 0 3px #fffdf6,inset 0 0 0 6px var(--apricot),inset 0 0 0 8px var(--cocoa),0 6px 0 var(--cocoa);padding:20px}
 .grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:20px;align-items:start}
-.wheelwrap{position:relative;max-width:440px;margin:0 auto}
-#wheel{width:100%;height:auto;display:block;image-rendering:auto}
-.pointer{position:absolute;top:-6px;left:50%;transform:translateX(-50%);width:0;height:0;border-left:16px solid transparent;border-right:16px solid transparent;border-top:30px solid var(--brick);filter:drop-shadow(0 3px 0 var(--cocoa));z-index:2}
-.hub{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:23%;aspect-ratio:1;border-radius:50%;border:4px solid var(--cocoa);
-  background:linear-gradient(#ffad62,#ee7f2d);color:#fff;font:inherit;font-weight:900;font-size:clamp(15px,3.6vw,20px);text-shadow:2px 2px 0 #b45318;cursor:pointer;box-shadow:inset 0 -4px 0 #c9621f,0 4px 0 var(--cocoa)}
-.hub:active{transform:translate(-50%,-47%)}
-.hub:disabled{cursor:wait;filter:saturate(.6)}
+.slot-m{position:relative;max-width:460px;margin:0 auto;padding-right:52px}
+.cab{border:4px solid var(--cocoa);border-radius:22px 22px 10px 10px;background:linear-gradient(90deg,#ef8a72 0 10px,#d2573f 10px calc(100% - 10px),#a8322a calc(100% - 10px));box-shadow:0 6px 0 var(--cocoa);padding:14px 18px 18px}
+.mar{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#5b3424;border:3px solid #ffd166;border-radius:12px;padding:8px 12px;color:#ffe7b0;font-weight:900;font-size:19px;letter-spacing:.12em;margin-bottom:12px}
+.mar i{width:10px;height:10px;border-radius:50%;background:#ffd166;box-shadow:0 0 0 2px #8d5a2b}.mar i:nth-of-type(even){background:#fff7ea}
+.slot-m.on .mar i,.slot-m.win .mar i{animation:bulb .4s steps(2) infinite}.slot-m .mar i:nth-of-type(even){animation-delay:.2s!important}@keyframes bulb{50%{background:#ef476f}}
+.reels{position:relative;display:grid;grid-template-columns:72px minmax(0,1fr) 74px;gap:6px;background:#5b3424;border:3px solid #ffd166;border-radius:8px;padding:6px}
+.reel{height:96px;overflow:hidden;border-radius:4px;background:linear-gradient(#d9c9ae,#fffdf6 26%,#fffdf6 74%,#d9c9ae)}
+.strip{will-change:transform}
+.cell{height:96px;display:grid;place-items:center;text-align:center;padding:0 6px;font-weight:900;font-size:21px;line-height:1.3;color:var(--cocoa);overflow:hidden}
+.cell.sm{font-size:15px;padding:0 2px}.cell canvas{width:56px;height:56px;image-rendering:pixelated}
+.cell.long{font-size:16px}
+.slot-m.win .reels{box-shadow:0 0 0 4px #ffe58a}
+.pull{display:block;margin:16px auto 0;min-height:54px;padding:8px 34px;border:3px solid var(--cocoa);border-radius:14px;background:linear-gradient(#ffe08a,#f2b33d);color:var(--cocoa);font:inherit;font-size:19px;font-weight:900;cursor:pointer;box-shadow:inset 0 -4px 0 #c98a1e,0 5px 0 var(--cocoa)}
+.pull:active{transform:translateY(3px)}.pull:disabled{cursor:wait;filter:saturate(.55)}
+.lever{position:absolute;right:0;top:56px;width:56px;height:150px;border:0;background:none;padding:0;cursor:pointer}
+.lever::before{content:"";position:absolute;left:0;bottom:14px;width:22px;height:46px;background:#f2b33d;border:4px solid var(--cocoa);border-left:0;border-radius:0 8px 8px 0}
+.arm{position:absolute;left:21px;bottom:32px;width:12px;height:92px;background:linear-gradient(90deg,#fff 0 3px,#b8c4cc 3px);border:3px solid var(--cocoa);border-radius:4px;transform-origin:50% 100%;transition:transform .35s cubic-bezier(.3,1.5,.5,1)}
+.arm::after{content:"";position:absolute;left:50%;top:-22px;width:26px;height:26px;margin-left:-16px;border-radius:50%;background:radial-gradient(circle at 34% 30%,#ffc2b5 0 4px,#ef476f 5px);border:3px solid var(--cocoa)}
+.lever.down .arm{transform:scaleY(-.55);transition:transform .18s ease-in}
+.lever:disabled{cursor:wait}
+details.box summary{cursor:pointer;font-weight:800;min-height:44px;display:flex;align-items:center;gap:8px}details.box summary::before{content:"▸";color:var(--brick)}details.box[open] summary::before{content:"▾"}
+@media (max-width:560px){.box.grid{padding:16px 14px}.slot-m{padding-right:38px}.cab{padding:10px 10px 14px}.reels{grid-template-columns:50px minmax(0,1fr) 46px;gap:4px;padding:4px}
+.cell{font-size:18px;padding:0 3px}.cell.sm{font-size:14px}.cell.long{font-size:14px}.cell canvas{width:42px;height:42px}.lever{width:42px}.lever::before{width:14px}.arm{left:13px;width:11px}.mar{font-size:17px}}
+@media (prefers-reduced-motion:reduce){.arm,.mar i{transition:none!important;animation:none!important}}
 
 /* 麵包屑導覽：告訴你現在在哪一層 */
 .bc{display:flex;flex-wrap:wrap;align-items:center;gap:0 6px;font-size:14px;line-height:1.4;color:var(--muted);margin-bottom:6px}
@@ -81,15 +98,18 @@ select{width:100%;font:inherit;font-size:16px;padding:9px 10px;border:3px solid 
     <a class="home" href="../">← 回首頁</a>
     <h1>行動餐車區・今天吃什麼？</h1>
   </header>
-  <p class="sub">下課肚子餓了嗎？選一下你今天從哪間合作國小下課，轉盤會從附近的店家裡幫你抽一間 🍔</p>
+  <p class="sub">下課肚子餓了嗎？選一下你今天從哪間合作國小下課，拉一下拉霸機，幫你選附近的一間店 🍔</p>
   <div class="flags" aria-hidden="true"></div>
 
   <div class="box grid">
     <div>
-      <div class="wheelwrap">
-        <div class="pointer" aria-hidden="true"></div>
-        <canvas id="wheel" width="880" height="880" aria-label="食物轉盤"></canvas>
-        <button class="hub" id="spin" type="button">轉！</button>
+      <div class="slot-m" id="machine">
+        <div class="cab">
+          <div class="mar"><i></i><i></i><span>今天吃什麼</span><i></i><i></i></div>
+          <div class="reels" aria-hidden="true"><div class="reel"><div class="strip"></div></div><div class="reel"><div class="strip"></div></div><div class="reel"><div class="strip"></div></div></div>
+          <button class="pull" id="spin" type="button">🎰 拉一下！</button>
+        </div>
+        <button class="lever" id="lever" type="button" aria-label="拉下拉桿"><span class="arm"></span></button>
       </div>
     </div>
     <div>
@@ -97,27 +117,26 @@ select{width:100%;font:inherit;font-size:16px;padding:9px 10px;border:3px solid 
       <select id="school"></select>
       <div class="opts" id="kinds" role="group" aria-label="想吃的種類"></div>
       <div class="row">
-        <button class="btn ghost" type="button" id="shuffle">🔄 換一批店家</button>
         <button class="btn ghost" type="button" id="refresh">📡 抓最新店家</button>
       </div>
       <p class="info" id="info"></p>
       <div class="result" id="result" aria-live="polite">
         <div class="k">今天吃這間！</div>
-        <div class="name" id="rName">按轉盤中間的「轉！」</div>
-        <div class="meta" id="rMeta">轉盤上是離學校最近的店家，每次會換一批</div>
+        <div class="name" id="rName">拉下拉桿試試看</div>
+        <div class="meta" id="rMeta">離學校近的店家，比較容易抽到</div>
         <a id="rMap" href="#" target="_blank" rel="noopener" hidden>📍 在 Google 地圖打開</a>
       </div>
     </div>
   </div>
 
-  <div class="box list">
-    <h3 id="listTitle">附近店家</h3>
+  <details class="box list">
+    <summary id="listTitle">附近店家</summary>
     <ol id="list"></ol>
     <p class="warn">店家資料來自開放街圖（OpenStreetMap），由網友共同維護，可能有歇業或還沒收錄的店，出發前建議先用 Google 地圖確認營業時間。按「📡 抓最新店家」會重新到開放街圖抓一次；抓不到時會用網站內建的資料。</p>
-  </div>
+  </details>
 </div>
 
-<p class="ver" style="text-align:center;font-size:13px;margin:10px 0 18px;opacity:.75">東華航空啟航站 v0.9・12/31 更新</p>
+<p class="ver" style="text-align:center;font-size:13px;margin:10px 0 18px;opacity:.75">東華航空啟航站 v0.95・12/31 更新</p>
 <script>
 /* 17 間合作國小（座標來自開放街圖）與附近店家快照：[店名, 類型, 種類（r 餐廳／f 小吃速食／c 咖啡飲料）, 距離公尺]
    想自己加店家：在該校清單裡照格式加一行就好，例如 ["好吃麵店", "麵食", "r", 500] */
@@ -133,8 +152,7 @@ const CUISINE = { chinese:"中式", taiwanese:"台式", japanese:"日式", korea
 const KIND = { r:"餐廳", f:"小吃速食", c:"咖啡飲料" };
 const AMENITY = { restaurant:"r", fast_food:"f", food_court:"f", cafe:"c" };
 const KINDS = [["meal","🍚 正餐小吃"], ["cafe","☕ 咖啡飲料甜點"]];
-const WHEEL_N = 10;
-const COLORS = ["#f2d25c","#9ff5cf","#e8664f","#ffd166","#4fc3f7","#f7c38d","#c4ddcd","#ef8a72","#b2d98e","#ffe7b0"];
+
 
 const $ = s => document.querySelector(s);
 const store = { get(k, d){ try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } }, set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch {} } };
@@ -148,7 +166,7 @@ let school = store.get("food_school", "忠孝");
 if (!SCHOOLS[school]) school = Object.keys(SCHOOLS)[0];
 let kinds = new Set(store.get("food_kinds", ["meal"]));
 let live = {};            // 這次重新抓到的店家
-let onWheel = [], angle = 0, spinning = false;
+let near = [], last = null, spinning = false;
 
 $("#school").innerHTML = Object.entries(SCHOOLS).map(([k, s]) => `<option value="${k}">${k}國小（${s.town}）</option>`).join("");
 $("#school").value = school;
@@ -158,69 +176,58 @@ function pool(){
   const all = live[school] || FOOD[school] || [];
   return all.filter(it => (it[2] === "c" ? kinds.has("cafe") : kinds.has("meal")));
 }
-function pick(){
-  const p = pool();
-  // 從最近的 30 間裡隨機挑 10 間放上轉盤（越近越容易被選上）
-  const near = p.slice(0, 30), chosen = [];
-  const bag = near.slice();
-  while (chosen.length < Math.min(WHEEL_N, near.length)) {
-    const w = bag.map((_, i) => 1 / (1 + i * 0.08)), sum = w.reduce((a, b) => a + b, 0);
-    let r = Math.random() * sum, k = 0;
-    while ((r -= w[k]) > 0) k++;
-    chosen.push(bag.splice(k, 1)[0]);
-  }
-  onWheel = chosen;
-  draw();
-  renderList(p);
-  const s = SCHOOLS[school], src = live[school] ? "剛剛重新抓取" : `網站內建資料・${SNAP_DATE}`;
-  $("#info").textContent = p.length
-    ? `${school}國小方圓 ${(s.rad / 1000).toFixed(1)} 公里內找到 ${p.length} 間（${src}），轉盤上放了 ${onWheel.length} 間。`
-    : "這個條件下附近找不到店家，換個種類試試看，或按「抓最新店家」。";
-  $("#spin").disabled = !onWheel.length;
+function pick(){                                                       // 換學校或種類：重新準備最近的 30 間
+  const p = pool(); near = p.slice(0, 30); last = null;
+  renderList(p); idle();
+  const src = live[school] ? "剛剛重新抓取" : `${SNAP_DATE} 的資料`;
+  $("#info").textContent = p.length ? `附近找到 ${p.length} 間（${src}）` : "這個條件下附近找不到店家，換個種類，或按「抓最新店家」。";
+  $("#spin").disabled = $("#lever").disabled = !near.length;
+}
+function draw1(){                                                      // 越近越容易抽到；不會連續兩次抽到同一間
+  const bag = near.length > 1 ? near.filter(x => x !== last) : near, w = bag.map((_, i) => 1 / (1 + i * .08));
+  let r = Math.random() * w.reduce((a, b) => a + b, 0), k = 0;
+  while (k < bag.length - 1 && (r -= w[k]) > 0) k++;
+  return bag[k];
 }
 function renderList(p){
-  $("#listTitle").textContent = `${school}國小附近店家（由近到遠）`;
+  $("#listTitle").textContent = `看${school}國小附近的店家清單（由近到遠）`;
   $("#list").innerHTML = p.slice(0, 30).map(it => `<li><a href="${mapUrl(it)}" target="_blank" rel="noopener" style="color:inherit">${esc(it[0])}</a> <span>${esc(typeOf(it))}・${distTxt(it[3])}</span></li>`).join("") || "<li>附近沒有資料</li>";
 }
 
-/* ---- 畫轉盤 ---- */
-const cv = $("#wheel"), ctx = cv.getContext("2d"), R = cv.width / 2;
-function draw(){
-  ctx.clearRect(0, 0, cv.width, cv.height);
-  const n = onWheel.length || 1, seg = Math.PI * 2 / n;
-  ctx.save(); ctx.translate(R, R); ctx.rotate(angle);
-  for (let i = 0; i < n; i++) {
-    ctx.beginPath(); ctx.moveTo(0, 0); ctx.arc(0, 0, R - 14, i * seg - Math.PI / 2, (i + 1) * seg - Math.PI / 2); ctx.closePath();
-    ctx.fillStyle = onWheel.length ? COLORS[i % COLORS.length] : "#eee2cf"; ctx.fill();
-    ctx.lineWidth = 6; ctx.strokeStyle = "#5b3424"; ctx.stroke();
-    if (!onWheel.length) continue;
-    ctx.save(); ctx.rotate(i * seg + seg / 2 - Math.PI / 2);
-    ctx.fillStyle = "#5b3424"; ctx.font = "800 30px 'Noto Sans TC','PingFang TC','Microsoft JhengHei',sans-serif"; ctx.textAlign = "right"; ctx.textBaseline = "middle";
-    let name = onWheel[i][0]; if (name.length > 9) name = name.slice(0, 8) + "…";
-    ctx.fillText(name, R - 44, 0);
-    ctx.restore();
-  }
-  ctx.restore();
-  ctx.beginPath(); ctx.arc(R, R, R - 8, 0, Math.PI * 2); ctx.lineWidth = 14; ctx.strokeStyle = "#5b3424"; ctx.stroke();
-  for (let i = 0; i < 24; i++) { const a = i / 24 * Math.PI * 2; ctx.beginPath(); ctx.arc(R + Math.cos(a) * (R - 8), R + Math.sin(a) * (R - 8), 6, 0, Math.PI * 2); ctx.fillStyle = i % 2 ? "#ffd166" : "#fff7ea"; ctx.fill(); }
+/* ---- 拉霸機：食物圖案、店名、距離三個滾輪，由左到右停下 ---- */
+const ICONS = [[/手搖|茶/, "🧋"], [/咖啡/, "☕"], [/冰/, "🍧"], [/甜|蛋糕|可麗/, "🍰"], [/餃|包子/, "🥟"], [/披薩/, "🍕"], [/漢堡|美式/, "🍔"], [/早餐|三明治|貝果/, "🥪"], [/炸雞|雞/, "🍗"], [/牛排|燒烤|排/, "🥩"],
+  [/壽司/, "🍣"], [/火鍋|湯|鍋/, "🍲"], [/咖哩|印度/, "🍛"], [/海鮮|魚/, "🐟"], [/義/, "🍝"], [/麵/, "🍜"], [/素|蔬/, "🥗"], [/日式/, "🍱"], [/韓|泰|越/, "🍲"]];
+const iconOf = it => (ICONS.find(([r]) => r.test(typeOf(it) + it[0])) || [0, it[2] === "c" ? "☕" : it[2] === "f" ? "🍟" : "🍚"])[1];
+const pix = {};                                                        // 表情符號縮小再放大，變成像素小圖
+function icon(e){
+  const c = document.createElement("canvas"); c.width = c.height = 28;
+  if (!pix[e]){ const p = pix[e] = document.createElement("canvas"); p.width = p.height = 28; const x = p.getContext("2d"); x.font = "22px serif"; x.textAlign = "center"; x.textBaseline = "middle"; x.fillText(e, 14, 15); }
+  c.getContext("2d").drawImage(pix[e], 0, 0); return c;
 }
+const strips = [...document.querySelectorAll(".strip")], H = 96;
+function cell(k, it){
+  const d = document.createElement("div"); d.className = "cell" + (k === 2 ? " sm" : "");
+  if (k === 0) d.append(icon(it ? iconOf(it) : "❔"));
+  else { d.textContent = !it ? (k === 1 ? "？？？" : "？") : k === 1 ? it[0] : distTxt(it[3]); if (k === 1 && it && it[0].length > 10) d.classList.add("long"); }
+  return d;
+}
+function idle(){ strips.forEach((s, k) => { s.style.transition = "none"; s.style.transform = "none"; s.replaceChildren(cell(k, last)); }); $("#machine").className = "slot-m"; }
 function spin(){
-  if (spinning || !onWheel.length) return;
-  spinning = true; $("#spin").disabled = true;
-  const n = onWheel.length, seg = Math.PI * 2 / n, win = Math.floor(Math.random() * n);
-  // 讓第 win 格停在正上方的指針下
-  const target = -(win * seg + seg / 2) + (Math.random() - .5) * seg * .6;
-  const TAU = Math.PI * 2, start = angle, turns = 6 + Math.floor(Math.random() * 3);
-  const end = start + turns * TAU + ((((target - start) % TAU) + TAU) % TAU);
-  const dur = 4200, t0 = performance.now();
-  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  function step(t){
-    const k = reduce ? 1 : Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - k, 4);
-    angle = start + (end - start) * e; draw();
-    if (k < 1) requestAnimationFrame(step);
-    else { angle = ((end % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2); spinning = false; $("#spin").disabled = false; showResult(onWheel[win]); }
-  }
-  requestAnimationFrame(step);
+  if (spinning || !near.length) return;
+  spinning = true; $("#spin").disabled = $("#lever").disabled = true;
+  const win = draw1(), from = last, quick = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  $("#machine").className = "slot-m on"; $("#lever").classList.add("down"); setTimeout(() => $("#lever").classList.remove("down"), 260);
+  const done = () => { last = win; idle(); $("#machine").classList.add("win"); setTimeout(() => $("#machine").classList.remove("win"), 1800); spinning = false; $("#spin").disabled = $("#lever").disabled = false; showResult(win); };
+  if (quick) return done();
+  let end = 0;
+  strips.forEach((s, k) => {
+    const n = 14 + k * 8, ms = 1300 + k * 750; end = Math.max(end, ms);
+    s.style.transition = "none"; s.style.transform = "translateY(0)";
+    s.replaceChildren(cell(k, from), ...Array.from({ length: n - 1 }, () => cell(k, near[Math.floor(Math.random() * near.length)])), cell(k, win));
+    void s.offsetHeight;
+    s.style.transition = `transform ${ms}ms cubic-bezier(.12,.6,.25,1.03)`; s.style.transform = `translateY(${-n * H}px)`;
+  });
+  setTimeout(done, end + 60);
 }
 function showResult(it){
   $("#rName").textContent = it[0];
@@ -261,9 +268,9 @@ $("#kinds").addEventListener("click", e => {
   document.querySelectorAll("#kinds .chip").forEach(c => c.setAttribute("aria-pressed", kinds.has(c.dataset.k)));
   store.set("food_kinds", [...kinds]); pick();
 });
-$("#shuffle").addEventListener("click", pick);
 $("#refresh").addEventListener("click", refresh);
 $("#spin").addEventListener("click", spin);
+$("#lever").addEventListener("click", spin);
 pick();
 </script>
 </body>
