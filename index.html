@@ -593,7 +593,7 @@ if (!window.KEFU_USER) document.documentElement.classList.add("locked");
 <footer>
   國立東華大學 永齡希望小學東華分校 ｜ 本頁不含任何老師個資；薪資與帳號資料僅於執秘電腦本機離線處理。
 </footer>
-<p class="ver" style="text-align:center;font-size:13px;margin:10px 0 18px;opacity:.75">東華航空啟航站 v0.96.4・12/31 更新</p>
+<p class="ver" style="text-align:center;font-size:13px;margin:10px 0 18px;opacity:.75">東華航空啟航站 v0.97・12/31 更新</p>
 
 <script>
 /* =====================================================================
@@ -686,6 +686,9 @@ const WHEEL = { x: 133, y: 80, r: 37 };
 const fg = document.createElement("canvas"); fg.width = W; fg.height = H;
 const fgX = fg.getContext("2d", { willReadFrequently: true });
 
+/* 還沒蓋建築前的風景：機棚屋頂打開時，用來補後面的背景 */
+const bare = document.createElement("canvas"); bare.width = W; bare.height = H;
+
 /* ---- 招牌的像素字：字形取自開放授權（OFL）的「俐方體11號 Cubic 11」，只存用到的字，每個字 12 列、每列 3 個十六進位數 ---- */
 const GLYPH = {永:"1c00003c4048f501601502484448421c0000",齡:"b9ca22fc0abed80880fbea92d92896f90000",辦:"288e9e5e44a4ebe2a82a8f3e5284284c8000",公:"0782082084044048828821081082343c4000",室:"040ffe802bfa0901087fc0403f8040ffe000",遊:"4903fe0908fe4a20a4f3e2242cc5008fe000",戲:"1ea10a7e853e7e850a7faa24be414a7f2000",摩:"0207fe4887de4a858a6fa420bfe8200e0000",天:"7fc040040040ffe0400400a0110208c06000",輪:"238f44282ffea80ffeaaafaa2fefaa2aa000",合:"0e01102085f48020003f82082082083f8000",作:"24027e450490c9e41041041e410410410000",國:"ffe82affe822baaaaab92812baa84affe000",小:"0400400404444444428428420400401c0000",飛:"7f2014158e54252244ff8254252448446000",行:"27c4008000002fe408c08408408408438000",訓:"f2202af2a02af2a02a02af2a92a942f42000",練:"2104fe810efe2924d6f922fea30a54392000",站:"210210f9e11051051057e542142fc207e000",教:"250fde2a42a4fc4414b94088fc8114362000",具:"3f82083f82083f8208208ffe000318c06000",屋:"7fe4027fe4007fe4885fc4229fc8203fe000",野:"fbea82f94a88afef8a20af8c208208f98000",餐:"7be402794c983e6208ffc20a3f8224f9e000",休:"2102105fe410c10430458494512410410000",憩:"f9023efe223efa28a2fbe0401245028f8000",區:"ffe8008f08908f0800bdca54bdc8007fe000",動:"f90210ffea92f92a92f92222fa2204f98000",車:"040ffe0407fc4447fc4447fc040ffe040000"};
 function pixelText(rect, text, x, y, pitch, color, vertical){
@@ -772,7 +775,7 @@ const bg = document.createElement("canvas"); bg.width = W; bg.height = H;
   const win = (x, y, c = "#9fd3f0") => { r(x, y, 8, 7, "#4a2a1a"); r(x + 1, y + 1, 6, 5, c); r(x + 4, y + 1, 1, 5, "#4a2a1a"); };
   const door = (x, y, c = "#6b4a2f") => { r(x, y, 8, 12, "#4a2a1a"); r(x + 1, y + 1, 6, 11, c); r(x + 5, y + 6, 1, 1, "#ffd166"); };
 
-  const before = g.getImageData(0, 0, W, H);             // 🎡 還沒蓋建築前的風景，最後用來分出建築物那一層
+  const before = g.getImageData(0, 0, W, H); bare.getContext("2d").putImageData(before, 0, 0);             // 🎡 還沒蓋建築前的風景，最後用來分出建築物那一層
   // 永齡辦公室：東華大學大樓（像素版）——左邊低樓＋右邊八角形高塔
   // 左側低樓：上方灰色窗帶、下方磚紅色牆面
   r(12, 116, 50, 36, "#4a2a1a");                         // 外框
@@ -941,15 +944,15 @@ const bg = document.createElement("canvas"); bg.width = W; bg.height = H;
   // 機棚：圓拱屋頂（波浪鐵皮）
   for (let x = 278; x <= 322; x++){
     const h = Math.round(12 * Math.sqrt(Math.max(0, 1 - ((x - 300) / 22.5) ** 2)));
-    const top = 128 - h;
+    const top = 118 - h;
     r(x, top, 1, 1, O);
-    r(x, top + 1, 1, 128 - top - 1, (x - 278) % 4 === 0 ? "#a9c6d8" : (x - 278) % 4 === 3 ? "#5f7f96" : "#7fa1b8");
+    r(x, top + 1, 1, 118 - top - 1, (x - 278) % 4 === 0 ? "#a9c6d8" : (x - 278) % 4 === 3 ? "#5f7f96" : "#7fa1b8");
   }
-  r(278, 127, 45, 1, O);
+  r(278, 117, 45, 1, O);
   // 屋頂中央的紙飛機標誌
-  r(296, 118, 9, 1, "#ffffff"); r(298, 119, 7, 1, "#ffffff"); r(300, 120, 5, 1, "#dfe6ec"); r(301, 117, 3, 1, "#eef3f6");
+  r(296, 110, 9, 1, "#ffffff"); r(298, 111, 7, 1, "#ffffff"); r(300, 112, 5, 1, "#dfe6ec"); r(301, 109, 3, 1, "#eef3f6");
   // 牆面與招牌帶
-  r(278, 128, 45, 22, O); r(279, 128, 43, 22, "#efe6d2"); r(279, 128, 2, 22, "#fff7ea"); r(319, 128, 3, 22, "#d8ccb2");
+  r(278, 118, 45, 32, O); r(279, 118, 43, 32, "#efe6d2"); r(279, 118, 2, 32, "#fff7ea"); r(319, 118, 3, 32, "#d8ccb2");
   r(281, 129, 39, 4, "#2F7D4A"); r(281, 129, 39, 1, "#3f9a5f");
   for (let x = 284; x < 318; x += 4) r(x, 130, 2, 2, "#F2C14E");
   // 大門：鐵捲門，有人進出時才往上拉（見 drawDoors）
@@ -969,9 +972,9 @@ const bg = document.createElement("canvas"); bg.width = W; bg.height = H;
   [[270, 149], [346, 149], [262, 149]].forEach(([x, y]) => { r(x, y, 2, 2, O); r(x, y, 1, 1, "#ffd166"); });
 
   // 野餐休憩區
-  r(183, 185, 50, 18, "#4a2a1a");                                    // 紅白格子野餐墊
-  for (let y = 186; y < 202; y++) for (let x = 184; x < 232; x++){
-    const a = Math.floor((x - 184) / 4) % 2, b = Math.floor((y - 186) / 4) % 2;
+  r(169, 184, 78, 26, "#4a2a1a");                                    // 紅白格子野餐墊（可以在上面翻滾）
+  for (let y = 185; y < 209; y++) for (let x = 170; x < 246; x++){
+    const a = Math.floor((x - 170) / 4) % 2, b = Math.floor((y - 185) / 4) % 2;
     r(x, y, 1, 1, a && b ? "#c9452f" : a || b ? "#ef8a72" : "#fff2e0");
   }
   const tree = (x, y) => {
@@ -981,19 +984,15 @@ const bg = document.createElement("canvas"); bg.width = W; bg.height = H;
     r(x + 1, y + 2, 9, 9, "#5f9a58"); r(x, y + 4, 11, 5, "#5f9a58"); r(x + 3, y, 5, 3, "#5f9a58");
     r(x + 6, y + 5, 4, 5, "#4a7f4a"); r(x + 2, y + 2, 4, 3, "#8cc070"); r(x + 3, y + 1, 2, 1, "#b2d98e");
   };
-  tree(152, 178); tree(248, 180);
+  tree(150, 177); tree(249, 177);
+  // 野餐籃
+  r(229, 187, 11, 8, "#4a2a1a"); r(230, 190, 9, 4, "#d9a45c"); r(230, 192, 9, 1, "#a8713f"); r(230, 188, 9, 2, "#c9452f"); r(232, 185, 5, 1, "#4a2a1a"); r(231, 186, 1, 2, "#4a2a1a"); r(237, 186, 1, 2, "#4a2a1a");
   // 野餐桌＋陽傘
-  r(196, 190, 22, 3, "#8d5a2b"); r(198, 193, 2, 6, "#6b4423"); r(214, 193, 2, 6, "#6b4423");
-  r(194, 197, 26, 2, "#8d5a2b");
+  r(197, 189, 21, 2, "#8d5a2b"); r(199, 191, 2, 4, "#6b4423"); r(214, 191, 2, 4, "#6b4423");
   r(206, 178, 1, 12, "#cfd6de");
   for (let i = 0; i < 4; i++) r(199 - i * 2 + 2, 178 + i, 16 + i * 4 - 4, 1, i % 2 ? "#ffd166" : "#ef476f");
 
   // 🚚 行動餐車區（野餐區右邊，直接停在草地上）：熱狗車、飲料車、漢堡車，每台都有老闆顧店
-  for (let x = 270; x < 378; x++) r(x, 179 + Math.round(Math.sin((x - 270) / 18 * Math.PI) * 1.5), 1, 1, "#5a4a42");   // 三角旗串
-  for (let x = 274, k = 0; x < 374; x += 7, k++){
-    const y = 181 + Math.round(Math.sin((x - 270) / 18 * Math.PI) * 1.5), c = ["#ef476f", "#ffd166", "#4fc3f7", "#9ff5cf"][k % 4];
-    r(x, y, 4, 1, c); r(x + 1, y + 1, 2, 1, c);
-  }
   const truck = (x, y, o) => {
     r(x - 1, y - 1, 34, 21, "#4a2a1a");
     r(x, y, 32, 19, o.body); r(x, y, 32, 1, "rgba(255,255,255,.45)");
@@ -1009,24 +1008,19 @@ const bg = document.createElement("canvas"); bg.width = W; bg.height = H;
     for (let i = 0; i < 7; i++){ r(x + 1 + i * 3, y + 2, 3, 4, i % 2 ? o.awnA : o.awnB); r(x + 1 + i * 3, y + 6, 3, 1, i % 2 ? o.awnB : o.awnA); }  // 遮陽棚
     r(x, y + 17, 32, 2, o.dark);
     [x + 5, x + 23].forEach(wx => { r(wx, y + 18, 5, 5, "#4a2a1a"); r(wx + 1, y + 19, 3, 3, "#3a3a46"); r(wx + 2, y + 20, 1, 1, "#9aa3ad"); });
-    o.sign(x, y);                                                             // 車頂招牌
   };
-  const signBox = (x, y, w) => { r(x, y - 8, w, 8, "#4a2a1a"); r(x + 1, y - 7, w - 2, 6, "#fffaf0"); r(x + Math.floor(w / 2), y - 1, 1, 1, "#4a2a1a"); };
   // 🌭 熱狗車
   truck(272, 183, { body: "#f2d25c", dark: "#c9a33a", awnA: "#d9483b", awnB: "#ffffff", shirt: "#d9483b",
     hat: (ox, y) => { r(ox, y + 8, 4, 1, "#d9483b"); r(ox + 4, y + 8, 2, 1, "#a8322a"); },            // 紅色鴨舌帽
-    item: (x, y) => { r(x, y, 5, 1, "#e8b56a"); r(x + 13, y, 3, 1, "#c4553a"); },
-    sign: (x, y) => { signBox(x + 9, y, 14); r(x + 11, y - 5, 10, 3, "#e8b56a"); r(x + 10, y - 4, 12, 1, "#c4553a"); for (let i = 0; i < 4; i++) r(x + 12 + i * 2, y - 5 + (i % 2), 1, 1, "#f2d25c"); } });
+    item: (x, y) => { r(x, y, 5, 1, "#e8b56a"); r(x + 13, y, 3, 1, "#c4553a"); } });
   // 🧋 飲料車
   truck(309, 183, { body: "#9ff5cf", dark: "#5fbfa0", awnA: "#9b7d42", awnB: "#f3ead8", shirt: "#2f7d4a",
     hat: (ox, y) => { r(ox, y + 8, 4, 1, "#2f7d4a"); r(ox - 1, y + 8, 1, 1, "#1f5a35"); },            // 綠色帽子
-    item: (x, y) => { r(x, y - 2, 2, 3, "#f3e3c3"); r(x, y + 0, 2, 1, "#3a2a1d"); r(x + 1, y - 3, 1, 1, "#d9483b"); r(x + 13, y - 2, 2, 3, "#ffffff"); r(x + 13, y - 1, 2, 1, "#ef8fa8"); },
-    sign: (x, y) => { signBox(x + 10, y, 12); r(x + 14, y - 6, 4, 5, "#f3e3c3"); r(x + 14, y - 3, 4, 2, "#3a2a1d"); r(x + 17, y - 8, 1, 3, "#d9483b"); r(x + 15, y - 6, 2, 1, "#ffffff"); } });
+    item: (x, y) => { r(x, y - 2, 2, 3, "#f3e3c3"); r(x, y + 0, 2, 1, "#3a2a1d"); r(x + 1, y - 3, 1, 1, "#d9483b"); r(x + 13, y - 2, 2, 3, "#ffffff"); r(x + 13, y - 1, 2, 1, "#ef8fa8"); } });
   // 🍔 漢堡車
   truck(346, 183, { body: "#e8664f", dark: "#b8473a", awnA: "#ffd166", awnB: "#ffffff", shirt: "#ffd166",
     hat: (ox, y) => { r(ox, y + 7, 4, 2, "#ffffff"); r(ox - 1, y + 6, 6, 1, "#ffffff"); r(ox, y + 5, 4, 1, "#ffffff"); },   // 白色廚師帽
-    item: (x, y) => { r(x, y - 1, 4, 1, "#e8b56a"); r(x, y, 4, 1, "#6b4423"); r(x + 13, y - 1, 3, 2, "#ffd166"); },
-    sign: (x, y) => { signBox(x + 9, y, 14); r(x + 12, y - 7, 8, 2, "#e8b56a"); r(x + 13, y - 7, 1, 1, "#fff4d6"); r(x + 11, y - 5, 10, 1, "#7fb85a"); r(x + 11, y - 4, 10, 1, "#ffd166"); r(x + 11, y - 3, 10, 1, "#6b4423"); r(x + 12, y - 2, 8, 1, "#e8b56a"); } });
+    item: (x, y) => { r(x, y - 1, 4, 1, "#e8b56a"); r(x, y, 4, 1, "#6b4423"); r(x + 13, y - 1, 3, 2, "#ffd166"); } });
 
   // 🧰 教具小屋：原木堆疊的木屋。木瓦屋頂、年輪斷面、木門廊、木窗框，窗裡看得到教具櫃
   {
@@ -1070,6 +1064,9 @@ const bg = document.createElement("canvas"); bg.width = W; bg.height = H;
     // 木門廊：兩根柱子＋木棧板＋木階
     [X + 29, X + 47].forEach(x => { r(x - 1, Y + 12, 3, 20, O); r(x, Y + 12, 1, 20, "#e3ad6c"); });
     r(X + 27, Y + 31, 23, 3, O); for (let x = X + 28; x < X + 49; x += 4) { r(x, Y + 31, 3, 2, "#d08d4e"); r(x, Y + 31, 3, 1, "#f0c88c"); }
+    // 左邊空地：劈柴用的木樁和劈好的柴
+    r(6, 203, 12, 6, O); r(7, 203, 10, 2, "#f0c88c"); r(9, 203, 5, 1, "#d19a58"); r(7, 205, 10, 3, "#a46831"); r(7, 205, 2, 3, "#c98a4b"); r(4, 208, 16, 1, "rgba(74,42,26,.35)");
+    [[1, 209], [6, 211], [12, 210]].forEach(([x, y]) => { r(x, y, 6, 3, O); r(x + 1, y + 1, 4, 1, "#f0c88c"); });
     // 門邊：一小堆圓木、積木箱、骰子
     [[X + 52, Y + 29], [X + 57, Y + 29], [X + 62, Y + 29], [X + 55, Y + 25], [X + 60, Y + 25]].forEach(([x, y]) => { r(x + 1, y, 3, 5, O); r(x, y + 1, 5, 3, O); r(x + 1, y + 1, 3, 3, "#f0c88c"); r(x + 2, y + 2, 1, 1, "#a46831"); });
     r(X - 17, Y + 23, 13, 10, O); r(X - 16, Y + 24, 11, 8, "#e3ad6c"); r(X - 16, Y + 27, 11, 1, "#a46831"); r(X - 16, Y + 30, 11, 1, "#a46831"); r(X - 14, Y + 24, 1, 8, "#c98a4b"); r(X - 8, Y + 24, 1, 8, "#c98a4b");
@@ -1104,8 +1101,8 @@ const bg = document.createElement("canvas"); bg.width = W; bg.height = H;
   [88, 134].forEach(y => { r(68, y, 6, 3, O); r(69, y + 1, 5, 1, "#aab4bd"); }); board(52, 78, 17, 65, "#2b4356", "#cfc9c2", "#9a948d"); pixelText(r, "永齡辦公室", 55, 81, 12, CREAM, true);
   // 合作國小：架在大門上方的木匾
   [190, 230].forEach(x => { r(x, 100, 2, 5, O); }); board(182, 103, 58, 17, "#5b3620", "#c99a5e", "#94683a"); pixelText(r, "合作國小", 186, 106, 13, CREAM);
-  // 飛行訓練站：機棚正面屋頂上的深綠招牌
-  [275, 288, 306, 319].forEach(x => { r(x, 121, 3, 7, O); r(x + 1, 121, 1, 7, "#aab4bd"); }); board(262, 105, 65, 17, "#1f4a35", "#d8ccb2", "#a89c80"); pixelText(r, "飛行訓練站", 265, 108, 12, CREAM);
+  // 飛行訓練站：機棚正面的深綠招牌
+  board(262, 118, 65, 17, "#1f4a35", "#d8ccb2", "#a89c80"); pixelText(r, "飛行訓練站", 265, 121, 12, CREAM);
   // 下排三塊插在草地上的小木牌
   const post = (x, w, text, pitch) => {
     for (let k = 0; k < w + 6; k++) if (dither(x - 3 + k, 237, .5)) r(x - 3 + k, 237, 1, 2, "#7fa856");
@@ -1197,7 +1194,12 @@ const PLACES = {
   truck0: { cap: 1, front: [300, 200], truck: 272, stay: [5000, 10000], ms: 800 },
   truck1: { cap: 1, front: [337, 200], truck: 309, stay: [5000, 10000], ms: 800 },
   truck2: { cap: 1, front: [373, 200], truck: 346, stay: [5000, 10000], ms: 800 },
-  picnic: { cap: 3, seats: [[189, 200], [226, 201], [207, 207]], stay: [8000, 16000] }
+  // 野餐區：[站的位置, 從步道下來的 x, 可以做的動作]
+  picnic: { cap: 4, stay: [9000, 16000], seats: [
+    [180, 199, 166, ["burger", "hotdog", "drink"]], [235, 203, 246, ["burger", "hotdog", "drink"]], [208, 206, 166, ["roll"]],
+    [139, 205, 139, ["gym", "rope", "burger", "drink"]], [262, 207, 262, ["gym", "rope", "hotdog"]] ] },
+  chop:   { cap: 1, front: [23, 208], stay: [9000, 15000] },       // 教具小屋旁邊劈柴
+  away:   { cap: 99 }                                              // 開小飛機飛走了
 };
 Object.values(PLACES).forEach(p => p.open = 0);
 const NOMOVE = window.matchMedia("(prefers-reduced-motion:reduce)").matches;
@@ -1210,17 +1212,18 @@ const sprites = Array.from({ length: 15 }, (_, i) => {
               since: new Date(), next: performance.now() + rnd(3000, 15000) };
   return s;
 });
-const PN = Object.keys(PLACES).filter(k => !(NOMOVE && k === "wheel"));     // 選了「減少動態」時摩天輪不轉，就不排隊
+const PN = Object.keys(PLACES).filter(k => k !== "away" && !(NOMOVE && k === "wheel"));     // 選了「減少動態」時摩天輪不轉，就不排隊
 const headcount = k => sprites.filter(s => s.place === k).length;
 /* 從步道走到門口要經過的點（反過來就是離開的路）；第一個點在步道上 */
 function wayIn(s, k){
   const p = PLACES[k];
   if (k === "picnic"){
-    const used = sprites.filter(o => o !== s && o.place === k).map(o => o.seat);
-    s.seat = p.seats.findIndex((_, i) => !used.includes(i)); if (s.seat < 0) s.seat = 0;
-    const [x, y] = p.seats[s.seat], side = s.seat === 0 ? 176 : 241;
-    return [[side, 169], [side, y], [x, y]];
+    const used = sprites.filter(o => o !== s && o.place === k).map(o => o.seat), free = p.seats.map((_, i) => i).filter(i => !used.includes(i));
+    s.seat = free[Math.floor(Math.random() * free.length)] ?? 0;
+    const [x, y, side, acts] = p.seats[s.seat]; s.act = acts[Math.floor(Math.random() * acts.length)];
+    return side === x ? [[x, 169], [x, y]] : [[side, 169], [side, y], [x, y]];
   }
+  if (k === "chop") s.act = "chop";
   return p.via ? [[p.via[0], 169], p.via, p.front] : [[p.front[0], 169], p.front];
 }
 function choose(s){                                              // 挑還有位子的地方，空位越多越容易被選
@@ -1244,21 +1247,41 @@ function goNext(s){
   sprites.forEach((s, i) => {
     const k = s.place = slots[i % slots.length]; s.way = wayIn(s, k);
     [s.x, s.y] = s.way[s.way.length - 1]; s.tx = s.x; s.ty = s.y; s.phase = "pause"; s.idle = rnd(200, 9000); s.cabin = -1;
-    if (k.startsWith("truck") || (i % 2 && k !== "wheel" && k !== "picnic")){ s.phase = "inside"; s.idle = rnd(1500, 12000); }
-    else if (k === "picnic") s.phase = "sit";
+    if (k.startsWith("truck") || (i % 2 && !["wheel", "picnic", "chop"].includes(k))){ s.phase = "inside"; s.idle = rnd(1500, 12000); }
+    else if (k === "picnic" || k === "chop"){ s.phase = "sit"; s.at = 0; }
   });
 })();
+const FLAG = { h: 0, up: false }, ROOF_MS = 900, FLY_ALL = 8200;
+let roofOpen = 0;                                                // 機棚屋頂：0 關、1 開
 /* 每一格更新：走路 → 等門開 → 走進去 → 在裡面 → 等門開 → 走出來 → 去下一個地方 */
 const DOOR_WALK = 800;
 function visit(s, t, dt){
   const p = PLACES[s.place];
   if (s.phase === "go") {                                         // 走到了
-    if (s.place === "picnic"){ s.phase = "sit"; s.idle = rnd(...p.stay); }
+    if (s.act && (s.place === "picnic" || s.place === "chop")){ s.phase = "sit"; s.at = 0; s.idle = rnd(...p.stay); }
     else if (p.truck){ s.phase = "inside"; s.idle = rnd(...p.stay); }
     else s.phase = "wait";
   }
   else if (s.phase === "wait"){ if (p.open >= .97){ s.phase = "in"; s.k = 0; } }
-  else if (s.phase === "in"){ if ((s.k += dt / DOOR_WALK) >= 1){ s.phase = "inside"; s.idle = rnd(...p.stay); if (s.place === "wheel") boardWheel(s, t); } }
+  else if (s.phase === "in"){ if ((s.k += dt / DOOR_WALK) >= 1){ s.phase = "inside"; s.idle = rnd(...p.stay);
+    if (s.place === "wheel") boardWheel(s, t);
+    else if (s.place === "office" && !sprites.some(o => o.phase === "roof")){ s.phase = "roof"; s.at = 0; }
+    else if (s.place === "hangar") s.phase = "queue";
+  } }
+  else if (s.phase === "roof"){                                    // 辦公室樓頂：升旗，下一位來降旗
+    s.at += dt; const k = Math.max(0, Math.min(1, (s.at - 900) / 3600)); FLAG.h = FLAG.up ? 1 - k : k;
+    if (s.at > 6600){ FLAG.up = !FLAG.up; FLAG.h = FLAG.up ? 1 : 0; s.phase = "waitOut"; }
+  }
+  else if (s.phase === "queue"){                                   // 等前一台飛走再起飛
+    if (sprites.some(o => o.phase === "launch")) return;
+    const sky = biplane.wait > 1500; s.phase = "launch"; s.at = 0; s.model = randModel();       // 大飛機經過時就往山裡飛，不擋到布條
+    s.goal = sky ? [rnd(190, 372), rnd(20, 40)] : [rnd(215, 372), rnd(66, 74)];
+  }
+  else if (s.phase === "launch"){ if ((s.at += dt) > FLY_ALL){ s.phase = "gone"; s.place = "away"; s.idle = rnd(5000, 14000); } }
+  else if (s.phase === "gone"){                                    // 過一陣子從步道兩邊走回來
+    if ((s.idle -= dt) > 0) return;
+    s.x = s.tx = Math.random() < .5 ? -12 : W + 12; s.y = s.ty = 169; s.way = [[s.x, 169]]; goNext(s);
+  }
   else if (s.phase === "inside"){
     if ((s.idle -= dt) > 0) return;
     s.cabin = -1;
@@ -1266,7 +1289,7 @@ function visit(s, t, dt){
   }
   else if (s.phase === "waitOut"){ if (p.open >= .97){ s.phase = "out"; s.k = 1; } }
   else if (s.phase === "out"){ if ((s.k -= dt / DOOR_WALK) <= 0){ s.phase = "pause"; s.idle = rnd(100, 1500); } }
-  else if ((s.idle -= dt) < 0) goNext(s);                         // sit、pause
+  else { if (s.phase === "sit") s.at += dt; if ((s.idle -= dt) < 0) goNext(s); }   // sit、pause
 }
 function boardWheel(s, t){                                       // 坐上最靠近下方的空車廂，剛好轉一圈回來
   const TAU = Math.PI * 2, a0 = t / WHEEL_MS % TAU, off = i => { const d = ((a0 + i * TAU / 12 - Math.PI / 2) % TAU + TAU) % TAU; return Math.min(d, TAU - d); };
@@ -1275,6 +1298,7 @@ function boardWheel(s, t){                                       // 坐上最靠
 }
 /* 門：有人要進出才打開 */
 function updateDoors(dt){
+  const fly = sprites.some(s => s.phase === "launch" && s.at < 3600); roofOpen = Math.max(0, Math.min(1, roofOpen + (fly ? 1 : -1) * dt / ROOF_MS));
   for (const k in PLACES){
     const p = PLACES[k]; if (!p.ms) continue;
     const want = sprites.some(s => s.place === k && (p.truck ? s.phase === "inside" : ["wait", "in", "waitOut", "out"].includes(s.phase)));
@@ -1307,7 +1331,7 @@ function drawDoors(){
 let selected = null;
 function drawSprite(s, t){
   if (s.ride) return drawRider(s, t);
-  if (s.phase === "inside" || s.phase === "waitOut") return;                // 在屋裡
+  if (["inside", "waitOut", "roof", "queue", "launch", "gone"].includes(s.phase)) return;   // 在屋裡、樓頂或天上（另外畫）
   const x = Math.round(s.x), y = Math.round(s.y), img = chibiSprite(s, STATUS[s.status].color), p = PLACES[s.place];
   if (s.phase === "in" || s.phase === "out"){                                // 進出門：走近門口慢慢變小，過了門框就只露出門洞裡的部分
     const [dx, dy, dw, dh] = p.door, a = Math.min(1, s.k / .6), z = 1 + (p.size - 1) * a, fy = y + (dy + dh - y) * a, fx = x + (dx + dw / 2 - x) * a;
@@ -1316,13 +1340,107 @@ function drawSprite(s, t){
     ctx.drawImage(img, Math.round(fx - 8 * z), Math.round(fy - 18 * z), Math.round(16 * z), Math.round(img.height * z));
     ctx.restore(); return;
   }
-  if (s.phase === "sit"){ R(x - 6, y, 13, 2, "rgba(42,22,10,.3)"); ctx.drawImage(img, 0, 0, 16, 15, x - 8, y - 14, 16, 15); R(x - 4, y, 3, 2, SHOES[s.id % SHOES.length]); R(x + 2, y, 3, 2, SHOES[s.id % SHOES.length]); return; }   // 坐在野餐墊上
+  if (s.phase === "sit") return drawAct(s, img, t);                          // 野餐區和劈柴的動作
   if (x > 268 && y > 174){                                                   // 走到餐車後面上車：被車身擋住
     ctx.save(); ctx.beginPath(); ctx.rect(0, 0, W, 182); ctx.clip(); ctx.drawImage(img, x - 8, y - 18); ctx.restore(); return;
   }
   R(x - 5, y, 11, 2, "rgba(42,22,10,.3)");                                  // 影子
   ctx.drawImage(img, x - 8, y - 18);
 }
+
+/* ---- 野餐區與劈柴：每個動作都由 s.at（做了幾毫秒）決定現在的姿勢 ---- */
+const FOOD = {
+  burger: (x, y) => { R(x, y, 7, 6, "#4a2a1a"); R(x + 1, y, 5, 2, "#e8b56a"); R(x + 2, y, 1, 1, "#fff4d6"); R(x, y + 2, 7, 1, "#7fb85a"); R(x + 1, y + 3, 5, 1, "#8a4a2a"); R(x + 1, y + 4, 5, 1, "#e8b56a"); },
+  hotdog: (x, y) => { R(x - 1, y + 1, 10, 5, "#4a2a1a"); R(x, y + 2, 8, 3, "#e8b56a"); R(x - 1, y + 2, 10, 1, "#c4553a"); R(x + 1, y + 2, 1, 1, "#ffd166"); R(x + 3, y + 2, 1, 1, "#ffd166"); R(x + 5, y + 2, 1, 1, "#ffd166"); },
+  drink:  (x, y) => { R(x + 3, y - 3, 1, 4, "#d9483b"); R(x, y, 6, 7, "#4a2a1a"); R(x + 1, y + 1, 4, 5, "#f3e3c3"); R(x + 1, y + 3, 4, 3, "#c98f55"); R(x + 1, y + 5, 1, 1, "#3a2a1d"); R(x + 3, y + 5, 1, 1, "#3a2a1d"); R(x, y, 6, 1, "#ffffff"); }
+};
+function drawAct(s, img, t){
+  const y = Math.round(s.y), k = s.at, skin = "#fcd9be", ink = "#4a2a1a", shoe = SHOES[s.id % SHOES.length]; let x = Math.round(s.x);
+  const shadow = (w = 11) => R(x - (w >> 1), y, w, 2, "rgba(42,22,10,.3)");
+  if (s.act === "roll"){                                                     // 在野餐墊上滾過來、滾過去
+    const span = 44, d = k / 1000 * 15 % (span * 2), off = d < span ? d : span * 2 - d; x = Math.round(208 - span / 2 + off); s.x = s.tx = x;
+    const turn = Math.floor(off / 5.5);
+    R(x - 9, y, 18, 2, "rgba(42,22,10,.3)"); ctx.save(); ctx.translate(x, y - 7); ctx.rotate(turn * Math.PI / 2); ctx.drawImage(img, -8, -10); ctx.restore(); return;
+  }
+  if (s.act === "gym"){                                                      // 開合跳＋左右伸展
+    const beat = Math.floor(k / 380), stretch = Math.floor(beat / 8) % 2, up = beat % 2, dy = !stretch && up ? 2 : 0, lean = stretch ? (Math.floor(beat / 2) % 2 ? 2 : -2) : 0;
+    shadow(); ctx.drawImage(img, 0, 0, 16, 12, x - 8 + lean, y - 18 - dy, 16, 12); ctx.drawImage(img, 0, 12, 16, img.height - 12, x - 8, y - 6 - dy, 16, img.height - 12);
+    if (up || stretch) [-8, 6].forEach(a => { R(x + a + lean, y - 17 - dy, 3, 8, ink); R(x + a + 1 + lean, y - 16 - dy, 1, 6, skin); }); return;
+  }
+  if (s.act === "rope"){                                                     // 跳繩：繩子從頭上繞到腳下
+    const c = k % 640 / 640, dy = c > .3 && c < .75 ? Math.round(Math.sin((c - .3) / .45 * Math.PI) * 5) : 0, ang = (c + .5) * Math.PI * 2, ry = Math.cos(ang) * 13;
+    shadow(9); const rope = () => { for (let i = 0; i <= 20; i++){ const u = i / 20, rx = Math.round(x - 10 + u * 20), yy = Math.round(y - 8 - Math.sin(u * Math.PI) * ry); R(rx, yy, 1, 2, "#e0604a"); } };
+    if (Math.sin(ang) > 0) rope(); ctx.drawImage(img, x - 8, y - 18 - dy); R(x - 11, y - 9, 3, 2, ink); R(x + 8, y - 9, 3, 2, ink); if (Math.sin(ang) <= 0) rope(); return;
+  }
+  if (s.act === "chop"){                                                     // 劈柴：舉高 → 劈下 → 木頭裂成兩半
+    const c = k % 1700 / 1700, hit = c > .5, lift = !hit, dy = c > .35 && c < .5 ? 1 : 0;
+    shadow(); ctx.drawImage(img, x - 8, y - 18 - dy);
+    if (c > .92 || c <= .5){ R(9, 196, 7, 8, ink); R(10, 197, 5, 6, "#c98a4b"); R(10, 197, 5, 1, "#f0c88c"); }                   // 還沒劈的木頭
+    else { const o = Math.min(5, Math.round((c - .5) * 30)); [[8 - o, 1], [13 + o, -1]].forEach(([lx]) => { R(lx, 197 + o, 4, 7, ink); R(lx + 1, 198 + o, 2, 5, "#f0c88c"); }); if (c < .62) [[5, 193], [18, 192], [11, 189]].forEach(([a, b]) => R(a, b, 2, 1, "#ffe28a")); }
+    if (lift){ const h = Math.min(1, c / .3), ax = x - 6, ay = Math.round(y - 12 - 6 * h); R(ax, ay - 5, 2, 12, ink); R(ax, ay - 4, 1, 10, "#d9a45c"); R(ax - 5, ay - 6, 7, 5, ink); R(ax - 4, ay - 5, 5, 3, "#cfd6de"); R(ax - 4, ay - 5, 1, 3, "#ffffff"); }
+    else { R(x - 14, y - 10, 11, 3, ink); R(x - 13, y - 9, 10, 1, "#d9a45c"); R(x - 16, y - 12, 5, 7, ink); R(x - 15, y - 11, 3, 5, "#cfd6de"); R(x - 15, y - 7, 3, 1, "#ffffff"); }
+    return;
+  }
+  // 吃漢堡、吃熱狗、喝飲料：在野餐墊上坐著，在草地上站著；一口一口拿到嘴邊
+  const sit = s.seat < 2, base = sit ? y - 14 : y - 18, bite = Math.floor(k / 700) % 3 === 0;
+  R(x - 6, y, 13, 2, "rgba(42,22,10,.3)");
+  if (sit){ ctx.drawImage(img, 0, 0, 16, 15, x - 8, base, 16, 15); R(x - 4, y, 3, 2, shoe); R(x + 2, y, 3, 2, shoe); } else ctx.drawImage(img, x - 8, base);
+  const fy = base + (bite ? 7 : 11), fx = x - 3; FOOD[s.act](fx, fy); R(fx - 2, fy + 3, 2, 2, skin); R(fx + (s.act === "hotdog" ? 9 : 7), fy + 3, 2, 2, skin);
+  if (bite && s.act !== "drink") [[-5, 13], [6, 14]].forEach(([a, b]) => R(x + a, base + b + Math.floor(k / 150) % 3, 1, 1, "#e8b56a"));
+}
+
+/* ---- 永齡辦公室樓頂的旗桿：小人上去升旗、降旗 ---- */
+function drawRoof(t){
+  const O = "#4a2a1a", px = 23, top = 86, s = sprites.find(o => o.phase === "roof");
+  R(px - 2, 114, 5, 3, O); R(px, top, 1, 30, "#e6ebef"); R(px + 1, top, 1, 30, "#8a929a"); R(px - 1, top - 2, 3, 2, "#ffd166");
+  if (s){                                                          // 從樓頂後面走上來，拉著繩子
+    const up = Math.min(1, s.at / 700, (6600 - s.at) / 700), pull = s.at > 900 && s.at < 4500, b = pull ? Math.floor(s.at / 260) % 2 : 0, img = chibiSprite(s, STATUS[s.status].color), sy = Math.round(118 + (1 - up) * 19);
+    ctx.save(); ctx.beginPath(); ctx.rect(12, 60, 40, 56); ctx.clip(); ctx.drawImage(img, 28, sy - 18);
+    if (pull){ R(25, sy - 9 - b * 2, 6, 2, O); R(26, sy - 9 - b * 2, 4, 1, "#fcd9be"); R(25, sy - 6 + b * 2, 6, 2, O); R(26, sy - 6 + b * 2, 4, 1, "#fcd9be"); }
+    ctx.restore();
+  }
+  if (FLAG.h > .02){                                               // 紅旗＋紙飛機，會飄
+    const fy = Math.round(107 - FLAG.h * (107 - top)), w = Math.floor(t / 260);
+    for (let i = 0; i < 14; i++){ const d = Math.round(Math.sin((i - w) * .8) * Math.min(1, i / 4)); R(px + 2 + i, fy + d, 1, 9, O); R(px + 2 + i, fy + 1 + d, 1, 7, i % 5 === 4 ? "#b83a2e" : "#d9483b"); }
+    const d = Math.round(Math.sin((6 - w) * .8)); R(px + 5, fy + 2 + d, 7, 1, "#ffffff"); R(px + 7, fy + 3 + d, 5, 1, "#ffffff"); R(px + 9, fy + 4 + d, 2, 2, "#ffffff");
+  }
+}
+
+/* ---- 飛行訓練站：屋頂往兩邊打開，小飛機飛出來，越飛越小，消失在山裡或天空 ---- */
+function drawHangarRoof(){
+  if (roofOpen <= 0) return;
+  const w = Math.max(5, Math.round(22 * (1 - roofOpen * .78)));
+  ctx.drawImage(bare, 278, 105, 45, 13, 278, 105, 45, 13);
+  R(278, 113, 45, 5, "#2d2d3a"); R(281, 115, 39, 1, "#ffe9b8"); R(278, 117, 45, 1, "#4a2a1a");
+  ctx.drawImage(bg, 278, 105, 22, 13, 278, 105, w, 13); ctx.drawImage(bg, 300, 105, 23, 13, 323 - w, 105, w, 13);
+}
+function drawLaunch(t){
+  const s = sprites.find(o => o.phase === "launch"); if (!s || s.at < ROOF_MS) return;
+  const k = Math.min(1, (s.at - ROOF_MS) / (FLY_ALL - ROOF_MS - 500)), [gx, gy] = s.goal, a = Math.min(1, k / .3), b = Math.max(0, (k - .3) / .7), e = b * b * (3 - 2 * b);
+  const dir = gx < 300 ? -1 : 1, x = 300 + (gx - 300) * e + dir * -14 * Math.sin(b * Math.PI), y = 134 - 40 * a + (gy - 94) * e, z = 1 - .86 * Math.pow(b, .8);
+  if (k >= 1){ const f = Math.floor(t / 110) % 2; R(Math.round(gx) - 2, Math.round(gy), 5, 1, f ? "#ffffff" : "#fff1b8"); R(Math.round(gx), Math.round(gy) - 2, 1, 5, f ? "#ffffff" : "#fff1b8"); return; }   // 遠方閃一下
+  ctx.save(); ctx.beginPath(); ctx.rect(0, 0, W, 118); ctx.clip(); ctx.globalAlpha = b > .85 ? (1 - b) / .15 : 1;
+  if (b > .05) for (let i = 1; i < 5; i++) R(Math.round(x - dir * i * 7 * z), Math.round(y - 6 * z + i * 1.5 * z), Math.max(1, Math.round(4 * z)), 1, "rgba(255,255,255,.7)");   // 飛行雲
+  ctx.translate(Math.round(x), Math.round(y)); ctx.rotate(dir * -.16 * Math.min(1, b * 4)); ctx.scale(dir * z, z);
+  ctx.drawImage(riderChibi(s, STATUS[s.status].color), 0, 0, 16, 15, -9, -27, 16, 15); ctx.drawImage(SCOOTERS[s.model].img, -14, -18); ctx.restore();
+}
+
+/* ---- 餐車車頂的立體大招牌：熱狗、珍珠奶茶、漢堡（畫在步道上的人前面） ---- */
+const truckSigns = document.createElement("canvas"); truckSigns.width = 112; truckSigns.height = 24;
+(function(){
+  const g = truckSigns.getContext("2d"), r = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(x - 270, y - 160, w, h); }, O = "#4a2a1a";
+  const post = (a, b) => [a, b].forEach(x => { r(x, 178, 3, 5, O); r(x + 1, 178, 1, 5, "#aab4bd"); });
+  // 🌭 熱狗：麵包夾著長長的香腸，擠上黃芥末
+  post(278, 293); r(274, 169, 28, 9, O); r(272, 170, 32, 6, O); r(275, 170, 26, 7, "#e8b56a"); r(275, 170, 26, 1, "#f6d295"); r(275, 176, 26, 1, "#c08a42");
+  r(273, 171, 30, 4, "#c4553a"); r(273, 171, 30, 1, "#e57c5c"); r(273, 174, 30, 1, "#963a26"); for (let i = 0; i < 24; i++) r(276 + i, 172 + [0, 0, 1, 1][i % 4], 1, 1, "#ffd84d");
+  // 🧋 珍珠奶茶
+  post(319, 330); r(324, 160, 4, 7, O); r(325, 160, 2, 7, "#e0604a"); r(316, 165, 20, 3, O); r(317, 166, 18, 1, "#ffffff"); r(317, 168, 18, 11, O); r(318, 168, 16, 10, "#f0d9b0"); r(318, 170, 16, 8, "#d3a06a"); r(318, 168, 3, 10, "rgba(255,255,255,.45)");
+  [[320, 175], [323, 176], [326, 175], [329, 176], [331, 174], [324, 173]].forEach(([x, y]) => r(x, y, 2, 2, "#3a2418"));
+  // 🍔 漢堡：芝麻麵包、生菜、起司、肉排、番茄
+  post(353, 368); r(353, 161, 18, 2, O); r(350, 163, 24, 3, O); r(349, 165, 26, 14, O); r(353, 162, 18, 1, "#f6c37a"); r(351, 163, 22, 2, "#eaa85a"); r(350, 165, 24, 3, "#dd9445");
+  [[355, 163], [360, 162], [365, 164], [369, 163], [358, 165]].forEach(([x, y]) => r(x, y, 1, 1, "#fff4d6")); r(349, 168, 26, 2, "#7fc05a"); for (let i = 0; i < 26; i += 4) r(349 + i, 170, 2, 1, "#5f9a42");
+  r(350, 170, 24, 1, "#e0604a"); r(350, 171, 24, 2, "#ffd166"); r(354, 173, 4, 1, "#ffd166"); r(365, 173, 4, 1, "#ffd166"); r(350, 173, 24, 2, "#6b3a20"); r(354, 173, 4, 1, "#ffd166"); r(365, 173, 4, 1, "#ffd166"); r(350, 175, 24, 3, "#dd9445"); r(350, 177, 24, 1, "#b8742e");
+})();
 
 /* ---- 開小飛機的小人（面向行進方向）：小飛機只在步道上「滑行」，不會飛起來 ---- */
 /* ---- ✈️ 五款圓胖小客機（面向右邊，預先畫好＋可可色外框）；body 是尾翼與彩帶顏色，helmet／visor 是駕駛戴的飛行帽與護目鏡 ---- */
@@ -1428,7 +1546,7 @@ function drawCloud(c){
   R(x, y, 22, 4, "#ffffff"); R(x + 4, y - 3, 12, 3, "#ffffff"); R(x + 2, y + 3, 18, 1, "#e3eeea"); R(x + 6, y - 2, 4, 1, "#fffdf2");
 }
 
-/* ---- ✈️ 飛行員元素：雙翼飛機（拖著公告布條）、紙飛機、風向袋 ---- */
+/* ---- ✈️ 飛行員元素：雙翼飛機（拖著公告布條）、紙飛機 ---- */
 const AV = { cap: "#9b7d42", capDark: "#7a6132", capLight: "#b8995a", goggle: "#9ff5cf", strap: "#4a5656", dot: "#f2d25c", skin: "#fcd9be", ink: "#4a2a1a" };
 const biplane = { x: -400, y: 22, v: 0.03, wait: 1500, msg: 0, ropeLen: 14 };
 const banner = document.createElement("div");
@@ -1581,12 +1699,6 @@ function drawPaperPlane(p, dt){
   const x = Math.round(p.x), y = Math.round(p.base + Math.sin(p.x / 18) * 3);
   R(x, y, 8, 1, "#ffffff"); R(x + 2, y + 1, 6, 1, "#ffffff"); R(x + 4, y + 2, 4, 1, "#dfe6ec"); R(x + 5, y - 1, 3, 1, "#eef3f6");
 }
-function drawWindsock(t){                                       // 永齡辦公室屋頂的風向袋
-  R(16, 102, 1, 15, "#cfd6de"); R(15, 101, 3, 1, "#8a929a");
-  const wave = Math.floor(t / 300) % 2;
-  for (let i = 0; i < 4; i++) R(17 + i * 2, 102 + (i > 1 ? wave : 0), 2, 3 - (i > 2 ? 1 : 0), i % 2 ? "#ffffff" : "#ff8a3d");
-}
-
 /* ---- 主迴圈 ---- */
 /* 省電設定：每秒只畫 15 次（像素風本來就一格一格動，看起來沒差）；
    啟航站滑出畫面、或切到別的分頁時，動畫完全暫停 */
@@ -1644,11 +1756,11 @@ function drawWheel(t){
   for (let i = 0; i < 12; i++){
     const [c, d] = CABINS[i % 6], a = a0 + i * TAU / 12, x = Math.round(cx + Math.cos(a) * rr) - 4, y = Math.round(cy + Math.sin(a) * rr) - 3;
     R(x + 3, y - 2, 3, 2, O); R(x + 4, y - 2, 1, 1, "#ffd166");
+    const pas = sprites.find(s => s.cabin === i && s.phase === "inside");                       // 有人坐的車廂，直接變成他的頭像
+    if (pas){ ctx.drawImage(chibiSprite(pas, STATUS[pas.status].color), 0, 0, 16, 12, x - 4, y - 2, 16, 12); continue; }
     R(x + 1, y - 1, 7, 1, O); R(x, y, 9, 8, O); R(x + 1, y + 8, 7, 1, O);
     R(x + 2, y - 1, 5, 1, c); R(x + 1, y, 7, 1, c); R(x + 1, y + 1, 7, 1, "#ffe28a");
     R(x + 1, y + 2, 7, 3, "#d9f1fa"); R(x + 1, y + 2, 2, 1, "#ffffff"); R(x + 4, y + 2, 1, 3, d);
-    const pas = sprites.find(s => s.cabin === i && s.phase === "inside");                       // 坐在車廂裡的小人
-    if (pas){ R(x + 2, y + 1, 5, 2, pas.hair); R(x + 2, y + 3, 5, 2, "#fcd9be"); R(x + 3, y + 3, 1, 1, "#2a160a"); R(x + 5, y + 3, 1, 1, "#2a160a"); }
     R(x + 1, y + 5, 7, 3, c); R(x + 1, y + 7, 7, 1, d); R(x + 4, y + 5, 1, 1, "#ffe28a");
   }
   // 周圍的小星光
@@ -1698,10 +1810,10 @@ function frame(t){
   drawWheel(t);
   paperPlanes.forEach(p => drawPaperPlane(p, dt));
   drawBiplane(t, dt);
-  drawWindsock(t);
+  drawRoof(t); drawHangarRoof(); drawLaunch(t);
   drawDoors();
-  [...sprites, ...passers.map(p => ({ passer: p, y: ROAD_Y }))].sort((a, b) => a.y - b.y)
-    .forEach(s => s.passer ? drawScooterRider(Math.round(s.passer.x), ROAD_Y, s.passer.dir, s.passer.model, s.passer.img, s.passer.pants, s.passer.shoe, t) : drawSprite(s, t));
+  [...sprites, { signs: 1, y: 182 }, ...passers.map(p => ({ passer: p, y: ROAD_Y }))].sort((a, b) => a.y - b.y)
+    .forEach(s => s.signs ? ctx.drawImage(truckSigns, 270, 160) : s.passer ? drawScooterRider(Math.round(s.passer.x), ROAD_Y, s.passer.dir, s.passer.model, s.passer.img, s.passer.pants, s.passer.shoe, t) : drawSprite(s, t));
   if (selected) moveTip(selected);
 }
 
@@ -1729,7 +1841,7 @@ const SPOTS = [
       (Math.hypot(p.x - WHEEL.x, p.y - WHEEL.y) < WHEEL.r + 7 && fgX.getImageData(p.x | 0, p.y | 0, 1, 1).data[3] === 0) },
   { name: "🏢 永齡辦公室", desc: "有事情想問，<br>歡迎來找我們聊聊 🌿", x0: 8,   x1: 112, y0: 78, y1: 152, tipX: 60,  tipY: 92 },
   { name: "🏫 合作國小",   desc: "放學後，老師和孩子<br>一起努力的地方 🌱", x0: 157, x1: 265, y0: 70, y1: 156, tipX: 211, tipY: 76 },
-  { name: "🛫 飛行訓練站", desc: "課輔老師培訓資料<br>籌備中，敬請期待 ✈", x0: 266, x1: 348, y0: 82, y1: 156, tipX: 262, tipY: 96 },
+  { name: "🛫 飛行訓練站", x0: 261, x1: 348, y0: 82, y1: 156, nav: "./flight/" },
   // 點了直接進新頁面（nav）
   { name: "🧰 教具小屋",   x0: 26,  x1: 128, y0: 168, y1: H, nav: "./gear/" },
   { name: "🧺 野餐休憩區", x0: 150, x1: 262, y0: 170, y1: H, nav: "./picnic/" },

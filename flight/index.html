@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>飛行訓練站｜東華航空啟航站</title>
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/assets/icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="啟航站">
+<meta name="theme-color" content="#a9d0c5">
+<style>
+:root{ --cocoa:#5b3424; --orange:#d65f17; --brick:#b8402b; --apricot:#f7c38d; --cream:#fff7ea; --muted:#75563f; }
+*{box-sizing:border-box}
+html,body{margin:0}
+body{
+  font:400 17px/1.6 "Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif; color:var(--cocoa); min-height:100vh; word-break:keep-all; overflow-wrap:anywhere;
+  background:
+    radial-gradient(ellipse 45% 35% at 8% 12%, rgba(168,206,196,.55), transparent 70%),
+    radial-gradient(ellipse 40% 40% at 95% 85%, rgba(150,196,212,.5), transparent 70%),
+    radial-gradient(ellipse 50% 30% at 70% 5%, rgba(247,195,141,.45), transparent 70%),
+    #fbf0dc;
+}
+.wrap{max-width:760px;margin:0 auto;padding:16px 16px 40px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.px{font:inherit;font-size:16px;font-weight:800;display:inline-flex;align-items:center;min-height:44px;text-decoration:none;color:var(--cocoa);border:3px solid var(--cocoa);background:var(--cream);padding:6px 14px;box-shadow:0 4px 0 var(--cocoa);cursor:pointer}
+.px:active{transform:translateY(3px);box-shadow:0 1px 0 var(--cocoa)}
+:focus-visible{outline:4px solid #2f6f93;outline-offset:3px}
+h1{margin:20px 0 0;text-align:center;font-size:32px;line-height:1.3;color:var(--orange);letter-spacing:.06em;
+  text-shadow:3px 0 #fff,-3px 0 #fff,0 3px #fff,0 -3px #fff,2px 2px #fff,-2px 2px #fff,2px -2px #fff,-2px -2px #fff,0 6px 0 rgba(91,52,36,.3)}
+.sub{text-align:center;margin:10px 0 16px}
+.scene{border:4px solid var(--cocoa);box-shadow:0 0 0 3px #fffdf6,0 7px 0 var(--cocoa);overflow:hidden}
+canvas{display:block;width:100%;height:auto;image-rendering:pixelated}
+.games{list-style:none;margin:28px 0 0;padding:0;display:grid;gap:18px}
+.games a,.games div.soon{display:grid;grid-template-columns:64px minmax(0,1fr);gap:16px;align-items:center;padding:16px;background:var(--cream);border:4px solid var(--cocoa);box-shadow:inset 0 0 0 3px #fffdf6,inset 0 0 0 6px var(--apricot),0 6px 0 var(--cocoa);color:inherit;text-decoration:none}
+.games a:active{transform:translateY(4px);box-shadow:inset 0 0 0 3px #fffdf6,inset 0 0 0 6px var(--apricot),0 2px 0 var(--cocoa)}
+.games b{display:block;font-size:21px;line-height:1.4}
+.games .go{display:inline-block;margin-top:8px;background:var(--brick);color:#fff;font-weight:800;font-size:16px;padding:4px 14px;border:3px solid var(--cocoa)}
+.games div.soon{background:transparent;border-style:dashed;box-shadow:none;color:var(--muted)}
+.games svg{width:64px;height:64px;display:block}
+
+/* 麵包屑導覽：告訴你現在在哪一層 */
+.bc{display:flex;flex-wrap:wrap;align-items:center;gap:0 6px;font-size:14px;line-height:1.4;color:var(--muted);margin-bottom:8px}
+.bc a{color:inherit;display:inline-flex;align-items:center;min-height:36px;padding:0 2px;text-underline-offset:3px}
+.bc b{font-weight:800}
+.px,.games a{transition:transform .12s ease-out}
+@media (max-width:560px){ h1{font-size:28px} }
+.big{display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;align-items:center;margin-top:28px;padding:20px;background:var(--cream);border:4px solid var(--cocoa);box-shadow:inset 0 0 0 3px #fffdf6,inset 0 0 0 6px var(--apricot),0 6px 0 var(--cocoa)}
+.big svg{width:76px;height:76px;display:block}.big h2{margin:0;font-size:25px;line-height:1.35}.big p{margin:4px 0 0}
+.start{grid-column:1/-1;justify-self:center;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:56px;padding:8px 34px;font:inherit;font-size:21px;font-weight:900;color:#fff;text-decoration:none;border:3px solid #fffdf6;outline:3px solid var(--cocoa);border-radius:14px;background:#4e7a5c;box-shadow:0 6px 0 3px #315a3f;margin:4px 0 8px}
+.start:active{transform:translateY(4px);box-shadow:0 2px 0 3px #315a3f}
+.start.wait{background:#e9dcc6;color:var(--muted);box-shadow:none;outline-style:dashed;outline-color:var(--muted);font-size:18px}
+.tagt{display:inline-block;font-size:14px;font-weight:800;background:#ffe2b8;border:2px solid #c98a1e;border-radius:999px;padding:0 10px;margin-left:8px;vertical-align:3px}
+@media (min-width:641px) and (pointer:coarse){ body{font-size:19px}.wrap{max-width:860px}h1{font-size:38px}.big h2{font-size:29px}.start{font-size:24px}.games b{font-size:24px} }
+</style>
+<script>
+/* 門禁：和其他內頁一樣要先登入；剛登入時身分會晚一點寫入，讀到再打開 */
+function kefuSession(){ for (const st of ["sessionStorage", "localStorage"]) { try { const s = JSON.parse(window[st].getItem("yl-cloud-session") || "null"); if (s && s.token) return s; } catch (e) {} } return null; }
+const ME = kefuSession();
+if (!ME && location.protocol.startsWith("http")) location.replace("../");
+</script>
+</head>
+<body>
+<div class="wrap">
+  <nav class="bc" aria-label="你在這裡"><a href="../">首頁</a><span aria-hidden="true">›</span><b aria-current="page">飛行訓練站</b></nav>
+  <header class="top">
+    <a class="px" href="../">回首頁</a>
+    <button class="px" type="button" id="logout">登出</button>
+  </header>
+  <h1>飛行訓練站</h1>
+  <p class="sub">課輔老師的培訓都在這裡，準備好就起飛 ✈</p>
+  <div class="scene"><canvas id="cv" width="240" height="132" role="img" aria-label="山腳下的機棚打開屋頂，小飛機從裡面飛出來，飛向遠山"></canvas></div>
+  <section class="big" id="sign" aria-label="培訓簽到"></section>
+  <ul class="games" id="games"></ul>
+</div>
+<p class="ver" style="text-align:center;font-size:13px;margin:10px 0 18px;opacity:.75">東華航空啟航站 v0.97・12/31 更新</p>
+<script>
+/* ===== 培訓簽到按鈕 =====
+   現在是試用版（假名單）：專職人員可以點進去試，課輔老師先看到「培訓前開放」。
+   真名單接好、要開放給老師時，把 OPEN_TO_TEACHERS 改成 true */
+const OPEN_TO_TEACHERS = false;
+const SIGN_URL = "../training/#signin";
+const PASS = `<svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><path fill="#4a2a1a" d="M2 1h12v14H2z"/><path fill="#fffaf0" d="M3 2h10v12H3z"/><path fill="#5f8f9b" d="M3 2h10v3H3z"/><path fill="#fff" d="M5 3h5v1H5zM8 2h1v1H8z"/><path fill="#c9b79a" d="M4 6h5v1H4zM4 8h4v1H4z"/><path fill="#4e9a63" d="M11 7h1v1h-1zM10 8h1v1h-1zM9 9h1v1H9zM8 10h1v1H8zM7 9h1v1H7zM6 8h0v0zM11 8h1v1h-1zM10 9h1v1h-1zM9 10h1v1H9zM8 11h1v1H8zM7 10h1v1H7zM6 9h1v1H6z"/></svg>`;
+function drawSign(){
+  const s = kefuSession(), role = s && s.me && s.me.role, staff = role && role !== "teacher", open = staff || OPEN_TO_TEACHERS;
+  document.getElementById("sign").innerHTML = `${PASS}<div><h2>培訓簽到${staff && !OPEN_TO_TEACHERS ? '<span class="tagt">試用版</span>' : ""}</h2><p>${open ? "到培訓現場，掃入口的 QR Code 簽到。" : "培訓當天，在這裡掃入口的 QR Code 簽到。"}</p></div>` +
+    (open ? `<a class="start" href="${SIGN_URL}">✈ 前往培訓簽到</a>` : `<span class="start wait">🔒 培訓前開放</span>`) +
+    (staff && !OPEN_TO_TEACHERS ? `<p style="grid-column:1/-1;margin:0;font-size:15px;color:var(--muted);text-align:center">目前是假名單，簽到不會送出；課輔老師會看到「培訓前開放」。</p>` : "");
+  if (s && !role) setTimeout(drawSign, 1000);
+}
+drawSign();
+/* ===== 之後要放的內容：做好一項，就把 soon 拿掉、加上 href ===== */
+const ITEMS = [
+  { icon: "📚", name: "培訓資料", desc: "課程講義和影片，準備中" },
+  { icon: "🗓️", name: "培訓課表", desc: "日期、時間和教室，準備中" }
+];
+document.getElementById("games").innerHTML = ITEMS.map(g => { const c = `<span style="font-size:44px;text-align:center;line-height:1.4" aria-hidden="true">${g.icon}</span><span><b>${g.name}</b>${g.desc}</span>`; return `<li>${g.href ? `<a href="${g.href}">${c}</a>` : `<div class="soon">${c}</div>`}</li>`; }).join("");
+
+/* ===== 機棚動畫：屋頂打開，小飛機飛向遠山 ===== */
+const cv = document.getElementById("cv"), ctx = cv.getContext("2d"), W = 240, H = 132, O = "#4a2a1a";
+let G = ctx;
+const R = (x, y, w, h, c) => { G.fillStyle = c; G.fillRect(x, y, w, h); };
+const bg = document.createElement("canvas"); bg.width = W; bg.height = H; G = bg.getContext("2d");
+["#8fc6e4", "#9ccfe9", "#acd9ee", "#bfe3f2", "#d3ecf3", "#e6f3ee"].forEach((c, i) => R(0, i * 16, W, 16, c));
+R(202, 12, 12, 12, "#fff1b8"); R(200, 14, 16, 8, "#fff1b8"); R(204, 14, 8, 8, "#ffe07a");
+for (let x = 0; x < W; x++){
+  const m = Math.round(62 + 13 * Math.sin(x / 21 + 1) + 6 * Math.sin(x / 7.5)); R(x, m, 1, H - m, "#8fb2c2"); R(x, m, 1, 2, "#ffffff");
+  const h = Math.round(83 + 7 * Math.sin(x / 26) + 3 * Math.sin(x / 9 + 2)); R(x, h, 1, H - h, "#6aa562"); R(x, h, 1, 2, "#8cc070");
+}
+R(0, 102, W, 30, "#8fc26e"); R(0, 102, W, 1, "#b3da8d");
+for (let i = 0; i < 90; i++) R((i * 53) % W, 105 + (i * 17) % 26, 2, 1, i % 3 ? "#7bb05c" : "#a8d384");
+[[20, 88], [40, 94], [196, 90], [218, 95]].forEach(([x, y]) => { R(x + 5, y + 16, 4, 7, "#5a3b22"); for (let k = 0; k < 5; k++){ R(x + 4 - k, y + k * 3, 6 + k * 2, 4, O); R(x + 5 - k, y + k * 3 + 1, 4 + k * 2, 2, "#5f9a58"); R(x + 5 - k, y + k * 3 + 1, 2 + k, 1, "#8cc070"); } });
+// 跑道、塔台、機棚牆面
+R(0, 116, W, 10, O); R(0, 117, W, 8, "#6b7480"); for (let x = 4; x < W; x += 18) R(x, 120, 10, 2, "#fff");
+R(172, 58, 13, 58, O); R(173, 58, 11, 58, "#e6dfcc"); R(181, 58, 3, 58, "#c8bea6"); [70, 82, 94].forEach(y => { R(176, y, 5, 4, O); R(177, y + 1, 3, 2, "#9fd3f0"); });
+R(166, 45, 25, 14, O); R(167, 46, 23, 12, "#9fd3f0"); R(168, 47, 5, 1, "#fff"); for (let x = 172; x < 190; x += 5) R(x, 46, 1, 12, "#4a6a7a"); R(164, 42, 29, 4, O); R(165, 42, 27, 3, "#c9452f"); R(178, 33, 1, 9, "#5a6470"); R(177, 32, 3, 2, "#ff5a4a");
+R(82, 84, 76, 32, O); R(83, 84, 74, 32, "#efe6d2"); R(83, 84, 3, 32, "#fff7ea"); R(152, 84, 5, 32, "#d8ccb2"); R(94, 94, 52, 22, O); for (let y = 95; y < 116; y++) R(95, y, 50, 1, y % 2 ? "#b4bcc4" : "#8a929a");
+R(92, 86, 56, 5, O); R(93, 87, 54, 3, "#1f4a35"); for (let x = 96; x < 145; x += 6) R(x, 88, 3, 1, "#F2C14E");
+G = ctx;
+function plane(x, y, z, a){                                            // 圓胖小飛機，面向左邊
+  ctx.save(); ctx.globalAlpha = a; ctx.translate(Math.round(x), Math.round(y)); ctx.rotate(.14); ctx.scale(z, z);
+  R(-16, -5, 32, 12, O); R(-18, -3, 36, 8, O); R(-15, -4, 30, 10, "#fbfbf7"); R(-17, -2, 34, 6, "#fbfbf7"); R(-15, 3, 30, 3, "#d5dde4"); R(-13, 1, 26, 2, "#4f8fd0");
+  R(-14, -4, 6, 4, "#2d3a5a"); R(-13, -3, 2, 1, "#9fd3f0"); for (let i = 0; i < 4; i++) R(-4 + i * 4, -2, 2, 2, "#5a7aa8"); R(12, -11, 6, 9, O); R(13, -10, 4, 8, "#4f8fd0"); R(-4, 4, 13, 4, O); R(-3, 5, 11, 2, "#8fc0ec");
+  R(-8, -16, 12, 12, O); R(-7, -15, 10, 5, "#9b7d42"); R(-7, -11, 10, 6, "#fcd9be"); R(-7, -12, 8, 2, "#9ff5cf"); R(-5, -9, 1, 2, "#2a160a"); R(-2, -9, 1, 2, "#2a160a");
+  ctx.restore();
+}
+function draw(t){
+  const c = t % 9000, open = Math.max(0, Math.min(1, c < 4200 ? c / 1000 : 1 - (c - 4200) / 1000)), k = Math.max(0, Math.min(1, (c - 900) / 6600));
+  ctx.drawImage(bg, 0, 0);
+  if (k > 0 && k < 1){ const a = Math.min(1, k / .3), b = Math.max(0, (k - .3) / .7), e = b * b * (3 - 2 * b); ctx.save(); if (b === 0){ ctx.beginPath(); ctx.rect(0, 0, W, 84); ctx.clip(); }
+    plane(120 - 66 * e, 98 - 48 * a - 0 * e, 1 - .82 * Math.pow(b, .8), b > .85 ? (1 - b) / .15 : 1); ctx.restore(); }
+  R(84, 80, 72, 5, "#2d2d3a"); R(88, 82, 64, 1, "#ffe9b8");
+  const w = Math.max(9, Math.round(38 * (1 - open * .76)));                // 圓拱屋頂分成兩半，往兩邊收
+  for (let i = 0; i < w; i++){ const u = i / w, h = Math.round(22 * Math.sqrt(Math.max(0, 1 - (1 - u) ** 2))) + 1, col = i % 5 === 0 ? "#a9c6d8" : i % 5 === 4 ? "#5f7f96" : "#7fa1b8";
+    [82 + i, 157 - i].forEach(x => { R(x, 84 - h, 1, h, col); R(x, 83 - h, 1, 1, O); }); }
+  R(81, 84, 78, 1, O);
+}
+const still = matchMedia("(prefers-reduced-motion:reduce)").matches; let last = -99;
+(function tick(t){ if (t - last > 80 || still){ last = t; draw(still ? 3000 : t); } if (!still) requestAnimationFrame(tick); })(0);
+
+/* ===== 登出：和首頁相同，課輔紀錄系統也會一起登出 ===== */
+const KEFU_SESSION_KEY = "yl-cloud-session";
+function logout(){
+  if (!confirm("確定要登出嗎？\n（課輔紀錄系統也會一起登出）")) return;
+  for (const st of ["localStorage", "sessionStorage"]) { try { window[st].removeItem(KEFU_SESSION_KEY); } catch (e) {} }
+  location.href = "../";
+}
+document.getElementById("logout").addEventListener("click", logout);
+</script>
+</body>
+</html>
