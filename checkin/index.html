@@ -155,6 +155,12 @@ input:focus,select:focus,textarea:focus{outline:3px solid #7fb6c9; outline-offse
 .btn.cta.blue{border-color:#fff;outline-color:#2c5f76;box-shadow:0 6px 0 1px #2c5f76}.btn.cta.blue:active{box-shadow:none}
 .btn.ghost.sm{width:fit-content;min-width:150px;max-width:100%;margin:10px auto 8px;padding:8px 22px;border-radius:12px;background:var(--panel);border-color:var(--line)}
 .btn.big{border-radius:14px}.btn.big.blue{border-color:#fff;outline:2px solid #2c5f76;box-shadow:0 6px 0 1px #2c5f76}.btn.big.green{border-color:#fff;outline:2px solid #3b5e46;box-shadow:0 6px 0 1px #3b5e46}.btn.big:active{box-shadow:none}
+/* 日期欄：只顯示月／日（實際存的仍是含年份的完整日期） */
+.dmd{position:relative;display:block}
+.dmd input[type=date]{color:transparent;caret-color:transparent}
+.dmd input[type=date]::-webkit-datetime-edit{opacity:0}
+.dmd input[type=date]::-webkit-date-and-time-value{opacity:0}
+.dmd>span{position:absolute;left:14px;top:50%;transform:translateY(-50%);pointer-events:none;font-weight:700;white-space:nowrap}
 /* 進度條 */
 .prog{margin:0 0 14px;font-size:14px;font-weight:800}
 .prog i{display:block;height:14px;margin-top:4px;border-radius:99px;overflow:hidden;background:#fff;border:2px solid var(--line)}
@@ -279,6 +285,7 @@ if (!window.KEFU_USER) document.documentElement.classList.add("locked");
       <label class="check"><input type="checkbox" name="safe" value="學童離校確認"><span><b>學童離校確認</b><br><span class="muted">每位學生都已由家長接回或安全離校</span></span></label>
       <label class="check"><input type="checkbox" name="safe" value="門窗電源關閉"><span><b>門窗電源關閉</b><br><span class="muted">門窗上鎖，電燈、冷氣、電扇都已關閉</span></span></label>
       <label class="check"><input type="checkbox" name="safe" value="教室整潔帶走垃圾"><span><b>教室整潔、帶走垃圾</b><br><span class="muted">桌椅歸位，垃圾已帶走</span></span></label>
+      <label class="check"><input type="checkbox" name="safe" value="教室關門照片/錄影"><span><b>教室關門照片/錄影</b><br><span class="muted">有需要的班級已傳給專員</span></span></label>
 
       <div class="notice bad" id="outMsg"></div>
       <button class="btn green cta" type="submit">✓ 確認簽退</button>
@@ -493,6 +500,8 @@ function termOf(s){
   if (m === 1) return `${y - 1912}-1`;
   return `${y - 1912}-2`;
 }
+/* 給人看的日期：只要月／日 */
+const md = s => { const a = String(s || "").split("-"); return a.length === 3 ? `${+a[1]}/${+a[2]}` : String(s || ""); };
 const uid = () => (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2));
 const store = {
   get(k, d){ try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } },
@@ -700,6 +709,20 @@ function setPicker(p, school, cls){
 }
 $$("[data-picker]").forEach(mountPicker);
 
+/* 日期欄只顯示「月／日（星期）」：畫面上蓋一層文字，欄位裡存的仍是含年份的完整日期 */
+function mdDate(el){
+  if (el.dataset.md) return; el.dataset.md = 1;
+  const box = document.createElement("span"), tx = document.createElement("span"); box.className = "dmd";
+  el.replaceWith(box); box.append(el, tx);
+  const p = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value");
+  const show = () => { const v = p.get.call(el); tx.textContent = v ? `${+v.slice(5, 7)}/${+v.slice(8)}（${"日一二三四五六"[new Date(v + "T00:00:00").getDay()]}）` : "請選日期"; };
+  Object.defineProperty(el, "value", { get(){ return p.get.call(el); }, set(v){ p.set.call(el, v); show(); } });
+  ["input", "change"].forEach(e => el.addEventListener(e, show));
+  el.addEventListener("click", () => { try { el.showPicker(); } catch {} });
+  show();
+}
+document.querySelectorAll('input[type="date"]').forEach(mdDate);
+
 /* ===================== 分頁切換 ===================== */
 let currentView = "clock", lastWorkView = "clock";
 const TITLES = { clock: "現場簽到退", makeup: "忘記打卡・自助補打卡", meeting: "會議簽到", leave: "請假與代課交接", gear: "教具借還", done: "完成" };
@@ -711,7 +734,7 @@ function show(v){
   const t = $(`.tab[data-v="${v}"]`); if (t) t.scrollIntoView({ inline: "center", block: "nearest" });
   window.scrollTo(0, 0);
 }
-$$(".tab").forEach(t => t.addEventListener("click", () => show(t.dataset.v)));
+$$(".tab").forEach(t => t.addEventListener("click", () => { show(t.dataset.v); prefillClass(); }));
 
 /* ===================== 完成頁 ===================== */
 function done(title, lines, res, icon = "✅"){
@@ -744,6 +767,56 @@ function refreshToday(){
   if (r["簽退"]) parts.push(`${r["簽退"]} 已簽退`);
   $("#c-today").textContent = parts.length ? "今天：" + parts.join("，") : "今天還沒有打卡紀錄";
 }
+/* ===== 自動帶入班級 =====
+   1. 先問後台「登入的這位老師帶哪一班」（試算表「負責班級」），只會拿到自己的
+   2. 依星期幾挑出那天有課的班；同一天有兩班時，先帶時間早的，簽退後換下一班
+   3. 後台查不到時，才用「上次在星期幾打卡的班」
+   班級每週上課時間（和專員工作區的課表相同，換學期時一起更新）：{ 班級: { 星期幾: 上課時間 } } */
+const CLASS_TIME = {"中城A":{"1":"17:00","2":"17:00","4":"17:00","5":"16:00"},"中城B":{"1":"17:00","2":"17:00","4":"17:00","5":"16:00"},"中正A":{"1":"16:05","2":"16:05","4":"16:05","5":"16:05"},"中正B":{"1":"16:05","2":"16:05","4":"16:05","5":"16:05"},"佳民二甲":{"1":"13:30","2":"13:30","5":"13:30"},"光華A":{"1":"16:40","2":"16:40","4":"16:40","5":"16:40"},"光華B":{"1":"16:40","2":"16:40","4":"16:40","5":"16:40"},"光華C":{"1":"16:40","2":"16:40","4":"16:40","5":"16:40"},"光華三甲":{"1":"16:40","2":"16:40","4":"16:40","5":"16:40"},"光華二甲":{"1":"14:10","4":"13:20","5":"13:20"},"化仁三甲":{"1":"16:00","2":"16:00","4":"16:00","5":"14:50"},"化仁二甲":{"1":"14:10","3":"13:20","5":"14:10"},"化仁五甲":{"1":"16:00","2":"16:00","4":"16:00","5":"16:00"},"卓楓A":{"1":"16:00","2":"16:00","4":"16:00","5":"16:00"},"南華A":{"1":"16:40","2":"16:40","4":"16:40","5":"16:40"},"南華B":{"1":"16:40","2":"16:40","4":"16:40","5":"16:40"},"吉安A":{"1":"16:40","2":"16:40","4":"16:40","5":"16:40"},"嘉里A":{"1":"16:40","2":"16:40","4":"16:40","5":"16:40"},"嘉里B":{"1":"16:40","2":"16:40","4":"16:40","5":"16:40"},"太昌A":{"1":"16:40","2":"16:40","4":"16:40","5":"15:50"},"太昌三乙":{"1":"16:40","2":"16:40","4":"16:40"},"太昌三甲":{"1":"16:40","2":"16:40","4":"16:40"},"富里三甲":{"1":"15:50","2":"15:50","3":"13:20","4":"15:50","5":"15:00"},"富里二甲":{"1":"13:20","2":"14:20","4":"15:50","5":"13:20"},"忠孝A":{"1":"16:10","2":"16:10","4":"16:10","5":"16:10"},"忠孝B":{"1":"16:10","2":"16:10","4":"16:10","5":"16:10"},"忠孝C":{"1":"16:10","2":"16:10","4":"16:10","5":"13:50"},"忠孝三甲":{"1":"16:10","2":"16:10","5":"13:50"},"樂合A":{"1":"16:10","2":"16:10","4":"16:10"},"源城A":{"1":"15:50","2":"15:50","4":"15:50"},"源城B":{"1":"15:50","2":"15:50","4":"15:50"},"源城C":{"1":"15:50","2":"15:50","4":"15:50"},"源城二甲":{"2":"13:20","4":"13:20","5":"13:20"},"溪口A":{"1":"16:40","2":"16:40","3":"15:50","4":"16:40","5":"15:50"},"豐裡二甲":{"2":"13:40","3":"13:40","5":"13:40"},"鑄強A":{"1":"16:10","2":"16:10","4":"16:10","5":"16:10"}};
+const clsKey = () => "yl_cls_" + myName, mineKey = () => "yl_mine_" + myName;
+function rememberClass(c){
+  const m = store.get(clsKey(), {}), v = [c.school, c.cls];
+  m[new Date().getDay()] = v; m.last = v; store.set(clsKey(), m);
+}
+/* 「光華B(四五)、光華二甲(四)」→ [{cls:"光華B",days:[4,5]},{cls:"光華二甲",days:[4]}]；沒寫星期就看課表 */
+function parseMine(s){
+  return normCls(s).split(/[、,，\/]/).flatMap(x => {
+    const m = x.trim().match(/^([^(]+?)\s*(?:\(([^)]*)\))?$/); if (!m) return [];
+    const days = m[2] ? [...m[2]].map(k => "日一二三四五六".indexOf(k)).filter(k => k >= 0) : null;
+    return splitClasses(m[1]).filter(k => CLASS_STAFF.has(k)).map(k => ({ cls: k, days: days && days.length ? days : null }));
+  });
+}
+function classFor(date){
+  const wd = new Date(date + "T00:00:00").getDay(), list = parseMine(store.get(mineKey(), "")), mem = store.get(clsKey(), {});
+  const old = mem[wd] || mem.last;
+  if (!list.length) return old ? old[1] : "";
+  const at = x => (CLASS_TIME[x.cls] || {})[wd] || "99";
+  const on = list.filter(x => x.days ? x.days.includes(wd) : at(x) !== "99").sort((a, b) => at(a).localeCompare(at(b)));
+  if (!on.length) return list.length === 1 ? list[0].cls : old && list.some(x => x.cls === old[1]) ? old[1] : list[0].cls;
+  if (on.length > 1 && on.every(x => !x.days) && mem[wd] && on.some(x => x.cls === mem[wd][1])) return mem[wd][1];   // 清單沒寫星期幾帶哪班：照上次的
+  if (on.length > 1 && date === today()){
+    const rec = x => store.get(`yl_today_${date}_${x.cls}_${myName}`, {});
+    return (on.find(x => rec(x)["簽到"] && !rec(x)["簽退"]) || on.find(x => !rec(x)["簽退"]) || on[on.length - 1]).cls;
+  }
+  return on[0].cls;
+}
+const autoCls = {};                                               // 目前是「自動帶入」的班；老師自己改過就不再動它
+function prefillClass(){
+  if (!myName) return;
+  [["c", today()], ["m", $("#m-date").value], ["l", $("#l-date").value]].forEach(([p, d]) => {
+    const now = $(`#${p}-class`).value, sch = $(`#${p}-school`).value;
+    if (!d || (now ? now !== autoCls[p] : sch)) return;
+    const k = classFor(d); if (!k || k === now) return;
+    setPicker(p, schoolOf(k), k); autoCls[p] = k;
+  });
+  drawProg("m"); drawProg("l");
+}
+async function loadMine(){                                        // 每次打開問一次；沒網路時用上次問到的
+  if (!myName || DEMO) return;
+  const r = await get("myClass", { teacher: myName });
+  if (r && r.ok && typeof r.classes === "string"){ store.set(mineKey(), r.classes); prefillClass(); }
+}
+["#m-date", "#l-date"].forEach(s => $(s).addEventListener("change", prefillClass));
 function clockCheck(msgEl){
   const me = requireMe(msgEl); if (!me) return null;
   const v = readPicker("c");
@@ -760,8 +833,8 @@ $("#btnIn").addEventListener("click", e => {
     const t = nowHM(), d = today();
     const res = await post("clock", { date: d, time: t, type: "簽到", source: "現場", school: c.school, cls: c.cls,
       billing: c.billing, staff: c.staff, teacher: c.me, term: termOf(d) });
-    store.set(todayKey(), { ...r, "簽到": t }); refreshToday();
-    done("簽到完成，上課加油！", [["班別", c.cls], ["老師", c.me], ["時間", `${d} ${t}`]], res, "🕘");
+    store.set(todayKey(), { ...r, "簽到": t }); rememberClass(c); refreshToday();
+    done("簽到完成，上課加油！", [["班別", c.cls], ["老師", c.me], ["時間", `${md(d)} ${t}`]], res, "🕘");
   }, alertBox);
 });
 function alertBox(t){ const n = $("#c-today"); n.textContent = "⚠️ " + t; n.style.borderColor = "var(--danger)"; setTimeout(() => { n.style.borderColor = ""; refreshToday(); }, 2600); }
@@ -781,22 +854,22 @@ $("#outForm").addEventListener("submit", e => {
   const msg = $("#outMsg"); msg.textContent = "";
   const c = clockCheck(msg); if (!c) return;
   const safe = $$('input[name="safe"]');
-  if (!safe.every(x => x.checked)){ msg.textContent = "放學安全檢核三項都要勾選，才能簽退喔"; return; }
+  if (!safe.every(x => x.checked)){ msg.textContent = "放學安全檢核四項都要勾選，才能簽退喔"; return; }
 
   busy(e.submitter || $("#outForm button[type=submit]"), async () => {
     const d = today(), t = nowHM();
     const res = await post("clock", { date: d, time: t, type: "簽退", source: "現場", school: c.school, cls: c.cls,
       billing: c.billing, staff: c.staff, teacher: c.me, term: termOf(d),
       safety: safe.map(x => x.value) });
-    const r = store.get(todayKey(), {}); store.set(todayKey(), { ...r, "簽退": t }); refreshToday();
+    const r = store.get(todayKey(), {}); store.set(todayKey(), { ...r, "簽退": t }); rememberClass(c); refreshToday();
     // 重置表單
     safe.forEach(x => x.checked = false);
     $("#outForm").hidden = true;
-    done("簽退完成，辛苦了！", [["班別", c.cls], ["老師", c.me], ["時間", `${d} ${t}`], ["安全檢核", "三項皆已確認"]], res, "🌙");
+    done("簽退完成，辛苦了！", [["班別", c.cls], ["老師", c.me], ["時間", `${md(d)} ${t}`], ["安全檢核", "四項皆已確認"]], res, "🌙");
   }, m => $("#outMsg").textContent = m);
 });
 
-if (!readMe()){ const h = setInterval(() => { if (readMe()){ clearInterval(h); refreshToday(); } }, 1000); }
+if (!readMe()){ const h = setInterval(() => { if (readMe()){ clearInterval(h); prefillClass(); loadMine(); refreshToday(); } }, 1000); }
 
 /* ===================== ② 忘記打卡・補打卡 ===================== */
 $("#m-date").value = today(); $("#m-date").max = today();
@@ -817,7 +890,7 @@ $("#makeupForm").addEventListener("submit", e => {
       billing: v.billing, staff: v.staff, teacher: me, term: termOf(d), reason: note ? `${reason}：${note}` : reason,
       review: "待審核" });   // 試算表「審核狀態」欄預設待審核；只有「核准」的補打卡才計入時數
     $("#m-note").value = ""; $("#m-reason").value = ""; $("#m-time").value = ""; clearDraft("m");
-    done("已送出，待專員審核", [["類型", `${type}（補登）`], ["班別", v.cls], ["時間", `${d} ${t}`], ["原因", reason],
+    done("已送出，待專員審核", [["類型", `${type}（補登）`], ["班別", v.cls], ["時間", `${md(d)} ${t}`], ["原因", reason],
       ["審核狀態", "待審核（核准後才計入時數）"]], res, "🧾");
   }, m => $("#mMsg").textContent = m);
 });
@@ -845,7 +918,7 @@ $("#meetForm").addEventListener("submit", e => {
   busy(e.submitter, async () => {
     const term = termOf(d);
     const res = await post("meeting", { date: d, type, teacher: me, start: $("#g-start").value, end: $("#g-end").value, hours: h, term });
-    done("會議簽到完成", [["會議", type], ["日期", d], ["時數", `${h} 小時`]], res, "👥");
+    done("會議簽到完成", [["會議", type], ["日期", md(d)], ["時數", `${h} 小時`]], res, "👥");
   }, m => $("#gMsg").textContent = m);
 });
 
@@ -888,7 +961,7 @@ $("#leaveForm").addEventListener("submit", e => {
       teacher: me, leaveType: type, reason: $("#l-reason").value.trim(), sub, subCls: S.cls, subStaff: S.staff,
       cross, lateNotice: lead < SCHEMA.leaveNoticeDays, handover: hand, term: termOf(d) });
     ["#l-type", "#l-reason", "#l-sub", "#l-hand"].forEach(s => $(s).value = ""); setPicker("s", "", ""); clearDraft("l");
-    done("請假單已送出", [["請假日期", d], ["班別", L.cls], ["代課老師", sub], ["小提醒", cross ? "記得要先跟兩邊的專員確認唷" : "記得要先跟你的專員確認唷"],
+    done("請假單已送出", [["請假日期", md(d)], ["班別", L.cls], ["代課老師", sub], ["小提醒", cross ? "記得要先跟兩邊的專員確認唷" : "記得要先跟你的專員確認唷"],
       lead < SCHEMA.leaveNoticeDays && ["提醒", "未滿一週，請再電話告知專員"]], res, "📝");
   }, m => $("#lMsg").textContent = m);
 });
@@ -901,7 +974,7 @@ $$('input[name="cat"]').forEach(r => r.addEventListener("change", updateDue));
 function updateDue(){
   const cat = $('input[name="cat"]:checked').value;
   const due = addDays(today(), SCHEMA.loans.types[cat]);
-  $("#b-due").textContent = `${due}（${SCHEMA.loans.types[cat]} 天後）`;
+  $("#b-due").textContent = `${md(due)}（${SCHEMA.loans.types[cat]} 天後）`;
 }
 const boxId = () => `${$("#t-slot").value}-${$("#t-no").value.trim()}`;
 function parseBox(s){
@@ -930,7 +1003,7 @@ function showReturn(box, loan){
   $("#r-box").textContent = box;
   const late = Math.max(0, diffDays(loan.due, today()));
   const fee = late * SCHEMA.loans.overdueFeePerDay;
-  $("#r-loan").innerHTML = `<b>${esc(loan.item)}</b>（${esc(loan.category)}）<br>借出日：${esc(loan.borrowDate)}<br>應還日：${esc(loan.due)}`;
+  $("#r-loan").innerHTML = `<b>${esc(loan.item)}</b>（${esc(loan.category)}）<br>借出日：${esc(md(loan.borrowDate))}<br>應還日：${esc(md(loan.due))}`;
   const f = $("#r-fee");
   if (late){ f.className = "notice bad"; f.innerHTML = `已逾期 <b>${late}</b> 天 × ${SCHEMA.loans.overdueFeePerDay} 元 ＝ <span class="big-num">${fee}</span> 元`; }
   else { f.className = "notice"; f.textContent = `沒有逾期，謝謝你準時歸還 😊（還剩 ${diffDays(today(), loan.due)} 天）`; }
@@ -950,7 +1023,7 @@ $("#borrowForm").addEventListener("submit", e => {
     try {
       const res = await post("gearBorrow", { box, slot: $("#t-slot").value, no: $("#t-no").value.trim(), category: cat, item, borrower: me, borrowDate: d, due });
       $("#b-item").value = "";
-      done("借出完成", [["櫃位", box], ["物品", `${item}（${cat}）`], ["借用人", me], ["借出日", d], ["應還日", due]], res, "🧰");
+      done("借出完成", [["櫃位", box], ["物品", `${item}（${cat}）`], ["借用人", me], ["借出日", md(d)], ["應還日", md(due)]], res, "🧰");
     } catch (err){ msg.textContent = err.message; }
   });
 });
@@ -966,7 +1039,7 @@ $("#returnForm").addEventListener("submit", e => {
       const late = res.overdueDays ?? Math.max(0, diffDays(currentLoan.due, d));
       const fee = res.fee ?? late * SCHEMA.loans.overdueFeePerDay;
       $("#r-note").value = ""; $("#r-cond").value = "完整無缺";
-      done("歸還完成", [["櫃位", box], ["物品", currentLoan ? currentLoan.item : ""], ["歸還日", d],
+      done("歸還完成", [["櫃位", box], ["物品", currentLoan ? currentLoan.item : ""], ["歸還日", md(d)],
         ["逾期", late ? `${late} 天 × ${SCHEMA.loans.overdueFeePerDay} 元 ＝ ${fee} 元` : "無"], ["物品狀況", cond]], res, late ? "💰" : "🎉");
     } catch (err){ msg.textContent = err.message; }
   });
@@ -1047,6 +1120,7 @@ for (const k in DRAFTS){
   if (cls || school){
     ["c", "m", "l"].forEach(p => setPicker(p, school, cls)); drawProg("m"); drawProg("l");
   }
+  prefillClass(); loadMine();
   $("#demoBanner").hidden = !DEMO;
   showQueue(); flushQueue();
   window.addEventListener("online", flushQueue);

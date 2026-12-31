@@ -40,6 +40,12 @@ h1,h2,h3,p{margin:0}h1{font-size:28px;font-weight:900;color:#C9601B;line-height:
 .phone .btn,.bp2 .btn.btn,#send{display:block;width:fit-content!important;min-width:220px;max-width:100%;margin-left:auto;margin-right:auto;padding-left:28px;padding-right:28px;border-radius:14px}
 .btn.go{border-color:#fff;outline:2px solid var(--cocoa);box-shadow:0 5px 0 2px var(--cocoa)}.btn.go:active{box-shadow:0 2px 0 2px var(--cocoa)}.btn.go:focus-visible{outline:3px solid #5B9BD5}
 #send{min-height:54px;font-size:18px;margin-top:20px;margin-bottom:10px}
+/* 日期欄：只顯示月／日（實際存的仍是含年份的完整日期） */
+.dmd{position:relative;display:block}
+.dmd input[type=date]{color:transparent;caret-color:transparent}
+.dmd input[type=date]::-webkit-datetime-edit{opacity:0}
+.dmd input[type=date]::-webkit-date-and-time-value{opacity:0}
+.dmd>span{position:absolute;left:14px;top:50%;transform:translateY(-50%);pointer-events:none;font-weight:700;white-space:nowrap}
 /* 進度條 */
 .pgb{margin:0 0 16px}.pgb p{display:flex;justify-content:space-between;gap:12px;font-size:15px;font-weight:800;margin-bottom:5px}
 .pgb i{display:block;height:14px;border:2px solid var(--cocoa);border-radius:99px;background:#fff;overflow:hidden}.pgb u{display:block;height:100%;background:var(--g);transition:width .5s cubic-bezier(.2,.8,.2,1)}
@@ -260,6 +266,18 @@ dialog::backdrop{background:rgba(58,42,34,.55)}dialog h2{font-size:22px;color:va
 <div class="toast" id="toast" role="status"></div>
 
 <script>
+/* 日期欄只顯示「月／日（星期）」：畫面上蓋一層文字，欄位裡存的仍是含年份的完整日期 */
+function mdDate(el){
+  if (el.dataset.md) return; el.dataset.md = 1;
+  const box = document.createElement("span"), tx = document.createElement("span"); box.className = "dmd";
+  el.replaceWith(box); box.append(el, tx);
+  const p = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value");
+  const show = () => { const v = p.get.call(el); tx.textContent = v ? `${+v.slice(5, 7)}/${+v.slice(8)}（${"日一二三四五六"[new Date(v + "T00:00:00").getDay()]}）` : "請選日期"; };
+  Object.defineProperty(el, "value", { get(){ return p.get.call(el); }, set(v){ p.set.call(el, v); show(); } });
+  ["input", "change"].forEach(e => el.addEventListener(e, show));
+  el.addEventListener("click", () => { try { el.showPicker(); } catch {} });
+  show();
+}
 {
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const hm=m=>String(m/60|0).padStart(2,'0')+':'+String(m%60).padStart(2,'0'),mi=t=>{const[a,b]=t.split(':');return a*60+ +b};
@@ -490,7 +508,7 @@ function mk(){const l=mkL(S.view),o=k=>S.mk[k]||{},wait=l.filter(x=>!o(x.k).done
   ${l.sort((a,b)=>!!o(a.k).done-!!o(b.k).done).map(({g,t,k})=>{const m=o(k),can=boss()||me().k===t.st;const st=m.done?3:m.d?2:1;return`<div class="box"><div class="mkh">${ico(g.cs[0])}<div><h3>${esc(t.name)}</h3><p>${+g.date.slice(5,7)}/${+g.date.slice(8)} ${esc(g.cs.map(c=>c.name.replace(/^\d{4} /,'').split('：')[0]).join('、'))}</p></div></div>
   <ol class="stp">${['還沒約','已約時間','補完了'].map((w,i)=>`<li class="${i<st?'on':''}${i===st-1?' now':''}"><i>${i<st&&(i<st-1||st===3)?sv('<path d="m5 13 4 4L19 7" stroke-width="3"/>',16):''}</i>${w}</li>`).join('')}</ol>
 <p class="hint">${plan(g,t)==='leave'?'請假：'+esc(R(g,t.id).why||'未填原因'):'當天沒有簽到'}，${esc(t.st)}團隊${t.new&&g.cs[0].cat==='行政教育'?'，可補看行政教育影片':''}${m.done?`，由${esc(m.by)}在 ${md(m.on)} 登記補完`:''}</p>
-  ${can?`<div class="tools" style="margin-top:8px"><label style="width:180px">約定日期<input type="date" id="mk-${k.replace('|','-')}" data-m="${k}" value="${m.d||''}"></label><button type="button" class="btn" data-n="${k}">${m.done?'改回未完成':'登記補完'}</button></div>`:''}</div>`}).join('')||'<div class="empty">目前沒有需要補培訓的老師</div>'}`}
+  ${can?`<div class="tools" style="margin-top:8px"><label style="width:180px">約定日期<input type="date" id="mk-${k.replace('|','-')}" data-m="${k}" value="${m.d||''}"></label><button type="button" class="btn" data-n="${k}">${m.done?'改回未完成':'登記補完'}</button></div>`:''}</div>`}).join('')||'<div class="empty">目前沒有需要補培訓的老師</div>'}`;$$('#u-mk input[type=date]').forEach(mdDate)}
 $('#u-mk').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.k){S.view=b.dataset.k;return staff()}const k=b.dataset.n;if(!k)return;const n=T[k.split('|')[1]].name;undoable(S.mk[k]?.done?`${n}改回未完成`:`${n}已登記補完`,()=>{const m=S.mk[k]??={};if(m.done)delete m.done;else Object.assign(m,{done:1,by:meN(),on:S.day})});mk()};
 $('#u-mk').onchange=e=>{const k=e.target.dataset.m;if(k){(S.mk[k]??={}).d=e.target.value;mk()}};
 /* 增能紀錄 */
@@ -567,7 +585,7 @@ $('#sw3').onclick=e=>{const b=e.target.closest('button');if(b){clearTimeout(camT
 $('#simDay').onchange=e=>{const[d,m]=e.target.value.split('|');S.day=d;S.now=+m;S.cur=null;const l=groups(),g=l.find(x=>x.date>=d)||l.at(-1);if(g&&g.p!==S.prog){S.prog=g.p;openG=null}draw();if(S.p==='home')card()};$('#simTime').oninput=e=>{S.now=+e.target.value;draw()};
 S.meT=T.find(t=>t.new&&groups('p1').slice(0,2).every(g=>plan(g,t)==='go')&&S.sign[groups('p1')[1].id][t.id]==null)?.id??T.find(t=>t.new).id;
 {const m=window.KEFU?.me||{},n=String(m.name||''),i=WHO.findIndex(w=>w.k&&n.endsWith(w.k));S.who=i>=0?i:/督導/.test(m.title||'')?6:7}
-U=fresh();S.p=location.hash==='#signin'?'teacher':'staff';draw();
+$$('input[type=date]').forEach(mdDate);U=fresh();S.p=location.hash==='#signin'?'teacher':'staff';draw();
 }
 
 /* 小問號說明：手機點一下、電腦停上去都會出現；點別的地方就收起來 */
