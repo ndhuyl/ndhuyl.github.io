@@ -22,6 +22,23 @@ input,select,textarea{border:2px solid var(--cocoa2);border-radius:10px;backgrou
 .frame{background:var(--card);border:3px solid var(--cocoa);border-radius:16px;box-shadow:inset 0 0 0 4px var(--apricot),0 4px 0 rgba(107,74,58,.25);padding:18px}
 h1,h2,h3,p{margin:0}h1{font-size:28px;font-weight:900;color:#C9601B;line-height:1.2}
 .hint{font-size:14px;color:var(--ink2)}
+
+/* 麵包屑導覽：告訴你現在在哪一層 */
+.bc{display:flex;flex-wrap:wrap;align-items:center;gap:0 6px;font-size:14px;line-height:1.4;color:var(--ink2);flex-basis:100%}
+.bc a{color:inherit;display:inline-flex;align-items:center;min-height:36px;padding:0 2px;text-underline-offset:3px}
+.bc b{font-weight:800}
+
+/* 小問號說明 */
+.q{flex:none;width:44px;height:44px;margin:-11px -8px;padding:0;border:0;background:none;box-shadow:none;display:inline-grid;place-items:center;cursor:pointer;vertical-align:middle;min-height:0}
+.q::before{content:"?";width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font:800 14px/1 system-ui,sans-serif;background:var(--card);color:var(--cocoa);border:2px solid var(--cocoa)}
+#qTip{position:fixed;z-index:60;max-width:min(290px,calc(100vw - 24px));background:var(--card);color:var(--cocoa);border:2px solid var(--cocoa);border-radius:12px;padding:10px 14px;font-size:14px;font-weight:600;line-height:1.6;box-shadow:0 4px 0 rgba(0,0,0,.2)}
+
+/* 進度條 */
+.pgb{margin:0 0 16px}.pgb p{display:flex;justify-content:space-between;gap:12px;font-size:15px;font-weight:800;margin-bottom:5px}
+.pgb i{display:block;height:14px;border:2px solid var(--cocoa);border-radius:99px;background:#fff;overflow:hidden}.pgb u{display:block;height:100%;background:var(--g);transition:width .5s cubic-bezier(.2,.8,.2,1)}
+.saved{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;font-size:14px;color:var(--g-t);font-weight:700;margin:0 0 12px}.saved button{border:0;background:none;color:var(--b-t);text-decoration:underline;font-weight:700;min-height:44px;padding:0 4px}
+.btn,.chip,.sub button,.pick button{transition:transform .12s ease-out,background .2s ease}
+.chip:active,.sub button:active,.pick button:active{transform:scale(.96)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 <script>
@@ -38,21 +55,21 @@ if(location.protocol.startsWith("http")){
 <style>
 .pv{background:#FFF1CF;border-bottom:2px dashed var(--y);padding:10px 16px}
 .pv>div{max-width:1148px;margin:0 auto;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;font-size:14px}
-.nav9{flex-basis:100%;display:flex;gap:12px;align-items:center;flex-wrap:wrap}.nav9 a{color:var(--cocoa);font-weight:800;text-decoration:none;border:2px solid var(--cocoa);border-radius:10px;background:var(--card);padding:8px 12px}.nav9 b{color:var(--r-t);font-size:16px}.nav9 button{margin-left:auto;border:0;background:var(--brick);color:#fff;border-radius:99px;padding:6px 16px;min-height:40px;font-weight:700}
+.nav9{flex-basis:100%;display:flex;gap:12px;align-items:center;flex-wrap:wrap}.nav9 a{color:var(--cocoa);font-weight:800;text-decoration:none;border:2px solid var(--cocoa);border-radius:10px;background:var(--card);padding:8px 12px;min-height:44px;display:inline-flex;align-items:center}.nav9 b{color:var(--r-t);font-size:16px;flex:1 1 0;min-width:5em;line-height:1.35}.nav9 button{margin-left:auto;border:0;background:var(--brick);color:#fff;border-radius:99px;padding:6px 16px;min-height:44px;font-weight:700}
 .sw3{display:flex;gap:6px;flex-wrap:wrap}.sw3 button{border:2px solid var(--cocoa2);background:#fff;border-radius:10px;padding:6px 12px;min-height:44px;font-weight:800}
 .sw3 button[aria-pressed=true]{background:var(--cocoa);color:#fff;border-color:var(--cocoa)}
-.pv label{display:flex;align-items:center;gap:6px;white-space:nowrap}.pv select{width:auto;min-height:40px;padding:4px 8px}.pv input{width:150px;accent-color:var(--orange);padding:0;border:0;min-height:40px}
+.pv label{display:flex;align-items:center;gap:6px;white-space:nowrap}.pv select{width:auto;max-width:100%;min-height:44px;padding:4px 8px}.pv input{width:150px;accent-color:var(--orange);padding:0;border:0;min-height:40px}
 .pv output{font-weight:800;font-variant-numeric:tabular-nums}.pv p{flex-basis:100%;color:var(--y-t);font-size:13px}
 @media(max-width:560px){.sw3{width:100%}.sw3 button{flex:1;padding:6px 4px}.pv input{width:110px}}
 </style>
 <div class="pv"><div>
-  <div class="nav9"><a href="../staff/">← 專員工作區</a><b>試用版：資料不會儲存</b><button type="button" id="logout">登出</button></div>
+  <nav class="bc" id="bc" aria-label="你在這裡"></nav><div class="nav9"><a href="../staff/">← 專員工作區</a><b>試用版：資料不會送出</b><button type="button" id="logout">登出</button></div>
   <div class="sw3" id="sw3">
     <button type="button" data-p="teacher">老師簽到</button><button type="button" data-p="staff">專員工作區</button><button type="button" data-p="home">首頁提醒</button>
   </div>
   <label>假裝今天是 <select id="simDay"><option value="2026-09-07|600">9/7（名單回報期間）</option><option value="2026-09-11|1080">9/11（培訓前一天）</option><option value="2026-09-12|605">9/12 上午</option><option value="2026-09-12|785">9/12 下午</option><option value="2026-09-19|485">9/19 上午</option><option value="2026-09-19|785">9/19 下午</option><option value="2026-10-03|785">10/3 下午</option><option value="2026-10-04|545">10/4（最後一天）</option><option value="2026-10-05|600">10/5（全部結束後）</option><option value="2026-06-26|485">6/26（暑期培訓）</option></select></label>
   <label>時間 <input type="range" id="simTime" min="420" max="1080" step="1"><output id="simOut"></output></label>
-  <p>課表是真的；老師名單、回報和簽到都是假資料，重新整理就會還原。請不要輸入真實老師的資料。</p>
+  <p>課表是真的；老師名單、回報和簽到都是假資料。名單回報的勾選會暫存在這台裝置，其他的重新整理就會還原。請不要輸入真實老師的資料。</p>
 </div></div>
 
 <div class="wrap">
@@ -168,7 +185,7 @@ details.tk{margin-top:0}details.tk summary{list-style:none;line-height:1.5;min-h
         <div class="tk" id="info"></div>
         <div class="acts"><button type="button" class="btn" id="copyRemind">複製提醒文字</button><button type="button" class="btn" id="copyXls">複製簽到表到 Excel</button><button type="button" class="btn" id="qrBtn">入口 QR Code</button><button type="button" class="btn" id="grpBtn">分組與座位</button></div>
         <div class="chips" id="chips" role="group" aria-label="切換專員"></div>
-        <div class="lead"><h3 id="lead"></h3><label><input type="checkbox" id="onlyMiss">只看未到</label></div>
+        <div class="lead"><h3 id="lead"></h3><label><input type="checkbox" id="onlyMiss">只看未到</label><button type="button" class="q" aria-label="說明" data-tip="打開後，只留下「應該要來、但還沒簽到」的老師。已經請假的老師不會出現。"></button></div>
         <div class="ring" id="stats"></div><div class="grid" id="grid"></div>
       </div>
       <div id="u-rep"></div><div id="u-mk"></div><div id="u-rec"></div><div id="u-plan"></div>
@@ -208,6 +225,9 @@ dialog::backdrop{background:rgba(58,42,34,.55)}dialog h2{font-size:22px;color:va
 .gl{display:grid;gap:6px;max-height:38vh;overflow:auto;margin:12px 0;padding:3px}.gl div{display:grid;grid-template-columns:1fr 92px 92px;gap:8px;align-items:center}
 .tools{display:flex;gap:10px;align-items:end;flex-wrap:wrap}.tools label{font-size:14px;font-weight:700;width:110px}details{margin-top:10px}summary{font-weight:800;min-height:44px;line-height:44px;cursor:pointer}
 .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--cocoa);color:#fff;padding:10px 20px;border-radius:99px;opacity:0;transition:.2s;pointer-events:none;z-index:9;width:max-content;max-width:90vw;font-weight:700}.toast.on{opacity:1}
+.toast{display:flex;align-items:center;gap:14px;transition:opacity .2s ease,transform .35s cubic-bezier(.2,.9,.3,1.2);transform:translate(-50%,20px);z-index:50}.toast.on{transform:translate(-50%,0)}
+.toast.un{pointer-events:auto;padding:4px 6px 4px 20px}.toast button{border:0;background:#FFE3B8;color:var(--cocoa);border-radius:99px;min-height:44px;padding:4px 18px;font-weight:900;white-space:nowrap}
+.toast:not(.on){visibility:hidden}
 </style>
 <dialog id="sesDlg"><h2 id="sdT"></h2><form id="sesForm"><div class="f2">
   <label class="w">課程名稱<input id="f-name" required maxlength="40"></label>
@@ -237,7 +257,9 @@ const hm=m=>String(m/60|0).padStart(2,'0')+':'+String(m%60).padStart(2,'0'),mi=t
 const dt=s=>new Date(s+'T00:00:00'),days=(a,b)=>Math.round((dt(b)-dt(a))/864e5),p2=n=>String(n).padStart(2,'0');
 const add=(s,n)=>{const d=dt(s);d.setDate(d.getDate()+n);return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())};
 const md=s=>s.slice(5).replace('-','/'),wd=s=>'（'+'日一二三四五六'[dt(s).getDay()]+'）';
-const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),2200)};
+/* 快顯訊息：幾秒後自己消失。有 undo 時多一個「復原」按鈕，停留 7 秒 */
+const toast=(m,undo)=>{const t=$('#toast');t.textContent=m;t.classList.toggle('un',!!undo);if(undo){const b=document.createElement('button');b.type='button';b.textContent='復原';b.onclick=undo;t.append(b)}t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on','un'),undo?7000:2400)};
+const noUndo=()=>{const t=$('#toast');if(t.classList.contains('un'))t.classList.remove('on','un')};
 const copy=async(t,ok)=>{try{await navigator.clipboard.writeText(t);toast(ok)}catch{toast('這個瀏覽器不讓網頁複製，請換一個瀏覽器試試')}};
 const hs=s=>{let h=7;for(const c of s)h=Math.imul(h^c.codePointAt(0),16777619)>>>0;return(h^h>>>13)>>>0};
 
@@ -302,6 +324,25 @@ for(const g of groups()){const r=S.R[g.id]={},s=S.sign[g.id]={};S.early[g.id]={}
 {const g=groups('p1');Object.assign(g[3].m,{mode:'seat',asg:rand(uni.filter(t=>isGo(g[3],t)),4,'table')});Object.assign(g[1].m,{mode:'group',asg:rand(uni.filter(t=>isGo(g[1],t)),7,'table')});Object.assign(g[5].m,{mode:'seat',lay:'row',asg:rand(uni.filter(t=>isGo(g[5],t)),6,'row')})}
 const WHO=[...TEAM.map(k=>({n:k+'（專員）',k,r:1})),{n:'秀貞（專員）',k:'秀貞'},{n:'督導'},{n:'執秘'}],me=()=>WHO[S.who],boss=()=>!me().k,meN=()=>me().k||me().n;
 
+/* ---- 復原：動手前先記下原本的樣子，按「復原」就放回去 ---- */
+const KEEP=['sign','early','R','M','veg','mk','C','P','log','prog','cur'];
+const undoable=(msg,fn)=>{const old=structuredClone(Object.fromEntries(KEEP.map(k=>[k,S[k]])));fn();toast(msg,()=>{Object.assign(S,old);if(S.u==='rep')saveD();const y=scrollY;draw();scrollTo(0,y);toast('已經復原了')})};
+/* 之後又改了別的東西，就收起「復原」，免得把新的內容一起蓋掉 */
+for(const k of['input','change'])document.addEventListener(k,noUndo,true);
+/* ---- 自動儲存：名單回報的勾選暫存在這台裝置。請假原因屬於隱私，不存 ---- */
+const DK='yl-training-draft-v1';let savedAt='';const SEED=structuredClone({R:S.R,veg:S.veg});
+const saveD=()=>{try{const R0={};for(const g in S.R)if(SEED.R[g])R0[g]=Object.fromEntries(Object.entries(S.R[g]).map(([i,r])=>{const{why,...z}=r;return[i,z]}));const d=new Date();savedAt=p2(d.getHours())+':'+p2(d.getMinutes());localStorage.setItem(DK,JSON.stringify({at:savedAt,R:R0,veg:S.veg}))}catch{savedAt=''}};
+try{const d=JSON.parse(localStorage.getItem(DK)||'null');if(d&&d.R){for(const g in d.R)if(S.R[g]){for(const i in d.R[g])if(d.R[g][i].s==='leave')d.R[g][i].why=S.R[g][i]?.why||'';S.R[g]=d.R[g]}S.veg=d.veg||S.veg;savedAt=d.at}}catch{}
+const savedH=()=>savedAt?`<div class="saved" role="status"><span>✓ 已自動儲存在這台裝置（${savedAt}），請假原因不會儲存</span><button type="button" data-reset>還原成示範資料</button></div>`:'';
+/* ---- 進度條 ---- */
+const bar=(w,n,t)=>`<div class="pgb" role="progressbar" aria-label="${w}" aria-valuemin="0" aria-valuemax="${t}" aria-valuenow="${n}"><p><span>${w}</span><span>${n}／${t}</span></p><i><u style="width:${t?n/t*100:0}%"></u></i></div>`;
+const step=(n,w)=>bar(`第 ${n} 步，共 3 步：${w}`,n,3);
+const q9=t=>`<button type="button" class="q" aria-label="說明" data-tip="${t}"></button>`;
+const ZN='「增能」是已經上過這堂課、可以不用來，但還是願意再來上的老師。實際簽到才會記錄。';
+/* ---- 麵包屑 ---- */
+const bcs=()=>{const l=S.p==='staff'?[['首頁','../'],['專員工作區','../staff/'],[S.tab==='class'?'課輔狀況':'培訓狀況'],...(S.tab==='train'?[[{live:'當天簽到',rep:'名單回報',mk:'補培訓',rec:'增能紀錄',plan:'課表'}[S.u]]]:[])]:S.p==='home'?[['首頁','../'],['提醒卡預覽']]:[['首頁','../'],['飛行訓練站'],...(U.step==='hub'?[]:[['培訓簽到']])];
+  $('#bc').innerHTML=l.map(([n,h],i)=>h?`<a href="${h}">${n}</a>`:i===l.length-1?`<b aria-current="page">${n}</b>`:`<span>${n}</span>`).join('<span aria-hidden="true">›</span>')};
+
 /* ================= 圖像元件：每種課一個顏色和圖示，全站共用 ================= */
 const sv=(d,z=24)=>`<svg viewBox="0 0 24 24" width="${z}" height="${z}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 const I={admin:'<rect x="3" y="8" width="18" height="12" rx="2"/><path d="M9 8V5h6v3M3 13h18M12 12v3"/>',math:'<path d="M4 20V4l16 16Z"/><path d="M8.5 15.500v-3l3 3ZM4 8h2M4 12h2"/>',eng:'<path d="M3 4h18v13h-9l-5 4v-4H3Z"/><path d="m7.500 13.500 2-6 2 6M8.200 11.500h2.600M14.500 7.500v6h1.700a1.600 1.600 0 0 0 0-3.200h-1.700 1.400a1.400 1.400 0 0 0 0-2.800Z" stroke-width="1.500"/>',cls:'<rect x="3" y="4" width="18" height="12" rx="1"/><path d="M7 8h6M7 12h3M8 20l2-4M16 20l-2-4"/>',read:'<path d="M12 6C9 4 6 4 3 5v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1ZM12 6v14"/>',team:'<circle cx="12" cy="7" r="3"/><path d="M6.500 20c0-4 2-7 5.500-7s5.500 3 5.500 7"/><circle cx="4.500" cy="10" r="1.800"/><circle cx="19.500" cy="10" r="1.800"/>',multi:'<path d="M12 3a9 9 0 1 0 0 18c2 0 2-1.500 1.300-2.700C12.500 17 13.500 15 15.500 15H18c2 0 3-1.500 3-3.500C21 6.500 17 3 12 3Z"/><path d="M7.500 11h.01M10 7.500h.01M15 7.500h.01"  stroke-width="3"/>',safe:'<path d="M12 3 4 6v6c0 5 4 8 8 9 4-1 8-4 8-9V6Z"/><path d="m8.500 12 2.500 2.500 4.500-5"/>',
@@ -345,21 +386,21 @@ const nowG=()=>groups().filter(g=>g.date===S.day&&S.now>=g.rep-20&&S.now<=g.end)
 const nextG=()=>groups().filter(g=>!past(g)).sort((a,b)=>a.date.localeCompare(b.date)||a.start-b.start);
 const sched=(l,t)=>`<div class="legs">${l.map(c=>leg(c,{t,by:1})).join('')}</div>`;
 function teacher(){
-  clearTimeout(camT);stopCam();const g=nowG(),b=$('#tBox');$('#tTip').textContent='';const back='<button type="button" class="btn sm" id="bk">回首頁</button>';
+  bcs();clearTimeout(camT);stopCam();const g=nowG(),b=$('#tBox');$('#tTip').textContent='';const back='<button type="button" class="btn sm" id="bk">回首頁</button>';
   if(U.step==='hub'){b.innerHTML=`<h2>飛行訓練站</h2><p class="meta">${esc(T[U.me].name)}，你好！</p><div class="hub"><button type="button" id="h1"><b>培訓簽到</b><span>打開鏡頭，掃入口的 QR Code</span></button><button type="button" disabled><b>培訓資料</b><span>籌備中，敬請期待</span></button></div>${back}`;
     $('#h1').onclick=()=>{U.step='ts';teacher()};$('#bk').onclick=home2;return}
   if(!g){const n=nextG()[0];b.innerHTML=`<h2>現在沒有開放簽到</h2><p class="meta">${n?`下一場 ${hm(n.rep-20)} 開始可以簽到`:'目前沒有安排培訓。'}</p>${n?pass(n):''}${U.me!=null?back:''}`;if(U.me!=null)$('#bk').onclick=home2;return}
   const head=`<div style="margin-bottom:18px">${pass(g)}</div>`;
   if(U.step==='ts'){if(inAt(g,U.me)!=null)return sign(g,U.me);
-    b.innerHTML=head+`<div class="soft" style="margin:0;background:var(--g-bg);color:var(--g-t)">簽到的老師：${esc(T[U.me].name)}</div><button type="button" class="btn go" id="op">開始簽到</button><p class="hint" style="margin-top:12px">第一次使用時，手機會詢問能不能使用相機，請按「允許」。</p>${back}`;
+    b.innerHTML=step(1,'確認課程')+head+`<div class="soft" style="margin:0;background:var(--g-bg);color:var(--g-t)">簽到的老師：${esc(T[U.me].name)}</div><button type="button" class="btn go" id="op">開始簽到</button><p class="hint" style="margin-top:12px">第一次使用時，手機會詢問能不能使用相機，請按「允許」。</p>${back}`;
     $('#op').onclick=()=>{U.step='scan';teacher()};$('#bk').onclick=home2;return}
-  if(U.step==='scan'){b.innerHTML=`<h2>對準入口的 QR Code</h2><div class="cam"><video id="vd" playsinline muted></video><div class="box9"></div></div><p id="cm" role="status" style="text-align:center;font-weight:700;margin-top:12px">正在打開鏡頭…</p><button type="button" class="btn sm" id="nc">鏡頭打不開？改輸入簽到碼</button>${back}`;
+  if(U.step==='scan'){b.innerHTML=step(2,'掃 QR Code')+`<h2>對準入口的 QR Code</h2><div class="cam"><video id="vd" playsinline muted></video><div class="box9"></div></div><p id="cm" role="status" style="text-align:center;font-weight:700;margin-top:12px">正在打開鏡頭…</p><button type="button" class="btn sm" id="nc">鏡頭打不開？改輸入簽到碼</button>${back}`;
     $('#tTip').innerHTML='<button type="button" class="btn" id="fk">手邊沒有 QR Code？假裝掃到</button>';$('#fk').onclick=()=>sign(g,U.me);
     $('#nc').onclick=()=>{U.step='code';teacher()};$('#bk').onclick=home2;startCam($('#vd'),$('#cm'),()=>sign(g,U.me));return}
-  if(U.step==='code'){b.innerHTML=head+`<form id="cf"><label for="code"><b>請輸入現場的簽到碼</b></label><input id="code" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="0000"><p class="err" id="cE"></p><button class="btn go">下一步</button></form>`;
+  if(U.step==='code'){b.innerHTML=(U.me!=null?step(2,'輸入簽到碼'):step(1,'輸入簽到碼'))+head+`<form id="cf"><label for="code"><b>請輸入現場的簽到碼</b></label><input id="code" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="0000"><p class="err" id="cE"></p><button class="btn go">下一步</button></form>`;
     $('#tTip').textContent=`預覽用的簽到碼是 ${code(g.date)}`;
     $('#cf').onsubmit=e=>{e.preventDefault();if($('#code').value.trim()===code(g.date)){if(U.me!=null)return sign(g,U.me);U.step='name';teacher()}else $('#cE').textContent='簽到碼不太對，請再看一次入口的公告。'};return}
-  if(U.step==='name'){b.innerHTML=head+`<label for="q"><b>找到你的名字</b></label><input id="q" placeholder="輸入姓名或班級" value="${esc(U.q)}"><div class="names" id="nl"></div><button type="button" class="btn go" id="sg"></button>`;
+  if(U.step==='name'){b.innerHTML=step(2,'找到你的名字')+head+`<label for="q"><b>找到你的名字</b></label><input id="q" placeholder="輸入姓名或班級" value="${esc(U.q)}"><div class="names" id="nl"></div><button type="button" class="btn go" id="sg"></button>`;
     const nl=()=>{const l=T.filter(t=>!U.q||(t.name+t.cls.join()).includes(U.q));$('#nl').innerHTML=l.map(t=>`<button type="button" data-i="${t.id}" aria-pressed="${U.pick===t.id}">${esc(t.name)}<small>${esc(t.cls.join('、'))}</small></button>`).join('')||'<p style="grid-column:1/-1">找不到這個名字，請找現場同仁協助。</p>';
       $('#sg').disabled=U.pick==null;$('#sg').textContent=U.pick==null?'請先點選名字':`我是${T[U.pick].name}，簽到`};
     nl();$('#q').oninput=e=>{U.q=e.target.value.trim();nl()};$('#nl').onclick=e=>{const x=e.target.closest('button');if(x){U.pick=+x.dataset.i;const y=$('#nl').scrollTop;nl();$('#nl').scrollTop=y}};
@@ -371,7 +412,7 @@ function teacher(){
    ${s.mode==='seat'&&a.s?`<button type="button" class="btn" data-s="map" aria-expanded="${U.show==='map'}">看座位圖</button>${U.show==='map'?seatMap(s,a):''}`:''}
    <button type="button" class="btn" data-s="mate" aria-expanded="${U.show==='mate'}">看同組夥伴</button>${U.show==='mate'?`<div class="mates">${T.filter(y=>y.id!==t.id&&s.asg[y.id]?.g===a.g).map(y=>`<span>${esc(y.name)}</span>`).join('')||'目前只有你一位'}</div>`:''}`;
   const later=groups(g.p).filter(y=>y.date===g.date&&y.start>g.start&&isGo(y,t)).flatMap(y=>y.cs);
-  b.innerHTML=`<div class="okbox"><svg class="plane" width="96" height="62" viewBox="0 0 64 44" aria-hidden="true"><path d="M2 22 62 2 44 42 28 30Z" fill="#F4C9A0" stroke="#6B4A3A" stroke-width="2" stroke-linejoin="round"/><path d="M62 2 28 30 26 42 34 34" fill="#E8833A" stroke="#6B4A3A" stroke-width="2" stroke-linejoin="round"/></svg><h2>${esc(t.name)}，歡迎你來！</h2><p>簽到成功</p><div class="t">${hm(m)}</div>${isZn(g,t)?'<div class="soft" style="background:#EFE3F6;color:#66397F">這次會記錄為「增能」，謝謝你願意再來充電！</div>':''}${x}</div>
+  b.innerHTML=step(3,'完成')+`<div class="okbox"><svg class="plane" width="96" height="62" viewBox="0 0 64 44" aria-hidden="true"><path d="M2 22 62 2 44 42 28 30Z" fill="#F4C9A0" stroke="#6B4A3A" stroke-width="2" stroke-linejoin="round"/><path d="M62 2 28 30 26 42 34 34" fill="#E8833A" stroke="#6B4A3A" stroke-width="2" stroke-linejoin="round"/></svg><h2>${esc(t.name)}，歡迎你來！</h2><p>簽到成功</p><div class="t">${hm(m)}</div>${isZn(g,t)?'<div class="soft" style="background:#EFE3F6;color:#66397F">這次會記錄為「增能」，謝謝你願意再來充電！</div>':''}${x}</div>
   <div style="margin-top:18px"><b>今天的行程</b>${sched([...g.cs,...later],t)}${later.length?'<p class="hint" style="margin-top:8px">下午的課程會再簽到一次。</p>':''}</div>`;
   b.querySelectorAll('[data-s]').forEach(y=>y.onclick=()=>{U.show=U.show===y.dataset.s?'':y.dataset.s;teacher()});
   if(U.me!=null){$('#tTip').innerHTML=back;$('#bk').onclick=home2;return}
@@ -381,6 +422,7 @@ function teacher(){
 /* ================= 專員工作區 ================= */
 const chipsH=(sel,bad,all='全部')=>{const k0=me().r?me().k:null;return[...(k0?[[k0,'我的老師']]:[]),...TEAM.filter(k=>k!==k0).map(k=>[k,k]),['all',all]].map(([k,n])=>{const z=bad?.(k);return`<button type="button" class="chip" data-k="${k}" aria-pressed="${sel===k}">${n}${z?`<i>${z}</i>`:''}</button>`}).join('')};
 function staff(){
+  bcs();
   $$('#big2 button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===S.tab));$('#t-class').hidden=S.tab!=='class';$('#t-train').hidden=S.tab!=='train';
   $('#who').value=S.who;S.view??=me().r?me().k:'all';
   $('#progSel').innerHTML=S.P.map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join('');$('#progSel').value=S.prog;
@@ -400,7 +442,7 @@ function live(){
   const l=L(S.view),n=cnt(g,l),c={g:0,y:0,r:0,n:0,b:0};l.forEach(t=>c[judge(g,t)[0]]++);const ms=miss(l),ea=l.filter(t=>eaAt(g,t.id)!=null).length,zn=l.filter(t=>isZn(g,t)&&inAt(g,t.id)!=null).length;
   $('#lead').innerHTML=!on?`預計 ${n.go+n.zn} 位，培訓還沒開始`:ms?`還有 <em>${ms} 位</em>${past(g)?'沒有簽到':'未到'}`:n.go?'該來的都到齊了！':'這場沒有必須參加的老師';
   const all=n.go+n.zn+l.filter(t=>plan(g,t)==='no'||plan(g,t)==='leave'&&inAt(g,t.id)!=null).length,ok=c.g+c.y,ln=2*Math.PI*52;
-  $('#stats').innerHTML=`<svg viewBox="0 0 130 130" width="150" height="150" role="img" aria-label="預計 ${all} 位，已簽到 ${ok} 位"><circle cx="65" cy="65" r="52" fill="none" stroke="#F1ECE4" stroke-width="15"/><circle cx="65" cy="65" r="52" fill="none" stroke="#4CAF6A" stroke-width="15" stroke-linecap="${ok?'round':'butt'}" stroke-dasharray="${all?ok/all*ln:0} ${ln}" transform="rotate(-90 65 65)"/><text x="65" y="70" text-anchor="middle" font-size="36" font-weight="900" fill="#256B3A">${ok}</text><text x="65" y="89" text-anchor="middle" font-size="14" fill="#6F5B4E">預計 ${all} 位</text></svg><div>${men([['g',c.g],['y',c.y],['r',c.r],['n',c.n],['b',c.b]])}${key([['g','準時',c.g],['y','遲到',c.y],...(c.r?[['r','未到',c.r]]:[]),...(c.n?[['n','還沒到',c.n]]:[]),['b','請假',c.b]])}<div class="kv"><span>早退 <b>${ea}</b></span><span class="zn">其中增能 <b>${zn}</b></span></div></div>`;
+  $('#stats').innerHTML=`<svg viewBox="0 0 130 130" width="150" height="150" role="img" aria-label="預計 ${all} 位，已簽到 ${ok} 位"><circle cx="65" cy="65" r="52" fill="none" stroke="#F1ECE4" stroke-width="15"/><circle cx="65" cy="65" r="52" fill="none" stroke="#4CAF6A" stroke-width="15" stroke-linecap="${ok?'round':'butt'}" stroke-dasharray="${all?ok/all*ln:0} ${ln}" transform="rotate(-90 65 65)"/><text x="65" y="70" text-anchor="middle" font-size="36" font-weight="900" fill="#256B3A">${ok}</text><text x="65" y="89" text-anchor="middle" font-size="14" fill="#6F5B4E">預計 ${all} 位</text></svg><div>${men([['g',c.g],['y',c.y],['r',c.r],['n',c.n],['b',c.b]])}${key([['g','準時',c.g],['y','遲到',c.y],...(c.r?[['r','未到',c.r]]:[]),...(c.n?[['n','還沒到',c.n]]:[]),['b','請假',c.b]])}<div class="kv"><span>早退 <b>${ea}</b></span><span class="zn">其中增能 <b>${zn}</b></span>${q9(ZN)}</div></div>`;
   const rk={r:0,n:1,y:2,g:3,b:4},o=l.filter(t=>!S.only||inAt(g,t.id)==null&&plan(g,t)==='go').sort((a,b)=>rk[judge(g,a)[0]]-rk[judge(g,b)[0]]||a.id-b.id);
   $('#grid').innerHTML=o.map(t=>{const[k,w]=judge(g,t),m=inAt(g,t.id),e=eaAt(g,t.id),a=g.m.asg[t.id],r=R(g,t.id);
     return`<div class="tc ${k}"><div class="h">${man(k,26)}<b>${esc(t.name)}</b>${isZn(g,t)?'<span class="zn">增能</span>':''}<span class="tag s-${k==='b'?'b2':k}">${w}</span></div><div class="hint">${esc([t.job?'現職':t.new?'新任':'續任',t.sub,t.cls.join('、'),S.view==='all'?t.st:'',r.h?r.h==='am'?'只上午':'只下午':''].filter(Boolean).join('，'))}${g.m.mode!=='none'&&k!=='b'?'，'+(a?.g?`第 ${esc(a.g)} 組${g.m.mode==='seat'&&a.s?' '+esc(a.s):''}`:'尚未分組'):''}</div>
@@ -410,17 +452,17 @@ function live(){
 /* 名單回報 */
 const subAt=(p,k)=>p.sub[k]&&p.sub[k]<=S.day?p.sub[k]:null;let openG=null;
 function rep(){
-  const p=P(),gs=groups(S.prog),b=$('#u-rep'),v=S.view,bar=`<div class="chips" id="rChips">${chipsH(v,k=>k!=='all'&&!subAt(p,k)?'!':'','總覽')}</div>`;
+  const prog=bar,p=P(),gs=groups(S.prog),b=$('#u-rep'),v=S.view,chipBar=`<div class="chips" id="rChips">${chipsH(v,k=>k!=='all'&&!subAt(p,k)?'!':'','總覽')}</div>`;
   if(v==='all'){const done=TEAM.filter(k=>subAt(p,k)),l=uni.filter(t=>done.includes(t.st)).concat(T.filter(t=>t.job));let mt=0,vg=0;
-    b.innerHTML=bar+`<div class="lead"><h3>${done.length===5?'五位專員都回報了':`還有 <em>${5-done.length} 位</em>專員沒回報`}</h3><span class="hint">回報期限 ${md(p.due)}${wd(p.due)}</span></div>
+    b.innerHTML=chipBar+`<div class="lead"><h3>${done.length===5?'五位專員都回報了':`還有 <em>${5-done.length} 位</em>專員沒回報`}</h3><span class="hint">回報期限 ${md(p.due)}${wd(p.due)}</span></div>${prog('名單回報進度',done.length,5)}
     <div class="sky">${TEAM.map(k=>{const a=subAt(p,k);return`<button type="button" data-k="${k}" class="${a?'up':''}"><b>${k}</b><span class="rw"><svg viewBox="0 0 64 44" width="44" height="30" aria-hidden="true"><path d="M2 22 62 2 44 42 28 30Z" fill="${a?'#fff':'#E6D8C4'}" stroke="#6B4A3A" stroke-width="3" stroke-linejoin="round"/><path d="M62 2 28 30 26 42 34 34" fill="${a?'#E8833A':'#CFC6BA'}" stroke="#6B4A3A" stroke-width="3" stroke-linejoin="round"/></svg></span><small>${a?`${md(a)} 已交${a>p.due?'（晚）':''}`:'還沒交'}</small></button>`}).join('')}</div>
     <p class="note">下面的人數只計算已回報的專員，現在是 ${done.length}／5 位。</p>
     ${gs.map(g=>{const n=cnt(g,l);mt+=n.meat;vg+=n.veg;return`<div class="tk">${pass(g)}${viz(g,n)}</div>`}).join('')}
     <div class="acts"><button type="button" class="btn" id="cpBento">複製便當數量</button></div><h3>異動紀錄</h3>${(x=>x.length?`<ul class="logs">${x.map(e=>`<li>${md(e.d)} ${esc(e.w)}：${esc(e.t)}</li>`).join('')}</ul>`:'<p class="hint">目前沒有異動</p>')(S.log.filter(e=>e.p===p.id&&e.d<=S.day))}`;
     $('#cpBento').onclick=()=>copy(gs.filter(g=>g.lunch).map(g=>{const n=cnt(g,l);return`${md(g.date)}${wd(g.date)} 便當共 ${n.meat+n.veg} 個：葷 ${n.meat}、素 ${n.veg}`}).join('\n'),'便當數量已複製');
   }else{const l=mine(v),at=subAt(p,v),can=boss()||me().k===v;openG??=gs[0]?.id;const dis=can?'':'disabled';
-    b.innerHTML=bar+`<div class="lead"><h3>${v}團隊</h3><span class="hint">回報期限 ${md(p.due)}${wd(p.due)}，${at?md(at)+' 已回報':'還沒回報'}</span></div>
-    <p class="note">${can?'每位老師預設都是「出席」，只要改有狀況的人就好。':'你正在看其他專員的名單，只能看、不能改。'}</p>
+    b.innerHTML=chipBar+`<div class="lead"><h3>${v}團隊</h3><span class="hint">回報期限 ${md(p.due)}${wd(p.due)}，${at?md(at)+' 已回報':'還沒回報'}</span></div>
+    <p class="note">${can?'每位老師預設都是「出席」，只要改有狀況的人就好。':'你正在看其他專員的名單，只能看、不能改。'}</p>${savedH()}
     <div class="box"><h3>吃素的老師</h3><p class="hint">點一次就好，每場的便當都會自動算。</p><div class="tg">${l.map(t=>`<button type="button" ${dis} data-v="${t.id}" aria-pressed="${!!S.veg[t.id]}">${esc(t.name)}</button>`).join('')}</div></div>
     ${gs.map(g=>{const n=cnt(g,l),mu=l.filter(t=>role(g,t)==='must'),fr=l.filter(t=>role(g,t)==='free');
       return`<details class="tk" data-g="${g.id}" ${openG===g.id?'open':''}><summary>${pass(g)}${viz(g,n)}</summary><div class="ins">
@@ -431,24 +473,26 @@ function rep(){
     if(can)$('#send').onclick=()=>{S.log.unshift({p:p.id,d:S.day,w:meN(),t:at?`更新${v}團隊的名單回報`:`送出${v}團隊的名單回報`});if(!at)p.sub[v]=S.day;toast(at?'已更新，督導會看到異動紀錄':'已送出，謝謝你！');staff()};
   }
 }
-$('#u-rep').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;if(d.k){S.view=d.k;return staff()}
+$('#u-rep').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;if('reset'in d){undoable('已還原成示範資料',()=>{Object.assign(S,structuredClone(SEED));try{localStorage.removeItem(DK)}catch{}savedAt=''});return rep()}if(d.k){S.view=d.k;return staff()}
   const g=b.closest('details')?.dataset.g,r=g&&(S.R[g]??={});
-  if(d.v)S.veg[d.v]?delete S.veg[d.v]:S.veg[d.v]=1;else if(d.z)r[d.z]?.s==='zn'?delete r[d.z]:r[d.z]={s:'zn'};else if(d.r)r[d.i]=d.r==='leave'?{s:'leave',why:r[d.i]?.why||''}:d.r==='go'?{}:{s:'',h:d.r};else return;const y=scrollY;rep();scrollTo(0,y)};
+  if(!(d.v||d.z||d.r))return;const nm=T[d.v||d.z||d.i].name,W={leave:'請假',go:'出席',am:'只上午',pm:'只下午'};
+  undoable(d.v?`${nm}改成${S.veg[d.v]?'葷食':'素食'}`:d.z?r[d.z]?.s==='zn'?`${nm}取消增能`:`${nm}要來增能`:`${nm}改成${W[d.r]}`,()=>{
+  if(d.v)S.veg[d.v]?delete S.veg[d.v]:S.veg[d.v]=1;else if(d.z)r[d.z]?.s==='zn'?delete r[d.z]:r[d.z]={s:'zn'};else r[d.i]=d.r==='leave'?{s:'leave',why:r[d.i]?.why||''}:d.r==='go'?{}:{s:'',h:d.r}});saveD();const y=scrollY;rep();scrollTo(0,y)};
 $('#u-rep').addEventListener('input',e=>{const i=e.target.dataset.y;if(i!=null)S.R[e.target.closest('details').dataset.g][i].why=e.target.value});
 /* 補培訓 */
 const mkL=k=>groups(S.prog).flatMap(g=>mine(k).filter(t=>role(g,t)==='must'&&inAt(g,t.id)==null&&(plan(g,t)==='leave'||past(g))).map(t=>({g,t,k:g.id+'|'+t.id})));
 function mk(){const l=mkL(S.view),o=k=>S.mk[k]||{},wait=l.filter(x=>!o(x.k).done);
-  $('#u-mk').innerHTML=`<div class="chips">${chipsH(S.view,k=>mkL(k).filter(x=>!o(x.k).done).length)}</div><div class="lead"><h3>${wait.length?`還有 <em>${wait.length} 筆</em>要補`:'都補完了！'}</h3><span class="hint">新老師請在第一次入班前補完</span></div>
+  $('#u-mk').innerHTML=`<div class="chips">${chipsH(S.view,k=>mkL(k).filter(x=>!o(x.k).done).length)}</div><div class="lead"><h3>${wait.length?`還有 <em>${wait.length} 筆</em>要補`:'都補完了！'}</h3><span class="hint">新老師請在第一次入班前補完</span></div>${l.length?bar('補培訓進度',l.length-wait.length,l.length):''}
   ${l.sort((a,b)=>!!o(a.k).done-!!o(b.k).done).map(({g,t,k})=>{const m=o(k),can=boss()||me().k===t.st;const st=m.done?3:m.d?2:1;return`<div class="box"><div class="mkh">${ico(g.cs[0])}<div><h3>${esc(t.name)}</h3><p>${+g.date.slice(5,7)}/${+g.date.slice(8)} ${esc(g.cs.map(c=>c.name.replace(/^\d{4} /,'').split('：')[0]).join('、'))}</p></div></div>
   <ol class="stp">${['還沒約','已約時間','補完了'].map((w,i)=>`<li class="${i<st?'on':''}${i===st-1?' now':''}"><i>${i<st&&(i<st-1||st===3)?sv('<path d="m5 13 4 4L19 7" stroke-width="3"/>',16):''}</i>${w}</li>`).join('')}</ol>
 <p class="hint">${plan(g,t)==='leave'?'請假：'+esc(R(g,t.id).why||'未填原因'):'當天沒有簽到'}，${esc(t.st)}團隊${t.new&&g.cs[0].cat==='行政教育'?'，可補看行政教育影片':''}${m.done?`，由${esc(m.by)}在 ${md(m.on)} 登記補完`:''}</p>
   ${can?`<div class="tools" style="margin-top:8px"><label style="width:180px">約定日期<input type="date" id="mk-${k.replace('|','-')}" data-m="${k}" value="${m.d||''}"></label><button type="button" class="btn" data-n="${k}">${m.done?'改回未完成':'登記補完'}</button></div>`:''}</div>`}).join('')||'<div class="empty">目前沒有需要補培訓的老師</div>'}`}
-$('#u-mk').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.k){S.view=b.dataset.k;return staff()}const k=b.dataset.n,m=S.mk[k]??={};if(m.done)delete m.done;else Object.assign(m,{done:1,by:meN(),on:S.day});mk()};
+$('#u-mk').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.k){S.view=b.dataset.k;return staff()}const k=b.dataset.n;if(!k)return;const n=T[k.split('|')[1]].name;undoable(S.mk[k]?.done?`${n}改回未完成`:`${n}已登記補完`,()=>{const m=S.mk[k]??={};if(m.done)delete m.done;else Object.assign(m,{done:1,by:meN(),on:S.day})});mk()};
 $('#u-mk').onchange=e=>{const k=e.target.dataset.m;if(k){(S.mk[k]??={}).d=e.target.value;mk()}};
 /* 增能紀錄 */
 const znList=t=>groups(S.prog).filter(g=>znN(g,t)).flatMap(g=>g.cs.filter(c=>R(g,t.id).h==='am'?c.s<720:R(g,t.id).h==='pm'?c.s>=720:true).map(c=>({c,g})));
 function rec(){const l=mine(S.view).map(t=>({t,z:znList(t)})).sort((a,b)=>b.z.length-a.z.length||a.t.id-b.t.id),n=l.filter(x=>x.z.length);
-  $('#u-rec').innerHTML=`<div class="chips">${chipsH(S.view)}</div><div class="lead"><h3>${n.length} 位老師有增能紀錄</h3></div><p class="note">只有實際簽到才會記錄，每堂課記一次。計分方式確定後再換算成獎學金的加分。</p><div class="acts"><button type="button" class="btn" id="cpZ">複製增能名單到 Excel</button></div>
+  $('#u-rec').innerHTML=`<div class="chips">${chipsH(S.view)}</div><div class="lead"><h3>${n.length} 位老師有增能紀錄</h3>${q9(ZN)}</div><p class="note">只有實際簽到才會記錄，每堂課記一次。計分方式確定後再換算成獎學金的加分。</p><div class="acts"><button type="button" class="btn" id="cpZ">複製增能名單到 Excel</button></div>
   <div class="grid">${l.map(({t,z})=>`<div class="tc"><div class="h"><b>${esc(t.name)}</b><span class="tag ${z.length?'zn':'s-n'}">增能 ${z.length} 次</span></div><div class="stamps">${z.map((x,i)=>`<div class="stm k-${kind(x.c)}" style="--r:${[-7,5,-4,8][i%4]}deg">${sv(I[kind(x.c)],24)}<b>${+x.c.date.slice(5,7)}/${+x.c.date.slice(8)}</b><small>${esc(x.c.name.replace(/^\d{4} /,'').split('：')[0])}${eaAt(x.g,t.id)!=null?'（早退）':''}</small></div>`).join('')||'<div class="stm no"><small>還沒有章</small></div>'}</div><details><summary style="font-size:15px">以前上過的課（${t.hist.filter(Boolean).length}）</summary><p class="hint">${esc(t.hist.filter(Boolean).join('、')||'還沒有紀錄')}</p></details></div>`).join('')}</div>`;
   $('#cpZ').onclick=()=>copy([['姓名','專員','增能次數','課程'],...n.map(({t,z})=>[t.name,t.st,z.length,z.map(x=>md(x.c.date)+' '+x.c.name).join('、')])].map(r=>r.join('\t')).join('\n'),'增能名單已複製，打開 Excel 貼上就好')}
 $('#u-rec').onclick=e=>{const b=e.target.closest('[data-k]');if(b){S.view=b.dataset.k;staff()}};
@@ -465,8 +509,8 @@ const openS=c=>{ed=c;$('#sdT').textContent=c?'修改課程':'新增課程';$('#s
   $('#cats').innerHTML=[...new Set(S.C.map(x=>x.cat))].map(x=>`<option value="${esc(x)}">`).join('');for(const k of['name','cat','by','room','date'])$('#f-'+k).value=v[k];$('#f-s').value=hm(v.s);$('#f-e').value=hm(v.e);$('#f-ci').checked=v.ci!=null;nd=[...v.need];needH();$('#sesDlg').showModal()};
 $('#sesForm').onsubmit=e=>{e.preventDefault();const v={need:nd};for(const k of['name','cat','by','room','date'])v[k]=$('#f-'+k).value.trim();v.s=mi($('#f-s').value);v.e=mi($('#f-e').value);if(v.e<=v.s)return $('#sdE').textContent='結束時間要比開始時間晚。';
   if(S.C.some(c=>c!==ed&&c.date===v.date&&c.s<v.e&&v.s<c.e))return $('#sdE').textContent='這個時間和另一堂課重疊了。';
-  v.ci=$('#f-ci').checked?ed?.ci!=null&&ed.s===v.s?ed.ci:v.s-15:null;if(ed)Object.assign(ed,v);else S.C.push({id:'c'+Date.now(),p:S.prog,team:false,...v});$('#sesDlg').close();toast('課表已儲存，首頁看板也會跟著更新');staff()};
-$('#sDel').onclick=e=>{if(e.target.dataset.y){delete e.target.dataset.y;S.C=S.C.filter(c=>c!==ed);$('#sesDlg').close();staff()}else{e.target.dataset.y=1;e.target.textContent='確定刪除？';setTimeout(()=>{delete e.target.dataset.y;e.target.textContent='刪除這堂'},3000)}};
+  v.ci=$('#f-ci').checked?ed?.ci!=null&&ed.s===v.s?ed.ci:v.s-15:null;$('#sesDlg').close();undoable('課表已儲存，首頁看板也會跟著更新',()=>{if(ed)Object.assign(ed,v);else S.C.push({id:'c'+Date.now(),p:S.prog,team:false,...v})});staff()};
+$('#sDel').onclick=()=>{const c=ed;$('#sesDlg').close();undoable(`已刪除「${c.name.split('：')[0]}」`,()=>{S.C=S.C.filter(x=>x!==c)});staff()};
 $('#cpForm').onsubmit=e=>{e.preventDefault();const l=S.C.filter(c=>c.p===S.prog);if(!l.length)return;const d0=l.map(c=>c.date).sort()[0],k=days(d0,$('#cp-date').value),id='p'+Date.now();
   S.P.unshift({id,name:$('#cp-name').value.trim(),due:add($('#cp-date').value,-4),team:{},sub:{}});l.forEach((c,i)=>S.C.push({...c,id:id+'c'+i,p:id,date:add(c.date,k),need:[...c.need],name:c.name.replace(/^\d{4} /,'')}));S.prog=id;S.cur=null;openG=null;$('#cpDlg').close();toast('新梯次建立好了，請檢查日期和講師');staff()};
 
@@ -479,9 +523,8 @@ $('#progSel').onchange=e=>{S.prog=e.target.value;S.cur=null;openG=null;staff()};
 $('#sesSel').onclick=e=>{const b=e.target.closest('button');if(b){S.cur=b.dataset.s;staff()}};$('#onlyMiss').onchange=e=>{S.only=e.target.checked;staff()};
 $('#chips').onclick=e=>{const b=e.target.closest('button');if(b){S.view=b.dataset.k;staff()}};
 $('#grid').onclick=e=>{const b=e.target.closest('button');if(!b)return;const g=cur(),i=b.dataset.i,n=T[i].name,s=S.sign[g.id]??={},ea=S.early[g.id]??={};
-  if(b.dataset.a==='in'){doSign(g,i);toast(`已幫${n}簽到 ${hm(S.now)}`)}
-  if(b.dataset.a==='un'){if(b.dataset.y){delete s[i];delete ea[i];toast(`已取消${n}的簽到`)}else{b.dataset.y=1;b.textContent='確定取消？';setTimeout(()=>{if(b.isConnected){delete b.dataset.y;b.textContent='取消簽到'}},3000);return}}
-  if(b.dataset.a==='ea'){if(eaAt(g,i)!=null)delete ea[i];else ea[i]=S.now}
+  if(!b.dataset.a)return;const a=b.dataset.a,had=eaAt(g,i)!=null;
+  undoable(a==='in'?`已幫${n}簽到 ${hm(S.now)}`:a==='un'?`已取消${n}的簽到`:had?`已取消${n}的早退`:`${n}已標記早退`,()=>{if(a==='in')doSign(g,i);else if(a==='un'){delete s[i];delete ea[i]}else if(had)delete ea[i];else ea[i]=S.now});
   staff()};
 $('#qrBtn').onclick=()=>$('#qrDlg').showModal();
 $('#copyRemind').onclick=()=>{const g=cur(),d=days(S.day,g.date),w=d===0?'今天有':d===1?'明天有':'近期有';copy(`各位老師好，提醒大家${w}培訓喔！\n\n${md(g.date)}${wd(g.date)}\n${hm(g.rep)} 報到\n${g.cs.map(c=>`${hm(c.s)}–${hm(c.e)} ${c.name}（${c.team?'各專員教室':c.room+' 教室'}）`).join('\n')}\n\n參加對象：${g.need.includes('續任')?'新任、續任課輔老師':g.need.join('、')+'課輔老師'}\n${g.lunch?'上午的課程有提供午餐。\n':''}到現場後，掃描入口的 QR Code 就能簽到。\n期待和大家一起出發！`,'提醒文字已複製，可以貼到 LINE 群組')};
@@ -496,7 +539,7 @@ $('#gMode').onchange=e=>{gm=e.target.value;gl()};
 $('#gRand').onclick=()=>{const n=Math.min(12,Math.max(2,+$('#gN').value||6));$('#gN').value=n;A=rand(gT(),n,$('#gLay').value);gl();$('#gErr').textContent=''};
 $('#gList').onchange=e=>{const i=e.target.dataset.g??e.target.dataset.z,a=A[i]??={g:'',s:''};if(e.target.dataset.g!=null)a.g=parseInt(e.target.value)||'';else a.s=e.target.value=e.target.value.trim().toUpperCase();if(!a.g&&!a.s)delete A[i]};
 $('#gApply').onclick=()=>{const bad=[];let n=0;for(const r of $('#gPaste').value.split('\n')){const[a,g,z]=r.trim().split(/[\t,，\s]+/);if(!a||a==='姓名')continue;const t=T.find(x=>x.name===a);if(!t){bad.push(a);continue}A[t.id]={g:parseInt(String(g).replace(/\D/g,''))||'',s:(z||'').toUpperCase()};n++}gl();$('#gErr').textContent=bad.length?`已套用 ${n} 位；名單裡找不到：${bad.join('、')}`:n?'':'還沒有貼上內容。';if(n)toast(`已套用 ${n} 位老師`)};
-$('#gSave').onclick=()=>{if(gm==='seat'){const c={},d=[];for(const a of Object.values(A))if(a.s&&(c[a.s]=(c[a.s]||0)+1)===2)d.push(a.s);if(d.length)return $('#gErr').textContent=`座位重複了：${d.join('、')}，請調整後再儲存。`}Object.assign(cur().m,{mode:gm,lay:$('#gLay').value,asg:A});$('#grpDlg').close();toast('分組已儲存，老師重新打開就會看到');staff()};
+$('#gSave').onclick=()=>{if(gm==='seat'){const c={},d=[];for(const a of Object.values(A))if(a.s&&(c[a.s]=(c[a.s]||0)+1)===2)d.push(a.s);if(d.length)return $('#gErr').textContent=`座位重複了：${d.join('、')}，請調整後再儲存。`}$('#grpDlg').close();undoable('分組已儲存，老師重新打開就會看到',()=>Object.assign(cur().m,{mode:gm,lay:$('#gLay').value,asg:A}));staff()};
 
 /* ================= 首頁 ================= */
 const FL=[['每週二','YL101','團隊會議（中午）','','準時'],['即日起','YL115','115-2 課輔老師招募：故事，未完待續','','登機中'],['每月','YL080','數學月檢測（80 分及格）','','準時'],['隨時','YL007','請假請於一週前提出','簽到退頁','準時'],['籌備中','YL200','飛行訓練站：課輔老師培訓資料','首頁右側','延誤']];
@@ -514,7 +557,7 @@ $('#toHub').onclick=()=>{U={...fresh(),step:'hub',me:S.meT};S.p='teacher';draw()
 $('#again').onclick=()=>card(true);
 
 /* ================= 切換 ================= */
-const draw=()=>{stopCam();$$('#sw3 button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.p===S.p));for(const p of['teacher','staff','home'])$('#p-'+p).hidden=S.p!==p;
+const draw=()=>{noUndo();bcs();stopCam();$$('#sw3 button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.p===S.p));for(const p of['teacher','staff','home'])$('#p-'+p).hidden=S.p!==p;
   $('#simDay').value=[...$('#simDay').options].find(o=>o.value.startsWith(S.day)&&Math.abs(o.value.split('|')[1]-S.now)<150)?.value??[...$('#simDay').options].find(o=>o.value.startsWith(S.day))?.value;$('#simTime').value=S.now;$('#simOut').textContent=hm(S.now);({teacher,staff,home})[S.p]()};
 $('#sw3').onclick=e=>{const b=e.target.closest('button');if(b){clearTimeout(camT);if(b.dataset.p==='teacher'||U.me!=null)U=fresh();S.p=b.dataset.p;draw();scrollTo(0,0);if(S.p==='home')card()}};
 $('#simDay').onchange=e=>{const[d,m]=e.target.value.split('|');S.day=d;S.now=+m;S.cur=null;const l=groups(),g=l.find(x=>x.date>=d)||l.at(-1);if(g&&g.p!==S.prog){S.prog=g.p;openG=null}draw();if(S.p==='home')card()};$('#simTime').oninput=e=>{S.now=+e.target.value;draw()};
@@ -522,6 +565,31 @@ S.meT=T.find(t=>t.new&&groups('p1').slice(0,2).every(g=>plan(g,t)==='go')&&S.sig
 {const m=window.KEFU?.me||{},n=String(m.name||''),i=WHO.findIndex(w=>w.k&&n.endsWith(w.k));S.who=i>=0?i:/督導/.test(m.title||'')?6:7}
 S.p=location.hash==='#signin'?'teacher':'staff';draw();
 }
+
+/* 小問號說明：手機點一下、電腦停上去都會出現；點別的地方就收起來 */
+(function(){
+  const box = document.createElement("div"); box.id = "qTip"; box.setAttribute("role", "status"); box.hidden = true; document.body.append(box);
+  let on = null;
+  const hide = () => { box.hidden = true; on = null; };
+  const show = b => {
+    on = b; box.textContent = b.dataset.tip; box.hidden = false;
+    const r = b.getBoundingClientRect(), w = box.offsetWidth, h = box.offsetHeight;
+    box.style.left = Math.max(12, Math.min(innerWidth - w - 12, r.left + r.width / 2 - w / 2)) + "px";
+    box.style.top = (r.bottom + h + 8 < innerHeight ? r.bottom - 4 : Math.max(8, r.top - h + 4)) + "px";
+  };
+  const canHover = matchMedia("(hover:hover)").matches;
+  document.addEventListener("click", e => {
+    const b = e.target.closest && e.target.closest(".q");
+    if (!b) return hide();
+    e.preventDefault(); e.stopPropagation();
+    if (on === b && !canHover) hide(); else show(b);
+  }, true);
+  if (canHover) {
+    document.addEventListener("mouseover", e => { const b = e.target.closest && e.target.closest(".q"); if (b) show(b); else if (on) hide(); });
+  }
+  document.addEventListener("keydown", e => { if (e.key === "Escape") hide(); });
+  addEventListener("scroll", hide, { passive: true, capture: true });
+})();
 </script>
 </body>
 </html>

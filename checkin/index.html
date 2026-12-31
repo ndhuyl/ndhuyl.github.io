@@ -119,6 +119,41 @@ input:focus,select:focus,textarea:focus{outline:3px solid var(--accent); outline
 [hidden]{display:none !important}
 .spin{display:inline-block; animation:sp 1s steps(8) infinite} @keyframes sp{to{transform:rotate(360deg)}}
 
+
+/* 麵包屑導覽：告訴你現在在哪一層 */
+.bc{display:flex;flex-wrap:wrap;align-items:center;gap:0 6px;font-size:14px;line-height:1.4;color:var(--muted);max-width:600px;margin:0 auto}
+.bc a{color:inherit;display:inline-flex;align-items:center;min-height:36px;padding:0 2px;text-underline-offset:3px}
+.bc b{font-weight:800}
+
+/* 小問號說明 */
+.q{flex:none;width:44px;height:44px;margin:-11px -8px;padding:0;border:0;background:none;box-shadow:none;display:inline-grid;place-items:center;cursor:pointer;vertical-align:middle;min-height:0}
+.q::before{content:"?";width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font:800 14px/1 system-ui,sans-serif;background:#fff7ea;color:#3a2a22;border:2px solid #0b0f1a}
+#qTip{position:fixed;z-index:60;max-width:min(290px,calc(100vw - 24px));background:#fff7ea;color:#3a2a22;border:2px solid #0b0f1a;border-radius:12px;padding:10px 14px;font-size:14px;font-weight:600;line-height:1.6;box-shadow:0 4px 0 rgba(0,0,0,.2)}
+
+/* 觸控目標：至少 44px */
+.back,.tab,.btn.sm,.me select{min-height:44px}.back{display:inline-flex;align-items:center}
+.tab{padding:6px 14px}
+.btn,.tab{transition:transform .12s ease-out,background .2s ease}
+/* 費茲定律：手機上簽到、簽退固定在下方，大拇指直接按得到 */
+@media (max-width:640px){
+  #v-clock:not(:has(#outForm:not([hidden]))) .punch{position:fixed;left:0;right:0;bottom:0;z-index:15;background:#0f1524;border-top:4px solid var(--line);padding:12px 12px calc(12px + env(safe-area-inset-bottom))}
+  #v-clock:not([hidden]){padding-bottom:140px}
+}
+/* 進度條 */
+.prog{margin:0 0 14px;font-size:14px;font-weight:800}
+.prog i{display:block;height:14px;margin-top:4px;background:#0f1524;border:3px solid var(--line)}
+.prog u{display:block;height:100%;width:0;background:var(--green);transition:width .4s cubic-bezier(.2,.8,.2,1)}
+/* 接近法則：同一件事的欄位收在同一塊 */
+.part{background:rgba(255,255,255,.045);border:3px solid var(--line);padding:12px 12px 2px;margin:0 0 14px}
+.part h3{margin-top:0}
+.saved{display:flex;flex-wrap:wrap;align-items:center;gap:0 10px;font-size:13px;color:#a5d6a7;margin:0 0 10px}
+.saved button{font:inherit;font-weight:800;background:none;border:0;color:var(--accent);text-decoration:underline;min-height:44px;padding:0 4px;cursor:pointer}
+/* 快顯訊息 */
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));z-index:50;display:flex;align-items:center;gap:12px;width:max-content;max-width:calc(100vw - 24px);background:#fff7ea;color:#3a2a22;border:3px solid var(--line);padding:8px 16px;font-size:15px;font-weight:700;opacity:0;visibility:hidden;transform:translate(-50%,20px);transition:opacity .2s ease,transform .35s cubic-bezier(.2,.9,.3,1.2)}
+.toast.on{opacity:1;visibility:visible;transform:translate(-50%,0)}
+.toast button{font:inherit;font-weight:900;background:var(--accent);border:3px solid var(--line);min-height:44px;padding:4px 14px;color:#1a1a1a;white-space:nowrap;cursor:pointer}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important}}
+
 /* ===== 登入門禁畫面 ===== */
 html.locked body > *:not(#gate){ display:none !important }
 #gate{ display:none; min-height:100vh; padding:24px 16px; align-items:center; justify-content:center }
@@ -186,6 +221,7 @@ if (!window.KEFU_USER) document.documentElement.classList.add("locked");
 
 
 <header class="top">
+  <nav class="bc" aria-label="你在這裡"><a href="../">首頁</a><span aria-hidden="true">›</span><b id="bcNow" aria-current="page">現場簽到退</b></nav>
   <div class="top-row">
     <a class="back" href="../">← 回首頁</a>
     <div class="title" id="pageTitle">現場簽到退 ＆ 教具借還</div>
@@ -214,7 +250,7 @@ if (!window.KEFU_USER) document.documentElement.classList.add("locked");
       <h2>現場簽到／簽退</h2>
       <div data-picker="c"></div>
       <div class="status-line" id="c-today">今天還沒有打卡紀錄</div>
-      <div class="grid2">
+      <div class="grid2 punch">
         <button class="btn blue big" id="btnIn" type="button">簽到<small>上課前</small></button>
         <button class="btn green big" id="btnOut" type="button">簽退<small>放學後</small></button>
       </div>
@@ -241,7 +277,8 @@ if (!window.KEFU_USER) document.documentElement.classList.add("locked");
   <!-- ========== 忘記打卡・自助補打卡 ========== -->
   <section id="v-makeup" class="view" hidden>
     <form class="card" id="makeupForm" novalidate>
-      <h2>忘記打卡・自助補打卡</h2>
+      <h2>忘記打卡・自助補打卡<button type="button" class="q" aria-label="說明" data-tip="當天忘了按簽到或簽退，就在這裡補。主責專員核准以後，時數才會算進去。"></button></h2>
+      <div class="prog" id="m-prog"></div><div class="saved" id="m-saved" hidden></div>
       <p class="muted" style="margin-top:0">補打卡的紀錄會標記為「補登」，送出後由主責專員審核，<b>核准後才會計入時數</b>。</p>
       <div data-picker="m"></div>
       <div class="seg">
@@ -286,20 +323,22 @@ if (!window.KEFU_USER) document.documentElement.classList.add("locked");
   <section id="v-leave" class="view" hidden>
     <form class="card" id="leaveForm" novalidate>
       <h2>線上請假與代課交接單</h2>
+      <div class="prog" id="l-prog"></div><div class="saved" id="l-saved" hidden></div>
       <div class="notice warn">這裡登記請假申請。代課老師確定後，請專員在「<a href="https://ndhuyl.github.io/kefu/">課輔紀錄系統</a>」排代課，代課老師才能進班填紀錄。</div>
+      <div class="part"><h3>① 請假的班級</h3>
       <label class="field"><span>請假日期 <em>*</em></span><input type="date" id="l-date"></label>
-      <h3>請假的班級</h3>
       <div data-picker="l"></div>
       <label class="field"><span>假別 <em>*</em></span>
         <select id="l-type"><option value="">請選擇</option><option>事假</option><option>病假</option><option>公假</option><option>考試／學校活動</option><option>其他</option></select>
       </label>
-      <label class="field"><span>請假原因</span><input id="l-reason"></label>
+      <label class="field"><span>請假原因</span><input id="l-reason"></label></div>
 
-      <h3>代課老師</h3>
+      <div class="part"><h3>② 代課老師<button type="button" class="q" aria-label="說明" data-tip="代課老師平常帶的班如果是另一位專員負責，就叫「跨專員代課」，兩位專員都要通知。"></button></h3>
       <label class="field"><span>代課老師姓名 <em>*</em></span><input id="l-sub"></label>
       <p class="muted" style="margin-top:-4px">如果代課老師平常帶別的班，請一併填寫，系統會標示是否為跨專員代課。</p>
-      <div data-picker="s" data-optional="1"></div>
-      <label class="field"><span>交接事項 <em>*</em></span><textarea id="l-hand" placeholder="進度、作業、要注意的學生（請用座號）、教具放哪裡…"></textarea></label>
+      <div data-picker="s" data-optional="1"></div></div>
+      <div class="part"><h3>③ 交接</h3>
+      <label class="field"><span>交接事項 <em>*</em></span><textarea id="l-hand" placeholder="進度、作業、要注意的學生（請用座號）、教具放哪裡…"></textarea></label></div>
 
       <div class="notice" id="lNotice"></div>
       <div class="notice bad" id="lMsg"></div>
@@ -311,7 +350,7 @@ if (!window.KEFU_USER) document.documentElement.classList.add("locked");
   <!-- ========== 教具借還 ========== -->
   <section id="v-gear" class="view" hidden>
     <div class="card">
-      <h2>A～I 教具櫃掃碼借還</h2>
+      <h2>A～I 教具櫃掃碼借還<button type="button" class="q" aria-label="說明" data-tip="格位編號貼在櫃子的格子上，例如 A 櫃第 4 格就選 A、填 4。"></button></h2>
       <div class="grid2">
         <label class="field"><span>櫃位</span><select id="t-slot"></select></label>
         <label class="field"><span>格位編號</span><input id="t-no" inputmode="numeric" placeholder="例如 4"></label>
@@ -355,6 +394,7 @@ if (!window.KEFU_USER) document.documentElement.classList.add("locked");
     </div>
   </section>
 </main>
+<div class="toast" id="toast" role="status"></div>
 
 
 <script>
@@ -448,6 +488,12 @@ const store = {
   get(k, d){ try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } },
   set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
 };
+/* 快顯訊息：幾秒後自己消失；有 undo 時多一個「復原」按鈕 */
+function toast(msg, undo){
+  const t = $("#toast"); t.textContent = msg;
+  if (undo){ const b = document.createElement("button"); b.type = "button"; b.textContent = "復原"; b.onclick = () => { t.classList.remove("on"); undo(); }; t.append(b); }
+  t.classList.add("on"); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove("on"), undo ? 7000 : 3000);
+}
 class AppError extends Error {}
 
 /* ===================== 與後端溝通 ===================== */
@@ -491,13 +537,13 @@ async function flushQueue(){
   if (DEMO || flushing) return;
   const q = store.get("yl_queue", []); if (!q.length) return;
   flushing = true;
-  const left = [], failed = store.get("yl_failed", []);
+  const left = [], failed = store.get("yl_failed", []); let sent = 0;
   try {
     for (const p of q){
       try {
         const r = await fetch(API_URL, { method: "POST", body: JSON.stringify(p) });
         const j = await r.json();
-        if (j.ok) continue;
+        if (j.ok){ sent++; continue; }
         if (RETRYABLE.test(j.error || "")) left.push(p);             // 還在忙 → 等一下再送
         else failed.push({ ...p, error: j.error, at: new Date().toISOString() });   // 伺服器拒收（例如重複借出）就不再重送
       } catch { left.push(p); }                                    // 還是沒網路 → 下次再試
@@ -508,6 +554,7 @@ async function flushQueue(){
     store.set("yl_queue", left); store.set("yl_failed", failed.slice(-20));
   } finally { flushing = false; }
   showQueue();
+  if (sent) toast(`剛才暫存的 ${sent} 筆已經送出囉`);
   if (left.length) scheduleFlush();
 }
 function showQueue(){
@@ -693,7 +740,7 @@ function show(v){
   currentView = v; if (v !== "done") lastWorkView = v;
   $$(".view").forEach(s => s.hidden = s.id !== "v-" + v);
   $$(".tab").forEach(t => t.setAttribute("aria-selected", t.dataset.v === v));
-  $("#pageTitle").textContent = TITLES[v];
+  $("#pageTitle").textContent = $("#bcNow").textContent = TITLES[v];
   const t = $(`.tab[data-v="${v}"]`); if (t) t.scrollIntoView({ inline: "center", block: "nearest" });
   window.scrollTo(0, 0);
 }
@@ -815,7 +862,7 @@ $("#makeupForm").addEventListener("submit", e => {
     const res = await post("clock", { date: d, time: t, type, source: "補登", school: v.school, cls: v.cls,
       billing: v.billing, staff: v.staff, teacher: me, term: termOf(d), reason: note ? `${reason}：${note}` : reason,
       review: "待審核" });   // 試算表「審核狀態」欄預設待審核；只有「核准」的補打卡才計入時數
-    $("#m-note").value = ""; $("#m-reason").value = ""; $("#m-time").value = "";
+    $("#m-note").value = ""; $("#m-reason").value = ""; $("#m-time").value = ""; clearDraft("m");
     done("已送出，待專員審核", [["類型", `${type}（補登）`], ["班別", v.cls], ["時間", `${d} ${t}`], ["原因", reason],
       ["主責專員", v.staff || "—"], ["審核狀態", "待審核（核准後才計入時數）"]], res, "🧾");
   }, m => $("#mMsg").textContent = m);
@@ -895,7 +942,7 @@ $("#leaveForm").addEventListener("submit", e => {
     const res = await post("leave", { leaveDate: d, school: L.school, cls: L.cls, billing: L.billing, staff: L.staff,
       teacher: me, leaveType: type, reason: $("#l-reason").value.trim(), sub, subCls: S.cls, subStaff: S.staff,
       cross, lateNotice: lead < SCHEMA.leaveNoticeDays, handover: hand, term: termOf(d) });
-    ["#l-type", "#l-reason", "#l-sub", "#l-hand"].forEach(s => $(s).value = ""); setPicker("s", "", "");
+    ["#l-type", "#l-reason", "#l-sub", "#l-hand"].forEach(s => $(s).value = ""); setPicker("s", "", ""); clearDraft("l");
     done("請假單已送出", [["請假日期", d], ["班別", L.cls], ["代課老師", sub], ["主責專員", cross ? `${L.staff}、${S.staff}（跨專員，請主動告知兩位）` : (L.staff || "—")],
       lead < SCHEMA.leaveNoticeDays && ["提醒", "未滿一週，請再電話告知專員"]], res, "📝");
   }, m => $("#lMsg").textContent = m);
@@ -980,6 +1027,64 @@ $("#returnForm").addEventListener("submit", e => {
   });
 });
 
+/* ===================== 自動儲存與進度條（補打卡、請假單） =====================
+   寫到一半的內容暫存在「這個分頁」：重新整理還在，關掉分頁就清掉，換人登入也不會帶出來。
+   假別和請假原因屬於隱私，不暫存。 */
+const DRAFT_ME = (window.KEFU_USER && (window.KEFU_USER.email || window.KEFU_USER.name)) || "";
+const DRAFTS = {
+  m: { form: "#makeupForm", ids: ["m-date", "m-time", "m-reason", "m-note"], picks: ["m"], need: ["m-class", "m-date", "m-time", "m-reason"], text: ["m-time", "m-reason", "m-note", "m-class"], tail: "" },
+  l: { form: "#leaveForm", ids: ["l-date", "l-sub", "l-hand"], picks: ["l", "s"], need: ["l-date", "l-class", "l-type", "l-sub", "l-hand"], text: ["l-sub", "l-hand", "l-class", "s-class"], tail: "，假別和原因不會存" }
+};
+const draftKey = k => "yl_draft_" + k;
+function drawProg(k){
+  const D = DRAFTS[k], n = D.need.filter(i => $("#" + i).value.trim()).length, t = D.need.length;
+  $(`#${k}-prog`).innerHTML = `${n === t ? "必填都寫好了，可以送出" : `必填已寫 ${n}／${t} 項`}<i><u style="width:${n / t * 100}%"></u></i>`;
+}
+function drawSaved(k, at){
+  const el = $(`#${k}-saved`); el.hidden = !at;
+  if (at) el.innerHTML = `<span>✓ 已自動儲存 ${esc(at)}（關掉分頁就清掉${DRAFTS[k].tail}）</span><button type="button" data-clear="${k}">清空重寫</button>`;
+}
+function readForm(k, all){
+  const D = DRAFTS[k], v = {}; D.ids.forEach(i => v[i] = $("#" + i).value);
+  D.picks.forEach(p => { v[p + "-school"] = $(`#${p}-school`).value; v[p + "-class"] = $(`#${p}-class`).value; });
+  if (k === "m") v.type = $('input[name="mType"]:checked').value;
+  if (all && k === "l") ["l-type", "l-reason"].forEach(i => v[i] = $("#" + i).value);
+  return v;
+}
+function writeForm(k, v){
+  const D = DRAFTS[k]; D.ids.concat(k === "l" ? ["l-type", "l-reason"] : []).forEach(i => { if (v[i] != null) $("#" + i).value = v[i]; });
+  D.picks.forEach(p => setPicker(p, v[p + "-school"] || "", v[p + "-class"] || ""));
+  if (k === "m") $$('input[name="mType"]').forEach(r => r.checked = r.value === (v.type || "簽到"));
+  if (k === "l") updateLeaveNotice();
+  drawProg(k);
+}
+function saveDraft(k){
+  drawProg(k);
+  const v = readForm(k);
+  if (!DRAFTS[k].text.some(i => (v[i] || "").trim())) return clearDraft(k);
+  const at = nowHM();
+  try { sessionStorage.setItem(draftKey(k), JSON.stringify({ me: DRAFT_ME, day: today(), at, v })); drawSaved(k, at); } catch { drawSaved(k, ""); }
+}
+function clearDraft(k){ try { sessionStorage.removeItem(draftKey(k)); } catch {} drawSaved(k, ""); drawProg(k); }
+for (const k in DRAFTS){
+  const f = $(DRAFTS[k].form);
+  ["input", "change"].forEach(ev => f.addEventListener(ev, () => saveDraft(k)));
+  f.addEventListener("click", e => {
+    if (!e.target.closest("[data-clear]")) return;
+    const old = readForm(k, true);
+    writeForm(k, k === "m" ? { "m-date": today(), "m-time": "", "m-reason": "", "m-note": "" }
+                           : { "l-date": addDays(today(), SCHEMA.leaveNoticeDays), "l-sub": "", "l-hand": "", "l-type": "", "l-reason": "" });
+    clearDraft(k);
+    toast("已清空", () => { writeForm(k, old); saveDraft(k); toast("已經復原了"); });
+  });
+  drawProg(k);
+  try {
+    const d = JSON.parse(sessionStorage.getItem(draftKey(k)) || "null");
+    if (d && d.me === DRAFT_ME && d.day === today()){ writeForm(k, d.v); drawSaved(k, d.at); }
+    else if (d) sessionStorage.removeItem(draftKey(k));
+  } catch {}
+}
+
 /* ===================== 網址參數直達 ===================== */
 (function route(){
   const q = new URLSearchParams(location.search);
@@ -995,12 +1100,38 @@ $("#returnForm").addEventListener("submit", e => {
   }
   const cls = q.get("class") ? normCls(q.get("class")) : "", school = normSchool(q.get("school")) || (cls ? schoolOf(cls) : "");
   if (cls || school){
-    ["c", "m", "l"].forEach(p => setPicker(p, school, cls));
+    ["c", "m", "l"].forEach(p => setPicker(p, school, cls)); drawProg("m"); drawProg("l");
   }
   $("#demoBanner").hidden = !DEMO;
   showQueue(); flushQueue();
   window.addEventListener("online", flushQueue);
   document.addEventListener("visibilitychange", () => { if (!document.hidden) flushQueue(); });
+})();
+</script>
+<script>
+/* 小問號說明：手機點一下、電腦停上去都會出現；點別的地方就收起來 */
+(function(){
+  const box = document.createElement("div"); box.id = "qTip"; box.setAttribute("role", "status"); box.hidden = true; document.body.append(box);
+  let on = null;
+  const hide = () => { box.hidden = true; on = null; };
+  const show = b => {
+    on = b; box.textContent = b.dataset.tip; box.hidden = false;
+    const r = b.getBoundingClientRect(), w = box.offsetWidth, h = box.offsetHeight;
+    box.style.left = Math.max(12, Math.min(innerWidth - w - 12, r.left + r.width / 2 - w / 2)) + "px";
+    box.style.top = (r.bottom + h + 8 < innerHeight ? r.bottom - 4 : Math.max(8, r.top - h + 4)) + "px";
+  };
+  const canHover = matchMedia("(hover:hover)").matches;
+  document.addEventListener("click", e => {
+    const b = e.target.closest && e.target.closest(".q");
+    if (!b) return hide();
+    e.preventDefault(); e.stopPropagation();
+    if (on === b && !canHover) hide(); else show(b);
+  }, true);
+  if (canHover) {
+    document.addEventListener("mouseover", e => { const b = e.target.closest && e.target.closest(".q"); if (b) show(b); else if (on) hide(); });
+  }
+  document.addEventListener("keydown", e => { if (e.key === "Escape") hide(); });
+  addEventListener("scroll", hide, { passive: true, capture: true });
 })();
 </script>
 <script>

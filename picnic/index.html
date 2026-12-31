@@ -63,12 +63,23 @@ h1{margin:0;font-size:26px;color:var(--orange);letter-spacing:.08em;
 .btn:active{transform:translateY(3px);box-shadow:inset 0 -4px 0 #c9621f,0 1px 0 var(--cocoa)}
 .btn.ghost{background:var(--cream);color:var(--cocoa);text-shadow:none;box-shadow:0 4px 0 var(--cocoa)}
 .note{margin-top:22px;text-align:center;color:var(--muted);font-size:13px;line-height:1.8}
+
+/* 麵包屑導覽：告訴你現在在哪一層 */
+.bc{display:flex;flex-wrap:wrap;align-items:center;gap:0 6px;font-size:14px;line-height:1.4;color:var(--muted);margin-bottom:6px}
+.bc a{color:inherit;display:inline-flex;align-items:center;min-height:36px;padding:0 2px;text-underline-offset:3px}
+.bc b{font-weight:800}
+.home{min-height:44px}.btn{min-height:48px;transition:transform .12s ease-out}
+/* 肯・伯恩斯效果：背景的山海慢慢推近、平移 */
+.kb{position:absolute;inset:0;width:100%;height:100%;transform-origin:50% 60%;animation:kb 48s ease-in-out infinite;will-change:transform}
+@keyframes kb{0%,100%{transform:scale(1.04)}33%{transform:scale(1.3) translate(-7%,2%)}66%{transform:scale(1.24) translate(8%,-3%)}}
+.scene.hold .kb{animation-play-state:paused}
 @media (max-width:560px){ h1{font-size:22px} .card{padding:26px 12px 18px} .scene{padding:22px 8px 70px} .quote{--fs:19px;min-height:150px} .scene{min-height:420px} .tree{display:none} }
-@media (prefers-reduced-motion:reduce){ .cloud{animation:none} .quote{transition:none} }
+@media (prefers-reduced-motion:reduce){ .cloud,.kb{animation:none} .quote{transition:none} }
 </style>
 </head>
 <body>
 <div class="wrap">
+  <nav class="bc" aria-label="你在這裡"><a href="../">首頁</a><span aria-hidden="true">›</span><b aria-current="page">野餐休憩區</b></nav>
   <header class="top">
     <a class="home" href="../">← 回首頁</a>
     <h1>野餐休憩區</h1>
@@ -76,6 +87,19 @@ h1{margin:0;font-size:26px;color:var(--orange);letter-spacing:.08em;
   <p class="sub">在格子野餐墊上坐一下吧。這裡的話會慢慢輪播，給今天辛苦的你 🌿</p>
 
   <section class="scene" aria-label="心情小語">
+    <svg class="kb" viewBox="0 0 800 450" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8cc7e8"/><stop offset=".6" stop-color="#d8eef5"/><stop offset="1" stop-color="#fdeccf"/></linearGradient></defs>
+      <path fill="url(#sky)" d="M0 0h800v290H0z"/><circle cx="640" cy="92" r="34" fill="#fff3c4"/><circle cx="640" cy="92" r="24" fill="#ffe08a"/>
+      <path fill="#a9c6d6" d="M0 210 70 150l50 34 80-96 62 74 60-52 78 88 70-58 80 76 90-40 80 42 80-30v120H0z"/><path fill="#fff" opacity=".75" d="m200 88 62 74-34-14-26 22-20-30-28 10zM322 110l40 45-30-10-26 12-20-15z"/>
+      <path fill="#7fa9a4" d="M0 246q80-52 170-22t170-14 170 22 150-20 140 26v80H0z"/>
+      <path fill="#6aa562" d="M0 282q110-40 220-12t220-10 200 14 160-8v60H0z"/>
+      <path fill="#a5cf7c" d="M0 306q200-24 400-6t400-6v156H0z"/>
+      <g fill="none" stroke="#86b862" stroke-width="5"><path d="M-20 340q210-26 420-8t420-6M-20 376q210-22 420-8t420-6M-20 416q210-18 420-6t420-6"/></g>
+      <g fill="none" stroke="#d6e79a" stroke-width="3"><path d="M-20 357q210-24 420-8t420-6M-20 395q210-20 420-6t420-6"/></g>
+      <path fill="#e9d3a6" d="M352 450q24-74 46-148h10q-6 74 34 148z"/>
+      <g fill="#4f8a4c"><circle cx="92" cy="292" r="15"/><circle cx="112" cy="286" r="19"/><circle cx="700" cy="284" r="17"/><circle cx="722" cy="290" r="13"/><circle cx="560" cy="288" r="12"/></g>
+      <path fill="#fff7ea" d="M242 274h42v24h-42z"/><path fill="#c9452f" d="m236 276 27-18 27 18z"/>
+    </svg>
     <span class="cloud c1"></span><span class="cloud c2"></span>
     <span class="tree t1"></span><span class="tree t2"></span>
     <span class="mat"></span><span class="basket"></span>
@@ -161,6 +185,7 @@ $("#pause").onclick = () => {
   paused = !paused;
   $("#pause").textContent = paused ? "▶ 繼續輪播" : "❚❚ 停在這句";
   $("#tagText").textContent = paused ? "✦ 先停在這句 ✦" : "✦ 心情小語 ✦";
+  $(".scene").classList.toggle("hold", paused);
   restart();
 };
 show(i); restart();

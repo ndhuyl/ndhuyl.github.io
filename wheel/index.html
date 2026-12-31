@@ -39,11 +39,18 @@ canvas{display:block;width:100%;height:auto;image-rendering:pixelated}
 .games .go{display:inline-block;margin-top:8px;background:var(--brick);color:#fff;font-weight:800;font-size:16px;padding:4px 14px;border:3px solid var(--cocoa)}
 .games div.soon{background:transparent;border-style:dashed;box-shadow:none;color:var(--muted)}
 .games svg{width:64px;height:64px;display:block}
+
+/* 麵包屑導覽：告訴你現在在哪一層 */
+.bc{display:flex;flex-wrap:wrap;align-items:center;gap:0 6px;font-size:14px;line-height:1.4;color:var(--muted);margin-bottom:8px}
+.bc a{color:inherit;display:inline-flex;align-items:center;min-height:36px;padding:0 2px;text-underline-offset:3px}
+.bc b{font-weight:800}
+.px,.games a{transition:transform .12s ease-out}
 @media (max-width:560px){ h1{font-size:28px} }
 </style>
 </head>
 <body>
 <div class="wrap">
+  <nav class="bc" aria-label="你在這裡"><a href="../">首頁</a><span aria-hidden="true">›</span><b aria-current="page">遊戲摩天輪</b></nav>
   <header class="top">
     <a class="px" href="../">回首頁</a>
     <button class="px" type="button" id="logout">登出</button>

@@ -137,6 +137,40 @@ button{font:inherit;color:inherit;cursor:pointer}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--cocoa);color:#fff;padding:8px 16px;border-radius:999px;font-size:14px;opacity:0;transition:.2s;pointer-events:none;z-index:9}
 .toast.on{opacity:1}
 
+
+/* 麵包屑導覽：告訴你現在在哪一層 */
+.bc{display:flex;flex-wrap:wrap;align-items:center;gap:0 6px;font-size:14px;line-height:1.4;color:var(--ink2);margin-bottom:6px}
+.bc a{color:inherit;display:inline-flex;align-items:center;min-height:36px;padding:0 2px;text-underline-offset:3px}
+.bc b{font-weight:800}
+
+/* 小問號說明 */
+.q{flex:none;width:44px;height:44px;margin:-11px -8px;padding:0;border:0;background:none;box-shadow:none;display:inline-grid;place-items:center;cursor:pointer;vertical-align:middle;min-height:0}
+.q::before{content:"?";width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font:800 14px/1 system-ui,sans-serif;background:var(--card);color:var(--cocoa);border:2px solid var(--cocoa)}
+#qTip{position:fixed;z-index:60;max-width:min(290px,calc(100vw - 24px));background:var(--card);color:var(--cocoa);border:2px solid var(--cocoa);border-radius:12px;padding:10px 14px;font-size:14px;font-weight:600;line-height:1.6;box-shadow:0 4px 0 rgba(0,0,0,.2)}
+
+/* 觸控目標：手指按得到的大小至少 44px */
+.home,.tab,.tlink,.chip,.out,.mini,.demo select{min-height:44px}
+.tlink{display:inline-flex;align-items:center}
+.out{padding:5px 16px}.toggle{min-height:44px}
+.demo input[type=range]{min-height:40px}
+/* 更新按鈕與下拉更新 */
+.rf{margin-left:auto;display:inline-flex;align-items:center;gap:6px;min-height:44px;border:2px solid #fff;background:transparent;color:#fff;border-radius:10px;padding:4px 14px;font-weight:800}
+.rf svg,.ptr svg{width:20px;height:20px;display:block}
+.rf.go svg{animation:rf .6s cubic-bezier(.3,0,.2,1)}
+@keyframes rf{to{transform:rotate(360deg)}}
+html{overscroll-behavior-y:contain}
+.ptr{position:fixed;top:0;left:50%;z-index:8;width:44px;height:44px;margin-left:-22px;border-radius:50%;background:var(--card);border:2px solid var(--cocoa);color:var(--cocoa);display:grid;place-items:center;transform:translateY(-60px);box-shadow:0 3px 0 rgba(107,74,58,.3)}
+.ptr.back{transition:transform .3s cubic-bezier(.2,.8,.2,1)}
+.ptr.ready{background:var(--sage-d);color:#fff}
+/* 接近法則：燈號和它的說明靠在一起；同一位專員的班收在同一塊 */
+.lt{justify-content:flex-start}.lt .lbl{flex:none;width:58px}.lt .txt{text-align:left}
+.group.zone{background:rgba(143,179,154,.13);border-radius:16px;padding:12px}
+/* 緩動 */
+.toast{transition:opacity .2s ease,transform .3s cubic-bezier(.2,.9,.3,1.2);transform:translate(-50%,16px)}.toast.on{transform:translate(-50%,0)}
+.home,.chip,.tab{transition:transform .12s ease-out,background .2s ease}
+.chip:active,.tab:active{transform:scale(.96)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
 @media (max-width:860px){ .stats{grid-template-columns:repeat(3,minmax(0,1fr))} }
 @media (max-width:560px){
   .wrap{padding:10px 10px 30px}
@@ -153,6 +187,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 <body>
 <div class="wrap">
   <div class="localwarn" id="localWarn" hidden>🔒 本機預覽版：內含真實老師姓名，只在執秘電腦上開啟，<b>請勿上傳到 GitHub 或傳給別人</b>。</div>
+  <nav class="bc" aria-label="你在這裡"><a href="../">首頁</a><span aria-hidden="true">›</span><a href="../staff/">專員工作區</a><span aria-hidden="true">›</span><b id="bcNow" aria-current="page">到班狀況</b></nav>
   <header class="top">
     <a class="home" href="../">← 回首頁</a>
     <h1 class="title">專員工作區</h1>
@@ -160,7 +195,7 @@ button{font:inherit;color:inherit;cursor:pointer}
     <div class="me"><span id="meName">—</span><span class="role" id="meRole">—</span><button class="out" id="logout" type="button">登出</button></div>
   </header>
 
-  <div class="datebar"><span class="d" id="dateText">—</span><span class="live"><span class="dot-live"></span><span id="liveText">每分鐘自動更新</span></span></div>
+  <div class="datebar"><span class="d" id="dateText">—</span><span class="live"><span class="dot-live"></span><span id="liveText">每分鐘自動更新</span></span><button class="rf" id="rf" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.500-5.800M20 3v5h-5"/></svg>更新</button></div>
 
   <main class="frame">
     <nav class="tabs" role="tablist">
@@ -180,15 +215,15 @@ button{font:inherit;color:inherit;cursor:pointer}
 
       <div class="chips" id="chips" role="group" aria-label="切換專員"></div>
       <div class="row2">
-        <label class="toggle" id="abnWrap"><input type="checkbox" id="abn"><span class="sw"></span>只看異常</label>
-        <span class="hint" id="viewHint"></span>
+        <label class="toggle" id="abnWrap"><input type="checkbox" id="abn"><span class="sw"></span>只看異常</label><button type="button" class="q" aria-label="說明" data-tip="打開後，只留下遲到、提早簽退、未簽到和未簽退的班，準時的班先收起來。"></button>
+        <span class="hint" id="viewHint"></span><button type="button" class="q" aria-label="說明" data-tip="可以切換看其他專員的班，職務代理時用得到。名字右上角的紅色數字，是有幾個班亮紅燈。"></button>
       </div>
 
       <div class="stats" id="stats"></div>
       <div id="board"></div>
       <div class="legend">
         <span><i class="lamp l-g"></i>準時</span><span><i class="lamp l-y"></i>遲到／提早簽退</span>
-        <span><i class="lamp l-r"></i>未簽到／未簽退</span><span><i class="lamp l-n"></i>還沒到時間</span><span><i class="lamp l-b"></i>請假代課・停課</span>
+        <span><i class="lamp l-r"></i>未簽到／未簽退</span><span><i class="lamp l-n"></i>還沒到時間</span><span><i class="lamp l-b"></i>請假代課・停課</span><button type="button" class="q" aria-label="說明" data-tip="上課後 10 分鐘內簽到算準時；下課前 10 分鐘以上簽退算提早；下課超過 30 分鐘沒簽退會亮紅燈。"></button>
       </div>
     </section>
 
@@ -201,7 +236,8 @@ button{font:inherit;color:inherit;cursor:pointer}
   </main>
   <p class="foot">每一段陪伴，都是故事的全新篇章</p>
 </div>
-<div class="toast" id="toast"></div>
+<div class="toast" id="toast" role="status"></div>
+<div class="ptr" id="ptr" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.500-5.800M20 3v5h-5"/></svg></div>
 
 <script>
 /* ===================== 設定 ===================== */
@@ -420,7 +456,7 @@ function render(){
   $("#chips").innerHTML = chips.map(([k, label, bad]) =>
     `<button class="chip" type="button" data-v="${k}" aria-pressed="${view === k}">${esc(label)}${bad ? `<span class="bad">${bad}</span>` : ""}</button>`).join("");
 
-  $("#abnWrap").hidden = view !== "all";
+  $("#abnWrap").hidden = $("#abnWrap").nextElementSibling.hidden = view !== "all";
   const showAbn = view === "all" && onlyAbn;
   const who = view === "all" ? "全部 36 班" : view === "mine" ? `${me.staffKey}負責的班` : `${view}負責的班${view !== me.staffKey ? "（職代檢視）" : ""}`;
   $("#viewHint").textContent = who;
@@ -440,7 +476,7 @@ function render(){
     if (showAbn) list = list.filter(c => c.level === "r" || c.level === "y");
     else list.sort((a, b) => (b.rows.length > 0) - (a.rows.length > 0));
     if (!list.length) continue;
-    html += `<div class="group">${view === "all" || view !== "mine" ? `<h3 class="gh">${esc(g)}<span class="cnt">${list.length} 班</span></h3>` : ""}<div class="grid">`;
+    html += `<div class="group${view === "all" ? " zone" : ""}">${view === "all" || view !== "mine" ? `<h3 class="gh">${esc(g)}<span class="cnt">${list.length} 班</span></h3>` : ""}<div class="grid">`;
     html += list.map(cardHtml).join("");
     html += `</div></div>`;
   }
@@ -471,6 +507,7 @@ document.querySelectorAll(".tab").forEach(tb => tb.addEventListener("click", () 
   document.querySelectorAll(".tab").forEach(x => x.setAttribute("aria-selected", x === tb));
   $("#tab-board").hidden = tb.dataset.tab !== "board";
   $("#tab-people").hidden = tb.dataset.tab !== "people";
+  $("#bcNow").textContent = tb.textContent;
 }));
 $("#logout").addEventListener("click", () => {
   if (!KEFU) { toast("預覽模式：正式版會登出並回到登入頁"); return; }
@@ -513,6 +550,56 @@ setInterval(() => {
   render();
 }, 60 * 1000);
 document.addEventListener("visibilitychange", () => { if (!document.hidden && followNow) render(); });
+
+/* 更新：電腦按「更新」，手機在最上面往下拉 */
+function refresh(){
+  render();
+  const b = $("#rf"); b.classList.remove("go"); void b.offsetWidth; b.classList.add("go");
+  toast(`${DEMO ? "示範資料" : "到班狀況"}已更新 ${hm(nowMin())}`);
+}
+$("#rf").addEventListener("click", refresh);
+(function(){
+  const p = $("#ptr"), NEED = 70; let y0 = null, x0 = 0, d = 0;
+  const reset = () => { y0 = null; d = 0; p.classList.add("back"); p.classList.remove("ready"); p.style.transform = ""; };
+  addEventListener("touchstart", e => {
+    if (scrollY > 0 || e.touches.length > 1 || e.target.closest("input,select,.chips")) { y0 = null; return; }
+    y0 = e.touches[0].clientY; x0 = e.touches[0].clientX; d = 0; p.classList.remove("back");
+  }, { passive: true });
+  addEventListener("touchmove", e => {
+    if (y0 == null) return;
+    const dy = e.touches[0].clientY - y0;
+    if (scrollY > 0 || dy < 0 || Math.abs(e.touches[0].clientX - x0) > Math.max(24, dy)) return reset();
+    d = Math.min(110, dy * .55);
+    p.style.transform = `translateY(${d - 52}px) rotate(${d * 3}deg)`; p.classList.toggle("ready", d >= NEED);
+  }, { passive: true });
+  addEventListener("touchend", () => { if (y0 == null) return; const ok = d >= NEED; reset(); if (ok) refresh(); });
+  addEventListener("touchcancel", reset);
+})();
+
+/* 小問號說明：手機點一下、電腦停上去都會出現；點別的地方就收起來 */
+(function(){
+  const box = document.createElement("div"); box.id = "qTip"; box.setAttribute("role", "status"); box.hidden = true; document.body.append(box);
+  let on = null;
+  const hide = () => { box.hidden = true; on = null; };
+  const show = b => {
+    on = b; box.textContent = b.dataset.tip; box.hidden = false;
+    const r = b.getBoundingClientRect(), w = box.offsetWidth, h = box.offsetHeight;
+    box.style.left = Math.max(12, Math.min(innerWidth - w - 12, r.left + r.width / 2 - w / 2)) + "px";
+    box.style.top = (r.bottom + h + 8 < innerHeight ? r.bottom - 4 : Math.max(8, r.top - h + 4)) + "px";
+  };
+  const canHover = matchMedia("(hover:hover)").matches;
+  document.addEventListener("click", e => {
+    const b = e.target.closest && e.target.closest(".q");
+    if (!b) return hide();
+    e.preventDefault(); e.stopPropagation();
+    if (on === b && !canHover) hide(); else show(b);
+  }, true);
+  if (canHover) {
+    document.addEventListener("mouseover", e => { const b = e.target.closest && e.target.closest(".q"); if (b) show(b); else if (on) hide(); });
+  }
+  document.addEventListener("keydown", e => { if (e.key === "Escape") hide(); });
+  addEventListener("scroll", hide, { passive: true, capture: true });
+})();
 </script>
 </body>
 </html>
