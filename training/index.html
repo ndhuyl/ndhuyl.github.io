@@ -380,7 +380,8 @@ async function startCam(video,msg,hit){stopCam();const alive=()=>video.isConnect
       if(q?.data){if(q.data===URLQ){stopCam();navigator.vibrate?.(80);return hit()}msg.textContent='掃得到，但這不是培訓的 QR Code'}}scanT=setTimeout(tick,180)};tick();
   }catch(e){stopCam();if(alive())msg.textContent=e.name==='NotAllowedError'?'相機沒有開啟權限，請改輸入簽到碼':e.message==='load'?'掃碼工具沒有載入，請檢查網路後再試一次':'這支手機打不開鏡頭，請改輸入簽到碼'}}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stopCam();else if(U.step==='scan'&&S.p==='teacher')teacher()});
-let U={step:'code',pick:null,q:'',show:'',me:null},camT;const fresh=()=>({step:'code',pick:null,q:'',show:'',me:null});
+/* 老師一定是登入後才簽到，名字直接帶入登入的人，不提供全部老師的名單（試用版用「假裝登入的老師」代替） */
+const fresh=()=>({step:'ts',pick:null,show:'',me:S.meT});let U=fresh(),camT;
 const doSign=(g,i)=>{if(inAt(g,i)==null){(S.sign[g.id]??={})[i]=S.now;delete S.early[g.id]?.[i]}};
 const sign=(g,i)=>{doSign(g,i);U.pick=i;U.step='ok';U.show='';teacher()};
 const home2=()=>{U=fresh();S.p='home';draw();scrollTo(0,0)};
@@ -404,15 +405,10 @@ function teacher(){
   if(U.step==='scan'){b.innerHTML=step(2,'掃 QR Code')+`<h2>對準入口的 QR Code</h2><div class="cam"><video id="vd" playsinline muted></video><div class="box9"></div></div><p id="cm" role="status" style="text-align:center;font-weight:700;margin-top:12px">正在打開鏡頭…</p><button type="button" class="btn sm" id="nc">鏡頭打不開？改輸入簽到碼</button>${back}`;
     $('#tTip').innerHTML='<button type="button" class="btn" id="fk">手邊沒有 QR Code？假裝掃到</button>';$('#fk').onclick=()=>sign(g,U.me);
     $('#nc').onclick=()=>{U.step='code';teacher()};$('#bk').onclick=home2;startCam($('#vd'),$('#cm'),()=>sign(g,U.me));return}
-  if(U.step==='code'){b.innerHTML=(U.me!=null?step(2,'輸入簽到碼'):step(1,'輸入簽到碼'))+head+`<form id="cf"><label for="code"><b>請輸入現場的簽到碼</b></label><input id="code" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="0000"><p class="err" id="cE"></p><button class="btn go">下一步 →</button></form>`;
+  if(U.step==='code'){b.innerHTML=step(2,'輸入簽到碼')+head+`<form id="cf"><label for="code"><b>請輸入現場的簽到碼</b></label><input id="code" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="0000"><p class="err" id="cE"></p><button class="btn go">下一步 →</button></form>`;
     $('#tTip').textContent=`預覽用的簽到碼是 ${code(g.date)}`;
-    $('#cf').onsubmit=e=>{e.preventDefault();if($('#code').value.trim()===code(g.date)){if(U.me!=null)return sign(g,U.me);U.step='name';teacher()}else $('#cE').textContent='簽到碼不太對，請再看一次入口的公告。'};return}
-  if(U.step==='name'){b.innerHTML=step(2,'找到你的名字')+head+`<label for="q"><b>找到你的名字</b></label><input id="q" placeholder="輸入姓名或班級" value="${esc(U.q)}"><div class="names" id="nl"></div><button type="button" class="btn go" id="sg"></button>`;
-    const nl=()=>{const l=T.filter(t=>!U.q||(t.name+t.cls.join()).includes(U.q));$('#nl').innerHTML=l.map(t=>`<button type="button" data-i="${t.id}" aria-pressed="${U.pick===t.id}">${esc(t.name)}<small>${esc(t.cls.join('、'))}</small></button>`).join('')||'<p style="grid-column:1/-1">找不到這個名字，請找現場同仁協助。</p>';
-      $('#sg').disabled=U.pick==null;$('#sg').textContent=U.pick==null?'請先點選名字':`✓ 我是${T[U.pick].name}，簽到`};
-    nl();$('#q').oninput=e=>{U.q=e.target.value.trim();nl()};$('#nl').onclick=e=>{const x=e.target.closest('button');if(x){U.pick=+x.dataset.i;const y=$('#nl').scrollTop;nl();$('#nl').scrollTop=y}};
-    $('#sg').onclick=()=>sign(g,U.pick);return}
-  const t=T[U.pick],m=inAt(g,t.id);if(m==null){U.step=U.me!=null?'ts':'name';return teacher()}
+    $('#cf').onsubmit=e=>{e.preventDefault();if($('#code').value.trim()===code(g.date)){return sign(g,U.me)}else $('#cE').textContent='簽到碼不太對，請再看一次入口的公告。'};return}
+  const t=T[U.pick],m=inAt(g,t.id);if(m==null){U.step='ts';return teacher()}
   const s=g.m,a=s.asg[t.id];let x='';
   if(s.mode!=='none')x=!a?.g?'<div class="soft">座位還在安排中，請找現場同仁協助。</div>':
    `<div class="pass ${s.mode==='seat'&&a.s?'':'one'}"><div><span>你的組別</span><b>第 ${esc(a.g)} 組</b></div>${s.mode==='seat'&&a.s?`<div><span>你的座位</span><b>${esc(a.s)}</b></div>`:''}</div>
@@ -423,7 +419,6 @@ function teacher(){
   <div style="margin-top:18px"><b>今天的行程</b>${sched([...g.cs,...later],t)}${later.length?'<p class="hint" style="margin-top:8px">下午的課程會再簽到一次。</p>':''}</div>`;
   b.querySelectorAll('[data-s]').forEach(y=>y.onclick=()=>{U.show=U.show===y.dataset.s?'':y.dataset.s;teacher()});
   if(U.me!=null){$('#tTip').innerHTML=back;$('#bk').onclick=home2;return}
-  $('#tTip').innerHTML='<button type="button" class="btn" id="nx">換下一位老師試試看</button>';$('#nx').onclick=()=>{U=fresh();teacher()};
 }
 
 /* ================= 專員工作區 ================= */
@@ -549,7 +544,7 @@ $('#gApply').onclick=()=>{const bad=[];let n=0;for(const r of $('#gPaste').value
 $('#gSave').onclick=()=>{if(gm==='seat'){const c={},d=[];for(const a of Object.values(A))if(a.s&&(c[a.s]=(c[a.s]||0)+1)===2)d.push(a.s);if(d.length)return $('#gErr').textContent=`座位重複了：${d.join('、')}，請調整後再儲存。`}$('#grpDlg').close();undoable('分組已儲存，老師重新打開就會看到',()=>Object.assign(cur().m,{mode:gm,lay:$('#gLay').value,asg:A}));staff()};
 
 /* ================= 首頁 ================= */
-const FL=[['每週二','YL101','團隊會議（中午）','','準時'],['即日起','YL115','115-2 課輔老師招募：故事，未完待續','','登機中'],['每月','YL080','數學月檢測（80 分及格）','','準時'],['隨時','YL007','請假請於一週前提出','簽到退頁','準時'],['籌備中','YL200','飛行訓練站：課輔老師培訓資料','首頁右側','延誤']];
+const FL=[['每週二','YL101','團隊會議（中午）','','準時'],['即日起','YL115','115-2 課輔老師招募：故事，未完待續','','登機中'],['籌備中','YL200','飛行訓練站：課輔老師培訓資料','首頁右側','延誤']];
 /* 提醒卡只給這位老師自己要參加的場次 */
 const rem=()=>{const t=T[S.meT],l=nextG().filter(g=>isGo(g,t)),d=l[0]&&days(S.day,l[0].date);return l[0]&&d<=7?{l:l.filter(g=>g.date===l[0].date),d,k:t.id+l[0].date+(d===0?'d0':d===1?'d1':'w')}:null};
 function card(force){const r=rem();if(!r){if(force)toast('這位老師七天內沒有要參加的培訓');return}if(!force&&S.seen[r.k])return;
@@ -566,11 +561,11 @@ $('#again').onclick=()=>card(true);
 /* ================= 切換 ================= */
 const draw=()=>{noUndo();bcs();stopCam();$$('#sw3 button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.p===S.p));for(const p of['teacher','staff','home'])$('#p-'+p).hidden=S.p!==p;
   $('#simDay').value=[...$('#simDay').options].find(o=>o.value.startsWith(S.day)&&Math.abs(o.value.split('|')[1]-S.now)<150)?.value??[...$('#simDay').options].find(o=>o.value.startsWith(S.day))?.value;$('#simTime').value=S.now;$('#simOut').textContent=hm(S.now);({teacher,staff,home})[S.p]()};
-$('#sw3').onclick=e=>{const b=e.target.closest('button');if(b){clearTimeout(camT);if(b.dataset.p==='teacher'||U.me!=null)U=fresh();S.p=b.dataset.p;draw();scrollTo(0,0);if(S.p==='home')card()}};
+$('#sw3').onclick=e=>{const b=e.target.closest('button');if(b){clearTimeout(camT);U=fresh();S.p=b.dataset.p;draw();scrollTo(0,0);if(S.p==='home')card()}};
 $('#simDay').onchange=e=>{const[d,m]=e.target.value.split('|');S.day=d;S.now=+m;S.cur=null;const l=groups(),g=l.find(x=>x.date>=d)||l.at(-1);if(g&&g.p!==S.prog){S.prog=g.p;openG=null}draw();if(S.p==='home')card()};$('#simTime').oninput=e=>{S.now=+e.target.value;draw()};
 S.meT=T.find(t=>t.new&&groups('p1').slice(0,2).every(g=>plan(g,t)==='go')&&S.sign[groups('p1')[1].id][t.id]==null)?.id??T.find(t=>t.new).id;
 {const m=window.KEFU?.me||{},n=String(m.name||''),i=WHO.findIndex(w=>w.k&&n.endsWith(w.k));S.who=i>=0?i:/督導/.test(m.title||'')?6:7}
-S.p=location.hash==='#signin'?'teacher':'staff';draw();
+U=fresh();S.p=location.hash==='#signin'?'teacher':'staff';draw();
 }
 
 /* 小問號說明：手機點一下、電腦停上去都會出現；點別的地方就收起來 */

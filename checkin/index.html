@@ -664,11 +664,12 @@ async function loadStaff(){
   const names = r && r.ok && Array.isArray(r.names) ? r.names.map(n => String(n).trim()).filter(Boolean) : null;
   if (names && names.length){ store.set("yl_staff", names); renderStaff(names); }
   else if (!cached.length) renderStaff([], "暫時讀不到人員名單，請確認網路後重新整理頁面。");
-  loadMeetingTotal();
+  loadMeetingTotal(); refreshToday();
+  if (currentLoan && !$("#returnForm").hidden) showReturn(boxId(), currentLoan);   // 名字載入後，重新判斷是不是本人借的
 }
 meEl.addEventListener("change", () => {
   if (STAFF.includes(meEl.value)){ store.set("yl_me", meEl.value); meMsg.textContent = ""; }
-  loadMeetingTotal();
+  loadMeetingTotal(); refreshToday();
 });
 function requireMe(msgEl){
   const me = meEl.value;
@@ -742,7 +743,7 @@ function updatePickerInfo(p){
   if (p === "c") refreshToday();
   if (p === "l" || p === "s") updateLeaveNotice();
   if (!v.cls){ box.innerHTML = ""; return; }
-  box.innerHTML = v.staff ? `<span class="chip">主責專員：${esc(v.staff)}</span>` : "";
+  box.innerHTML = "";                      // 不顯示專員是誰：要找專員，直接找人問就好（班級對應的專員仍會寫進紀錄）
 }
 function setPicker(p, school, cls){
   cls = normCls(cls || "");
@@ -789,7 +790,7 @@ async function busy(btn, fn, onErr){
 }
 
 /* ===================== ① 現場簽到／簽退 ===================== */
-function todayKey(){ const v = readPicker("c"); return `yl_today_${today()}_${v.cls}`; }
+function todayKey(){ const v = readPicker("c"); return `yl_today_${today()}_${v.cls}_${meEl.value}`; }   // 加上名字：共用裝置時只看得到自己的打卡時間
 function refreshToday(){
   const r = store.get(todayKey(), {});
   const parts = [];
@@ -884,7 +885,7 @@ $("#makeupForm").addEventListener("submit", e => {
       review: "待審核" });   // 試算表「審核狀態」欄預設待審核；只有「核准」的補打卡才計入時數
     $("#m-note").value = ""; $("#m-reason").value = ""; $("#m-time").value = ""; clearDraft("m");
     done("已送出，待專員審核", [["類型", `${type}（補登）`], ["班別", v.cls], ["時間", `${d} ${t}`], ["原因", reason],
-      ["主責專員", v.staff || "—"], ["審核狀態", "待審核（核准後才計入時數）"]], res, "🧾");
+      ["審核狀態", "待審核（核准後才計入時數）"]], res, "🧾");
   }, m => $("#mMsg").textContent = m);
 });
 
@@ -937,8 +938,8 @@ function updateLeaveNotice(){
   }
   const L = readPicker("l"), S = readPicker("s");
   if (L.staff && S.staff && L.staff !== S.staff)
-    out.push(["", `🔔 這是<b>跨專員代課</b>：請假班由「${esc(L.staff)}」負責，代課老師平常歸「${esc(S.staff)}」。送出後請<b>主動告知兩位專員</b>（系統不會寄信通知）。`]);
-  else if (L.staff) out.push(["", `主責專員是「${esc(L.staff)}」，專員會在系統查看請假單（系統不會寄信通知）。`]);
+    out.push(["", `🔔 這是<b>跨專員代課</b>，記得要先跟<b>兩邊的專員</b>確認唷（系統不會寄信通知）。`]);
+  else if (L.staff) out.push(["", `記得要先跟你的專員確認唷（系統不會寄信通知）。`]);
   const level = out.some(o => o[0] === "bad") ? "bad" : out.some(o => o[0] === "warn") ? "warn" : "";
   el.className = "notice " + level;
   el.innerHTML = out.map(o => `<div>${o[1]}</div>`).join("");
@@ -963,7 +964,7 @@ $("#leaveForm").addEventListener("submit", e => {
       teacher: me, leaveType: type, reason: $("#l-reason").value.trim(), sub, subCls: S.cls, subStaff: S.staff,
       cross, lateNotice: lead < SCHEMA.leaveNoticeDays, handover: hand, term: termOf(d) });
     ["#l-type", "#l-reason", "#l-sub", "#l-hand"].forEach(s => $(s).value = ""); setPicker("s", "", ""); clearDraft("l");
-    done("請假單已送出", [["請假日期", d], ["班別", L.cls], ["代課老師", sub], ["主責專員", cross ? `${L.staff}、${S.staff}（跨專員，請主動告知兩位）` : (L.staff || "—")],
+    done("請假單已送出", [["請假日期", d], ["班別", L.cls], ["代課老師", sub], ["小提醒", cross ? "記得要先跟兩邊的專員確認唷" : "記得要先跟你的專員確認唷"],
       lead < SCHEMA.leaveNoticeDays && ["提醒", "未滿一週，請再電話告知專員"]], res, "📝");
   }, m => $("#lMsg").textContent = m);
 });
@@ -1005,7 +1006,10 @@ function showReturn(box, loan){
   $("#r-box").textContent = box;
   const late = Math.max(0, diffDays(loan.due, today()));
   const fee = late * SCHEMA.loans.overdueFeePerDay;
-  $("#r-loan").innerHTML = `<b>${esc(loan.item)}</b>（${esc(loan.category)}）<br>借用人：${esc(loan.borrower)}<br>借出日：${esc(loan.borrowDate)}<br>應還日：${esc(loan.due)}`;
+  /* 借用人姓名：只有本人和專職人員看得到，其他老師不顯示 */
+  const role = (window.KEFU_USER && window.KEFU_USER.role) || "", mine = loan.borrower === meEl.value;
+  const who = mine ? "<br>借用人：你" : role && role !== "teacher" ? `<br>借用人：${esc(loan.borrower)}` : "";
+  $("#r-loan").innerHTML = `<b>${esc(loan.item)}</b>（${esc(loan.category)}）${who}<br>借出日：${esc(loan.borrowDate)}<br>應還日：${esc(loan.due)}`;
   const f = $("#r-fee");
   if (late){ f.className = "notice bad"; f.innerHTML = `已逾期 <b>${late}</b> 天 × ${SCHEMA.loans.overdueFeePerDay} 元 ＝ <span class="big-num">${fee}</span> 元`; }
   else { f.className = "notice"; f.textContent = `沒有逾期，謝謝你準時歸還 😊（還剩 ${diffDays(today(), loan.due)} 天）`; }

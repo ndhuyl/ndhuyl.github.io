@@ -178,50 +178,6 @@ button.door{width:100%; font:inherit; color:inherit; text-align:left; cursor:poi
 
 footer{max-width:1200px; margin:0 auto; padding:8px 16px 28px; color:var(--muted); font-size:12px; text-align:center}
 
-/* ===== 彈窗 ===== */
-dialog{
-  width:min(680px,calc(100vw - 24px)); max-height:calc(100vh - 40px); padding:0; color:var(--ink);
-  background:var(--panel); border:4px solid var(--line); box-shadow:8px 8px 0 rgba(31,51,38,.35);
-}
-dialog::backdrop{background:rgba(31,51,38,.55)}
-.dlg-head{display:flex; justify-content:space-between; align-items:center; padding:10px 14px; background:var(--head); color:var(--head-ink); border-bottom:4px solid var(--line); position:sticky; top:0; z-index:1}
-.dlg-head h2{margin:0; font-size:17px}
-.dlg-body{padding:14px}
-.xbtn{font:inherit; font-weight:900; background:var(--panel2); color:var(--ink); border:3px solid var(--line); width:36px; height:36px; cursor:pointer}
-.calls{display:grid; gap:10px}
-.call{
-  display:flex; align-items:center; justify-content:space-between; gap:10px; padding:12px 14px;
-  background:var(--panel2); border:3px solid var(--line); text-decoration:none; box-shadow:0 4px 0 var(--line);
-}
-.call:active{transform:translateY(4px); box-shadow:none}
-.call b{font-size:16px}
-.call small{display:block; color:var(--muted)}
-.call .num{font-family:ui-monospace,monospace; font-size:18px; font-weight:800; color:var(--head); white-space:nowrap}
-.call.red{background:#FBE3E5}
-.call.red .num{color:var(--danger)}
-.call-row{display:grid; grid-template-columns:1fr 1fr; gap:10px}
-.note{font-size:12px; color:var(--muted); margin:10px 0 0}
-
-.tabs{display:flex; gap:6px; flex-wrap:wrap; margin-bottom:12px}
-.tab{font:inherit; font-weight:800; background:var(--panel2); color:var(--ink); border:3px solid var(--line); padding:6px 12px; cursor:pointer}
-.tab[aria-selected="true"]{background:var(--accent); color:#1a1a1a}
-.pane[hidden]{display:none}
-table{width:100%; border-collapse:collapse; font-size:14px}
-th,td{border:2px solid var(--line); padding:6px 8px; text-align:left; vertical-align:top}
-th{background:var(--head); color:var(--head-ink)}
-td .chip{display:inline-block; background:var(--panel2); border:2px solid var(--line); padding:0 6px; margin:2px 4px 2px 0; font-size:13px}
-.info-grid{display:grid; gap:10px}
-.info-card{background:var(--panel2); border:3px solid var(--line); padding:10px 12px}
-.info-card h3{margin:0 0 4px; font-size:15px; color:var(--head)}
-.rooms{display:flex; flex-wrap:wrap; gap:6px; margin-top:6px}
-.rooms span{font-family:ui-monospace,monospace; font-weight:800; background:#fff; border:2px solid var(--line); padding:2px 10px}
-.search{width:100%; font:inherit; font-size:16px; padding:10px 12px; background:#fff; color:var(--ink); border:3px solid var(--line); margin-bottom:10px}
-.rules{list-style:none; margin:0; padding:0; display:grid; gap:8px}
-.rules li{background:var(--panel2); border:3px solid var(--line); padding:8px 12px}
-.rules .tag{display:inline-block; font-size:12px; font-weight:800; background:var(--accent); color:#1a1a1a; padding:0 6px; margin-right:6px}
-.rules mark{background:var(--accent); color:#1a1a1a}
-.empty{color:var(--muted); text-align:center; padding:12px}
-
 @media (prefers-reduced-motion:reduce){ *{animation:none!important; transition:none!important} }
 /* ===== 16-bit 故事風（暖色水彩）預覽 ===== */
 :root{ --line:#5b3424; --accent:#ee7f2d; --head:#c2492a; --ink:#5b3424; --muted:#8a6a52; --panel:#fff7ea; --panel2:#f9e6c8;
@@ -310,7 +266,7 @@ footer{ color:var(--muted) }
 
 /* ===== 手機版頂部與日期列（2026-11-30 依執秘標註調整） =====
    1. 手機版不顯示右上角的人物頭像（左邊 LOGO 已經是同一位飛行員）
-   2.「分校快查」移到副標題「課輔行政系統｜入口分流頁」的右邊，同一排
+   2.（「分校快查」已於 2026-12-31 移除）
    3. 時間移到日期的右邊，同一排 */
 @media (max-width:640px){
   .me{ display:none; }
@@ -382,8 +338,6 @@ footer{ color:var(--muted) }
   .fids-rows .st{ font-size:11px; padding:1px 0 }
   .fids-foot{ font-size:9px; padding-top:2px }
 }
-/* 按鈕規則：「已選取」用咖啡色，和橘色的可以按的按鈕分開 */
-.tabs .tab[aria-selected="true"]{background:var(--cocoa);color:#fff}
 /* 觸控目標：按鈕至少 44px */
 .pxbtn{min-height:44px}.me-btn{width:44px;height:44px}
 /* ===== 登入門禁畫面 ===== */
@@ -560,24 +514,7 @@ if (!window.KEFU_USER) document.documentElement.classList.add("locked");
         <div class="path">./checkin/</div>
       </div>
     </a>
-    <!-- ③ 分校快查：打開首頁原有的「分校快查」彈窗 -->
-    <button class="pxbox door ref" type="button" data-open="dlgRef">
-      <div class="frame" aria-hidden="true"><div class="leaf">
-          <svg class="plaque" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true">
-            <rect x="1" y="1" width="5" height="10" fill="#2F7D4A"/><rect x="6" y="1" width="5" height="10" fill="#3f9a5f"/>
-            <rect x="2" y="2" width="3" height="8" fill="#fff"/><rect x="7" y="2" width="3" height="8" fill="#fff"/>
-            <rect x="3" y="3" width="2" height="1" fill="#8fa89a"/><rect x="3" y="5" width="2" height="1" fill="#8fa89a"/><rect x="3" y="7" width="2" height="1" fill="#8fa89a"/>
-            <rect x="7" y="3" width="2" height="1" fill="#8fa89a"/><rect x="7" y="5" width="2" height="1" fill="#8fa89a"/><rect x="7" y="7" width="2" height="1" fill="#8fa89a"/>
-            <rect x="5" y="1" width="2" height="10" fill="#1F3326"/>
-          </svg>
-        </div></div>
-      <div class="txt">
-        <h3>分校快查</h3>
-        <p>專員責任學校、會議與教室、新任老師規範</p>
-        <div class="go">打開 ▶</div><div class="hearts">♥♥♥♥♥</div>
-      </div>
-    </button>
-    <!-- ④ 專員工作區：只有專職人員（課輔紀錄系統裡不是「課輔老師」身分）才看得到 -->
+    <!-- ③ 專員工作區：只有專職人員（課輔紀錄系統裡不是「課輔老師」身分）才看得到 -->
     <a class="pxbox door staff" href="./staff/" id="staffDoor" hidden>
       <div class="frame" aria-hidden="true"><div class="leaf">
           <svg class="plaque" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true">
@@ -605,144 +542,14 @@ if (!window.KEFU_USER) document.documentElement.classList.add("locked");
   國立東華大學 永齡希望小學東華分校 ｜ 本頁不含任何老師個資；薪資與帳號資料僅於執秘電腦本機離線處理。
 </footer>
 
-<!-- ===== 分校快查彈窗 ===== -->
-<dialog id="dlgRef" aria-labelledby="refTitle">
-  <div class="dlg-head">
-    <h2 id="refTitle">📖 分校快查</h2>
-    <button class="xbtn" type="button" data-close aria-label="關閉">✕</button>
-  </div>
-  <div class="dlg-body">
-    <div class="tabs" role="tablist">
-      <button class="tab" role="tab" aria-selected="true" data-pane="pStaff">專員責任學校</button>
-      <button class="tab" role="tab" aria-selected="false" data-pane="pMeet">會議與教室</button>
-      <button class="tab" role="tab" aria-selected="false" data-pane="pRule">新任老師規範快搜</button>
-    </div>
-    <div class="pane" id="pStaff" role="tabpanel">
-      <table>
-        <thead><tr><th style="width:5em">專員</th><th>責任學校／班別</th></tr></thead>
-        <tbody id="staffBody"></tbody>
-      </table>
-      <p class="note" id="staffNote"></p>
-    </div>
-    <div class="pane" id="pMeet" role="tabpanel" hidden>
-      <div class="info-grid" id="meetGrid"></div>
-    </div>
-    <div class="pane" id="pRule" role="tabpanel" hidden>
-      <input class="search" id="ruleSearch" type="search" placeholder="輸入關鍵字，例如：請假、集點、檢測、逾期" aria-label="搜尋規範">
-      <ul class="rules" id="ruleList"></ul>
-    </div>
-  </div>
-</dialog>
-
 <script>
 /* =====================================================================
-   【全系統共用資料結構 SCHEMA】
-   之後的 checkin、payroll 等模組請沿用同一份內容，修改時各檔一起更新。
-   ※ 此處只放公開的行政規則，不可放入老師身分證字號、帳號等個資。
+   【這個網站放什麼、不放什麼】（2026-12-31 決定）
+   網站只幫忙處理資料和行政；要認識人、找人、問人的事，留給人與人之間。
+   - 放：當下要完成一件事才需要的資訊（例如簽到後知道自己和誰同組），用完就過了
+   - 不放：問人就會知道的資訊（專員是誰、負責哪些學校、會議教室、規範速查）
    ===================================================================== */
-const SCHEMA = {
-  version: "2026-11-29",
-  org: {
-    name: "永齡希望小學東華分校",
-    host: "國立東華大學",
-    office: "B402",
-    scale: { schools: 17, classes: 36, cases: 213, teachers: "約 67～80" }
-  },
-
-  /* 6 位專員責任學校（unit = 名冊上的班別／學校名稱） */
-  staff: [
-    { id: "zhiying",  name: "芷盈", units: ["忠孝英數", "鑄強", "嘉里"] },
-    { id: "zhiqi",    name: "誌棋", units: ["吉安", "南華", "太昌英數"] },
-    { id: "yuqin",    name: "妤芩", units: ["溪口", "光華"] },
-    { id: "wanxuan",  name: "婉瑄", units: ["忠孝國數", "太昌國數", "化仁"] },
-    { id: "fanyi",    name: "汎儀", units: ["光華國數", "豐裡國數", "中正", "佳民"] },
-    { id: "xiuzhen",  name: "秀貞", units: ["中城", "樂合", "源城", "卓楓", "富里"] }
-  ],
-
-
-
-  /* 教具借還規則 */
-  loans: {
-    slots: ["A","B","C","D","E","F","G","H","I"],
-    types: {
-      teachingAid:   { label: "教具",     days: 60  },
-      boardGame:     { label: "桌遊",     days: 30  },
-      teacherManual: { label: "教師手冊", days: 180 }
-    },
-    overdueFeePerDay: 5
-  },
-
-  meeting: { when: "每週二中午", teamRooms: ["A429", "C405", "A437", "B412", "C403"] },
-
-  emergency: [
-    { label: "東華校安專線", tel: "03-8906995" },
-    { label: "東華校安專線（手機）", tel: "0937-295995" },
-    { label: "報案", tel: "110", red: true },
-    { label: "消防／救護", tel: "119", red: true }
-  ],
-
-  rules: [
-    { tag: "檢測", q: "月檢測幾分及格？", a: "月檢測 80 分及格。" },
-    { tag: "集點", q: "學生集點有上限嗎？", a: "集點上限 320 點。" },
-    { tag: "請假", q: "老師請假要多早提出？", a: "請假需於一週前提出，代課核准後鐘點費與油資會轉計給代課老師。" },
-    { tag: "會議", q: "團隊會議什麼時候？", a: "每週二中午，團隊教室：A429、C405、A437、B412、C403。" },
-    { tag: "教具", q: "教具、桌遊、教師手冊可以借多久？", a: "教具 60 天、桌遊 30 天、教師手冊 180 天；逾期每日 5 元。" },
-    { tag: "教具", q: "教具倉庫在哪些櫃位？", a: "倉庫分 A～I 共 9 個櫃位，借還請至「門二」掃碼登記。" },
-    { tag: "薪資", q: "為什麼這個月少了半堂？", a: "每月只發整數堂，0.5 堂會留到下個月合併；學期末剩下的 0.5 堂會無條件進位為 1 堂。" }
-  ]
-};
-
-/* =====================================================================
-   班別判斷規則：由班級名稱判斷是英數班還是國數班
-   - 國數班：名稱後面接年級，例如「忠孝三甲」「太昌二甲」→ 按「節」計薪
-             （名稱寫「忠孝國數」這類的，也算國數班）
-   - 英數班：學校名＋英文字母，例如「鑄強A」「嘉里B」，
-             或只寫學校名稱，例如「吉安」→ 按「時」計薪
-   ===================================================================== */
-const GRADE_RE = /[一二三四五六][甲乙丙丁戊己庚辛壬癸]$/;
-function classifyClass(name){
-  const n = String(name).normalize("NFKC").trim();
-  return (GRADE_RE.test(n) || /國數$/.test(n)) ? "period" : "hour";
-}
-SCHEMA.classifyClass = classifyClass;
-
-/* 由班別名稱推出學校名（去掉英數／國數、年級班別、英文字母）、班別類型與對應專員 */
-const schoolOf = n => String(n).normalize("NFKC").trim().replace(/(英數|國數)$/, "").replace(GRADE_RE, "").replace(/[A-Za-z]+$/, "");
-SCHEMA.schoolOf = schoolOf;
-SCHEMA.units = SCHEMA.staff.flatMap(s =>
-  s.units.map(u => ({ unit: u, school: schoolOf(u), billing: classifyClass(u), staffId: s.id, staff: s.name }))
-);
-SCHEMA.schools = [...new Set(SCHEMA.units.map(u => u.school))];
-function staffFor(school, billing){
-  const list = SCHEMA.units.filter(u => u.school === school);
-  return (list.find(u => u.billing === billing) || list[0] || {}).staff || "";
-}
-SCHEMA.staffFor = staffFor;
-
-/* ===== 115-1 學期 36 班：班級 → 主責專員（依 1151 清冊整理，不含任何老師個資） =====
-   ※「中城AB」這種寫法會自動拆成中城A、中城B；全形字母（Ｃ）會自動轉半形。 */
-const CLASSES = {
-  "芷盈": ["嘉里A", "嘉里B", "鑄強A", "忠孝A", "忠孝B", "忠孝C"],
-  "婉瑄": ["忠孝三甲", "化仁二甲", "化仁三甲", "化仁五甲", "太昌三甲", "太昌三乙"],
-  "誌棋": ["南華A", "南華B", "吉安A", "太昌A"],
-  "妤芩": ["光華A", "光華B", "光華C", "溪口A"],
-  "汎儀": ["中正A", "中正B", "豐裡二甲", "光華二甲", "光華三甲", "佳民二甲"],
-  "秀貞": ["中城A", "中城B", "卓楓A", "樂合A", "源城A", "源城B", "源城C", "富里二甲", "富里三甲", "源城二甲"]
-};
-const normCls = s => String(s ?? "").normalize("NFKC").trim();
-/* 把清冊上的「化仁二甲/光華Ｃ」「中城AB」拆成一個一個班 */
-function splitClasses(s){
-  return normCls(s).split(/[\/、,，]/).map(x => x.trim()).filter(Boolean).flatMap(x => {
-    const m = x.match(/^(.*?)([A-Z]{2,})$/);
-    return m ? [...m[2]].map(L => m[1] + L) : [x];
-  });
-}
-SCHEMA.classes = Object.entries(CLASSES).flatMap(([staff, list]) => list.map(c => ({ cls: c, school: schoolOf(c), billing: classifyClass(c), staff })));
-const CLASS_STAFF = new Map(SCHEMA.classes.map(c => [c.cls, c.staff]));
-const staffOfClass = (cls, school) => { const c = normCls(cls); return CLASS_STAFF.get(c) || staffFor(school || schoolOf(c), classifyClass(c)); };
-SCHEMA.staffOfClass = staffOfClass; SCHEMA.splitClasses = splitClasses;
-
-/* ===================== 介面：時鐘、彈窗、快查 ===================== */
+/* ===================== 介面：時鐘 ===================== */
 const $ = s => document.querySelector(s);
 const pad = n => String(n).padStart(2, "0");
 const hhmm = d => pad(d.getHours()) + ":" + pad(d.getMinutes());
@@ -769,47 +576,6 @@ const MARQUEE = [
   "上班路上請注意行車安全", "提早出門 小心騎車"
 ];
 
-document.querySelectorAll("[data-open]").forEach(b =>
-  b.addEventListener("click", () => document.getElementById(b.dataset.open).showModal()));
-document.querySelectorAll("dialog").forEach(d => {
-  d.querySelectorAll("[data-close]").forEach(x => x.addEventListener("click", () => d.close()));
-  d.addEventListener("click", e => { if (e.target === d) d.close(); });   // 點背景關閉
-});
-
-// 專員責任學校
-$("#staffBody").innerHTML = SCHEMA.staff.map(s => {
-  const list = SCHEMA.classes.filter(c => c.staff === s.name);
-  return `<tr><th>${esc(s.name)}</th><td>${s.units.map(u => `<span class="chip">${esc(u)}</span>`).join("")}
-    <div style="margin-top:4px;font-size:13px;color:var(--muted)">${list.map(c => esc(c.cls)).join("、")}（${list.length} 班）</div></td></tr>`;
-}).join("");
-$("#staffNote").textContent =
-  `共 ${SCHEMA.staff.length} 位專員、${SCHEMA.schools.length} 所學校、${SCHEMA.classes.length} 個班級（115-1 學期）。`;
-
-// 會議與教室
-$("#meetGrid").innerHTML = `
-  <div class="info-card"><h3>📅 團隊會議</h3>${esc(SCHEMA.meeting.when)}</div>
-  <div class="info-card"><h3>🏫 團隊教室</h3><div class="rooms">${SCHEMA.meeting.teamRooms.map(r => `<span>${r}</span>`).join("")}</div></div>
-  <div class="info-card"><h3>🏢 分校辦公室</h3><div class="rooms"><span>${SCHEMA.org.office}</span></div></div>`;
-
-// 規範快搜
-function renderRules(q){
-  q = q.trim();
-  const hit = SCHEMA.rules.filter(r => !q || (r.tag + r.q + r.a).includes(q));
-  const hl = t => q ? esc(t).split(esc(q)).join(`<mark>${esc(q)}</mark>`) : esc(t);
-  $("#ruleList").innerHTML = hit.length
-    ? hit.map(r => `<li><span class="tag">${esc(r.tag)}</span><b>${hl(r.q)}</b><div>${hl(r.a)}</div></li>`).join("")
-    : `<li class="empty">找不到「${esc(q)}」相關規範，請洽主責專員。</li>`;
-}
-$("#ruleSearch").addEventListener("input", e => renderRules(e.target.value));
-renderRules("");
-
-// 分頁切換
-document.querySelectorAll(".tab").forEach(t => t.addEventListener("click", () => {
-  document.querySelectorAll(".tab").forEach(x => x.setAttribute("aria-selected", x === t));
-  document.querySelectorAll(".pane").forEach(p => p.hidden = p.id !== t.dataset.pane);
-}));
-
-
 /* =====================================================================
    ✈ 航班資訊看板（首頁右上角的公告）
    要換公告，只要改下面 FLIGHTS 這個清單，每一則一行：
@@ -825,8 +591,6 @@ document.querySelectorAll(".tab").forEach(t => t.addEventListener("click", () =>
 const FLIGHTS = [
   { time: "每週二",   no: "YL101", text: "團隊會議（中午）",                gate: "",          status: "準時"   },
   { time: "即日起",   no: "YL115", text: "115-2 課輔老師招募：故事，未完待續", gate: "",          status: "登機中" },
-  { time: "每月",     no: "YL080", text: "數學月檢測（80 分及格）",          gate: "",          status: "準時"   },
-  { time: "隨時",     no: "YL007", text: "請假請於一週前提出",               gate: "簽到退頁",  status: "準時"   },
   { time: "籌備中",   no: "YL200", text: "飛行訓練站：課輔老師培訓資料",     gate: "首頁右側",  status: "延誤"   },
 ];
 (function fidsBoard(){
@@ -1310,9 +1074,8 @@ const SCOOTER = ["#ef476f", "#4fc3f7", "#ffd166", "#f4f4f4", "#9b7fd4"];
 const ROAD_Y = 171;   // 步道中間的高度
 const keys = Object.keys(STATUS);
 const sprites = Array.from({ length: 15 }, (_, i) => {
-  const u = SCHEMA.classes[(i * 7) % SCHEMA.classes.length];
   const st = keys[Math.floor(Math.random() * keys.length)];
-  const s = { id: i + 1, name: `#${pad(i + 1)} ${u.cls}`, staff: u.staff, status: st,
+  const s = { id: i + 1, name: `#${pad(i + 1)}`, status: st,
               hair: HAIR[i % HAIR.length], x: 0, y: 0, tx: 0, ty: 0, idle: 0, step: 0,
               look: LOOKS[i % LOOKS.length], rider: i % 3 !== 1, model: i % 4, pilot: LOOKS[i % LOOKS.length][1].startsWith("pilot"), ride: false, route: [], dir: 1,
               scooter: SCOOTER[i % SCOOTER.length],
@@ -1760,7 +1523,7 @@ function toCanvas(e){
 }
 function showTip(s){
   const st = STATUS[s.status];
-  tip.innerHTML = `<b>${esc(s.name)}（${s.look[0]}老師）${s.ride ? "　✈️ 開小飛機移動中" : ""}</b>狀態：<span style="color:${st.color}">${st.label}</span><br>主責專員：${esc(s.staff)}<br>更新：${hhmm(s.since)}`;
+  tip.innerHTML = `<b>${esc(s.name)}（${s.look[0]}老師）${s.ride ? "　✈️ 開小飛機移動中" : ""}</b>狀態：<span style="color:${st.color}">${st.label}</span><br>更新：${hhmm(s.since)}`;
   tip.style.display = "block"; moveTip(s);
 }
 function moveTip(s){
@@ -1776,8 +1539,7 @@ const SPOTS = [
       (Math.hypot(p.x - WHEEL.x, p.y - WHEEL.y) < WHEEL.r + 7 && fgX.getImageData(p.x | 0, p.y | 0, 1, 1).data[3] === 0) },
   { name: "🏢 永齡辦公室", desc: "教具借還、A～I 教具櫃", x0: 8,   x1: 112, y0: 84, y1: 152, tipX: 60,  tipY: 92,
     go: "前往教具借還 →", href: "./checkin/?mode=gear" },
-  { name: "🏫 合作國小",   desc: "合作國小、班別與主責專員", x0: 124, x1: 266, y0: 62, y1: 152, tipX: 196, tipY: 76,
-    go: "查看國小資訊 →", act: () => { const t = document.querySelector('.tab[data-pane="pStaff"]'); if (t) t.click(); $("#dlgRef").showModal(); } },
+  { name: "🏫 合作國小",   desc: "放學後，老師和孩子<br>一起努力的地方 🌱", x0: 124, x1: 266, y0: 62, y1: 152, tipX: 196, tipY: 76 },
   { name: "🛫 飛行訓練站", desc: "課輔老師培訓資料<br>籌備中，敬請期待 ✈", x0: 266, x1: 348, y0: 82, y1: 156, tipX: 262, tipY: 96 },
   // 點了直接進新頁面（nav）
   { name: "🧺 野餐休憩區", x0: 150, x1: 262, y0: 170, y1: H, nav: "./picnic/" },
