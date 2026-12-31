@@ -70,11 +70,11 @@ if (!ME && location.protocol.startsWith("http")) location.replace("../");
   </header>
   <h1>飛行訓練站</h1>
   <p class="sub">課輔老師的培訓都在這裡，準備好就起飛 ✈</p>
-  <div class="scene"><canvas id="cv" width="240" height="132" role="img" aria-label="山腳下的機棚打開屋頂，小飛機從裡面飛出來，飛向遠山"></canvas></div>
+  <div class="scene"><canvas id="cv" width="480" height="264" role="img" aria-label="山腳下的機棚打開屋頂，小飛機從裡面飛出來，飛向遠山"></canvas></div>
   <section class="big" id="sign" aria-label="培訓簽到"></section>
   <ul class="games" id="games"></ul>
 </div>
-<p class="ver" style="text-align:center;font-size:13px;margin:10px 0 18px;opacity:.75">東華航空啟航站 v0.97・12/31 更新</p>
+<p class="ver" style="text-align:center;font-size:13px;margin:10px 0 18px;opacity:.75">東華航空啟航站 v0.97.1・12/31 更新</p>
 <script>
 /* ===== 培訓簽到按鈕 =====
    現在是試用版（假名單）：專職人員可以點進去試，課輔老師先看到「培訓前開放」。
@@ -97,47 +97,150 @@ const ITEMS = [
 ];
 document.getElementById("games").innerHTML = ITEMS.map(g => { const c = `<span style="font-size:44px;text-align:center;line-height:1.4" aria-hidden="true">${g.icon}</span><span><b>${g.name}</b>${g.desc}</span>`; return `<li>${g.href ? `<a href="${g.href}">${c}</a>` : `<div class="soon">${c}</div>`}</li>`; }).join("");
 
-/* ===== 機棚動畫：屋頂打開，小飛機飛向遠山 ===== */
-const cv = document.getElementById("cv"), ctx = cv.getContext("2d"), W = 240, H = 132, O = "#4a2a1a";
+/* ===== 機棚動畫：屋頂打開，小飛機升空、飛遠，最後加速衝出去，閃一顆大星星 ===== */
+const cv = document.getElementById("cv"), ctx = cv.getContext("2d"), W = 480, H = 264, O = "#4a2a1a"; ctx.imageSmoothingEnabled = false;
 let G = ctx;
 const R = (x, y, w, h, c) => { G.fillStyle = c; G.fillRect(x, y, w, h); };
+const smooth = v => { v = Math.max(0, Math.min(1, v)); return v * v * (3 - 2 * v); };
+const BAYER = [[0,8,2,10],[12,4,14,6],[3,11,1,9],[15,7,13,5]], dither = (x, y, k) => k * 16 > BAYER[y & 3][x & 3] + .5;
 const bg = document.createElement("canvas"); bg.width = W; bg.height = H; G = bg.getContext("2d");
-["#8fc6e4", "#9ccfe9", "#acd9ee", "#bfe3f2", "#d3ecf3", "#e6f3ee"].forEach((c, i) => R(0, i * 16, W, 16, c));
-R(202, 12, 12, 12, "#fff1b8"); R(200, 14, 16, 8, "#fff1b8"); R(204, 14, 8, 8, "#ffe07a");
-for (let x = 0; x < W; x++){
-  const m = Math.round(62 + 13 * Math.sin(x / 21 + 1) + 6 * Math.sin(x / 7.5)); R(x, m, 1, H - m, "#8fb2c2"); R(x, m, 1, 2, "#ffffff");
-  const h = Math.round(83 + 7 * Math.sin(x / 26) + 3 * Math.sin(x / 9 + 2)); R(x, h, 1, H - h, "#6aa562"); R(x, h, 1, 2, "#8cc070");
+{ const SKYC = ["#68a8c2", "#7fb8cc", "#96c6d1", "#b0d4d6", "#c9e1d9", "#e6ebd8", "#fbecd2"];                 // 天空：抖色漸層
+  for (let y = 0; y < 172; y++){ const f = y / 172 * (SKYC.length - 1), i = Math.floor(f); for (let x = 0; x < W; x++) R(x, y, 1, 1, dither(x, y, f - i) ? SKYC[Math.min(i + 1, 6)] : SKYC[i]); }
+  for (let y = -24; y <= 24; y++) for (let x = -24; x <= 24; x++){ const d = x * x + y * y; if (d <= 110) R(412 + x, 40 + y, 1, 1, d <= 45 ? "#fffbe6" : d <= 80 ? "#ffef9e" : "#ffd75e"); else if (d <= 330 && dither(x + 24, y + 24, .5)) R(412 + x, 40 + y, 1, 1, "rgba(255,240,180,.6)"); else if (d <= 560 && dither(x + 24, y + 24, .2)) R(412 + x, 40 + y, 1, 1, "rgba(255,240,180,.4)"); }
+  const far = x => Math.round(104 + 24 * Math.sin(x * .017 + .6) + 13 * Math.sin(x * .043 + 1.3) + 4 * Math.sin(x * .12));
+  for (let x = 0; x < W; x++){ const top = far(x), lit = far(x + 1) >= top; for (let y = top; y < 190; y++){ let c = y - top < 9 ? (lit ? "#a9c6cf" : "#7896a8") : lit ? "#93b3c0" : "#8099ab"; if ((x * 3 + y) % 23 === 0 && y - top > 8) c = lit ? "#a5c1cb" : "#718ea1"; if (y > 146 && dither(x, y, (y - 146) / 44)) c = "#c8dcd6"; R(x, y, 1, 1, c); }
+    if (top < 98){ const sn = Math.min(12, 98 - top + 1); R(x, top, 1, sn, lit ? "#ffffff" : "#c9d7e4"); if (dither(x, top + sn, .5)) R(x, top + sn, 1, 2, lit ? "#e8eef2" : "#b4c6d6"); } R(x, top, 1, 1, lit ? "#f1f6f4" : "#6a879a"); }
+  const near = x => Math.round(158 + 12 * Math.sin(x * .024 + 2) + 6 * Math.sin(x * .07 + .4));
+  for (let x = 0; x < W; x++){ const top = near(x), lit = near(x + 1) >= top; for (let y = top; y < 206; y++){ let c = lit ? "#76a676" : "#5f8c66"; if (y - top < 4) c = lit ? "#a5cc8e" : "#76a676"; if ((x * 7 + y * 13) % 11 === 0) c = "#4d7656"; if ((x * 5 + y * 3) % 17 === 0 && y - top > 3) c = "#93c084"; R(x, y, 1, 1, c); } R(x, top, 1, 1, "#4a6e52"); }
+  for (let y = 196; y < H; y++) for (let x = 0; x < W; x++){ const n = Math.sin(x * .05 + y * .09) + Math.sin(x * .013 - y * .05) * 1.3; R(x, y, 1, 1, dither(x, y, (n + 2.3) / 4.6) ? "#a9cf72" : "#98c164"); }
+  for (let y = 200; y < H; y += 6) for (let x = (y * 3) % 11; x < W; x += 11){ R(x, y, 1, 2, "#c2e28c"); R(x + 1, y - 1, 1, 3, "#d6eea6"); R(x + 2, y, 1, 2, "#7fa856"); } R(0, 196, W, 1, "#6f9a55");
+  const pine = (x, y) => { for (let k = 0; k < 26; k++) R(x - 6 + k, y + 44 + (k % 2), 1, 1, "#7fa856"); R(x + 5, y + 30, 5, 15, O); R(x + 6, y + 30, 3, 14, "#7a4a22"); R(x + 6, y + 30, 1, 14, "#a46831");
+    for (let k = 0; k < 6; k++) for (let j = 0; j < 7; j++){ const h = 2 + k * 1.6 + j * .7 | 0; R(x + 7 - h, y + k * 5 + j, h * 2 + 1, 1, O); if (j) { R(x + 8 - h, y + k * 5 + j, h * 2 - 1, 1, j > 5 ? "#3f6f42" : "#5f9a58"); R(x + 8 - h, y + k * 5 + j, Math.max(1, h * .7 | 0), 1, j > 5 ? "#5f9a58" : "#8cc070"); if ((x + j + k) % 3 === 0) R(x + 8 + (h >> 1), y + k * 5 + j, 2, 1, "#4a7f4a"); } } };
+  [[26, 172], [70, 184], [404, 176], [448, 186]].forEach(([x, y]) => pine(x, y));
+  R(0, 232, W, 22, O); R(0, 233, W, 20, "#6b7480"); R(0, 233, W, 2, "#828c98"); R(0, 251, W, 2, "#565e69"); for (let i = 0; i < 260; i++) R(i * 67 % W, 236 + i * 29 % 15, 1, 1, i % 2 ? "#7a848f" : "#5d6672"); for (let x = 8; x < W; x += 36){ R(x, 242, 20, 3, "#ffffff"); R(x, 244, 20, 1, "#cfd6de"); }
+  for (let x = 14; x < W; x += 52){ R(x, 228, 4, 5, O); R(x + 1, 229, 2, 2, "#ffd166"); }
+  // 塔台：分段塔身、小窗、玻璃駕駛艙、紅屋頂和天線
+  R(344, 112, 26, 121, O); R(345, 112, 24, 120, "#e6dfcc"); R(345, 112, 4, 120, "#fbf6e6"); R(361, 112, 8, 120, "#c8bea6"); for (let y = 126; y < 230; y += 22){ R(345, y, 24, 1, "#b8ad94"); R(352, y + 6, 9, 8, O); R(353, y + 7, 7, 6, "#9fd3f0"); R(353, y + 7, 3, 2, "#ffffff"); }
+  R(332, 86, 50, 28, O); R(333, 87, 48, 26, "#9fd3f0"); R(333, 87, 48, 6, "#c4e8f7"); for (let k = 0; k < 14; k++){ R(338 + k, 106 - k, 2, 1, "#ffffff"); R(344 + k, 106 - k, 1, 1, "#ffffff"); } for (let x = 344; x < 380; x += 12) R(x, 87, 2, 26, "#4a6a7a"); R(333, 107, 48, 6, "#d8ccb2"); R(333, 107, 48, 1, O);
+  R(326, 78, 62, 9, O); R(328, 79, 58, 7, "#c9452f"); R(328, 79, 58, 2, "#ef8a72"); R(328, 85, 58, 1, "#8f2a20"); R(338, 73, 38, 6, O); R(339, 74, 36, 4, "#a8322a"); R(356, 56, 2, 17, O); R(357, 56, 1, 17, "#aab4bd"); R(350, 62, 14, 2, O); R(354, 52, 6, 6, O); R(355, 53, 4, 4, "#ff5a4a"); R(355, 53, 2, 1, "#ffd0c8");
+  // 機棚牆面：柱子、招牌、鐵捲門、側窗
+  for (let x = 156; x < 326; x++) if (dither(x, 0, .5)) R(x, 232, 1, 1, "rgba(0,0,0,.25)");
+  R(164, 168, 152, 65, O); R(165, 168, 150, 64, "#efe6d2"); for (let x = 165; x < 315; x += 8) R(x, 168, 1, 64, "#e0d5bc"); R(165, 168, 5, 64, "#fff7ea"); R(305, 168, 10, 64, "#d8ccb2"); R(165, 226, 150, 6, "#b8a98a");
+  R(188, 188, 104, 45, O); for (let y = 189; y < 232; y++){ const k = y % 4; R(189, y, 102, 1, k === 0 ? "#d5dbe1" : k === 1 ? "#b4bcc4" : k === 2 ? "#a0a9b2" : "#7f8891"); } R(236, 226, 8, 3, O); R(237, 227, 6, 1, "#ffd166"); for (let i = 0; i < 26; i++) R(189 + i * 4, 230, 2, 2, i % 2 ? "#ffd166" : "#2d2d3a");
+  [172, 298].forEach(x => { R(x, 196, 11, 13, O); R(x + 1, 197, 9, 11, "#9fd3f0"); R(x + 1, 197, 4, 3, "#ffffff"); R(x + 5, 197, 1, 11, "#4a6a7a"); R(x - 1, 209, 13, 2, "#8d5a2b"); });
+  R(180, 171, 120, 15, O); R(181, 172, 118, 13, "#d8ccb2"); R(182, 173, 116, 11, "#1f4a35"); R(182, 173, 116, 1, "#143424"); for (let x = 188; x < 294; x += 9){ R(x, 177, 4, 3, "#F2C14E"); R(x, 177, 2, 1, "#fff1b8"); }
 }
-R(0, 102, W, 30, "#8fc26e"); R(0, 102, W, 1, "#b3da8d");
-for (let i = 0; i < 90; i++) R((i * 53) % W, 105 + (i * 17) % 26, 2, 1, i % 3 ? "#7bb05c" : "#a8d384");
-[[20, 88], [40, 94], [196, 90], [218, 95]].forEach(([x, y]) => { R(x + 5, y + 16, 4, 7, "#5a3b22"); for (let k = 0; k < 5; k++){ R(x + 4 - k, y + k * 3, 6 + k * 2, 4, O); R(x + 5 - k, y + k * 3 + 1, 4 + k * 2, 2, "#5f9a58"); R(x + 5 - k, y + k * 3 + 1, 2 + k, 1, "#8cc070"); } });
-// 跑道、塔台、機棚牆面
-R(0, 116, W, 10, O); R(0, 117, W, 8, "#6b7480"); for (let x = 4; x < W; x += 18) R(x, 120, 10, 2, "#fff");
-R(172, 58, 13, 58, O); R(173, 58, 11, 58, "#e6dfcc"); R(181, 58, 3, 58, "#c8bea6"); [70, 82, 94].forEach(y => { R(176, y, 5, 4, O); R(177, y + 1, 3, 2, "#9fd3f0"); });
-R(166, 45, 25, 14, O); R(167, 46, 23, 12, "#9fd3f0"); R(168, 47, 5, 1, "#fff"); for (let x = 172; x < 190; x += 5) R(x, 46, 1, 12, "#4a6a7a"); R(164, 42, 29, 4, O); R(165, 42, 27, 3, "#c9452f"); R(178, 33, 1, 9, "#5a6470"); R(177, 32, 3, 2, "#ff5a4a");
-R(82, 84, 76, 32, O); R(83, 84, 74, 32, "#efe6d2"); R(83, 84, 3, 32, "#fff7ea"); R(152, 84, 5, 32, "#d8ccb2"); R(94, 94, 52, 22, O); for (let y = 95; y < 116; y++) R(95, y, 50, 1, y % 2 ? "#b4bcc4" : "#8a929a");
-R(92, 86, 56, 5, O); R(93, 87, 54, 3, "#1f4a35"); for (let x = 96; x < 145; x += 6) R(x, 88, 3, 1, "#F2C14E");
 G = ctx;
-function plane(x, y, z, a){                                            // 圓胖小飛機，面向左邊
-  ctx.save(); ctx.globalAlpha = a; ctx.translate(Math.round(x), Math.round(y)); ctx.rotate(.14); ctx.scale(z, z);
-  R(-16, -5, 32, 12, O); R(-18, -3, 36, 8, O); R(-15, -4, 30, 10, "#fbfbf7"); R(-17, -2, 34, 6, "#fbfbf7"); R(-15, 3, 30, 3, "#d5dde4"); R(-13, 1, 26, 2, "#4f8fd0");
-  R(-14, -4, 6, 4, "#2d3a5a"); R(-13, -3, 2, 1, "#9fd3f0"); for (let i = 0; i < 4; i++) R(-4 + i * 4, -2, 2, 2, "#5a7aa8"); R(12, -11, 6, 9, O); R(13, -10, 4, 8, "#4f8fd0"); R(-4, 4, 13, 4, O); R(-3, 5, 11, 2, "#8fc0ec");
-  R(-8, -16, 12, 12, O); R(-7, -15, 10, 5, "#9b7d42"); R(-7, -11, 10, 6, "#fcd9be"); R(-7, -12, 8, 2, "#9ff5cf"); R(-5, -9, 1, 2, "#2a160a"); R(-2, -9, 1, 2, "#2a160a");
-  ctx.restore();
+/* ---- 飛行員和小客機：先一格一格畫好，再加可可色外框 ---- */
+function withOutline(c, color){
+  const g = c.getContext("2d"), d = g.getImageData(0, 0, c.width, c.height), W_ = c.width, H_ = c.height;
+  const on = (x, y) => x >= 0 && y >= 0 && x < W_ && y < H_ && d.data[(y * W_ + x) * 4 + 3] > 40;
+  const pts = [];
+  for (let y = 0; y < H_; y++) for (let x = 0; x < W_; x++)
+    if (!on(x, y) && (on(x - 1, y) || on(x + 1, y) || on(x, y - 1) || on(x, y + 1))) pts.push([x, y]);
+  g.fillStyle = color; pts.forEach(([x, y]) => g.fillRect(x, y, 1, 1));
+  return c;
 }
+const PIL = { helmet: "#9b7d42", helmetHi: "#c4a466", helmetLo: "#6e5428", goggle: "#9ff5cf", goggleLo: "#62c9a3", frame: "#5a3b22",
+  strap: "#4a5656", strapHi: "#66787a", dot: "#f2d25c", skin: "#fcd9be", skinLo: "#efbd9c", blush: "#f29a8a", eye: "#2a160a", jacket: "#8a5a3a", scarf: "#d24a36", scarfHi: "#f07a5f" };
+/* 飛行員的頭：參考 NDHU YONGLIN 飛行員（咖啡色飛行帽＋帽簷、額頭上的薄荷綠護目鏡、後面的耳罩、深灰帶子和黃扣子、圓圓大眼睛） */
+const pilotSprite = (function(){
+  const c = document.createElement("canvas"); c.width = 26; c.height = 26;
+  const g = c.getContext("2d"), p = (x, y, w, h, col) => { g.fillStyle = col; g.fillRect(x + 2, y + 2, w, h); };
+  // 夾克肩膀
+  p(4, 18, 12, 4, PIL.jacket); p(4, 18, 12, 1, "#a87250"); p(13, 19, 3, 3, "#6e4529");
+  // 耳罩（後腦）
+  p(3, 9, 6, 9, PIL.helmet); p(3, 9, 2, 9, PIL.helmetHi); p(7, 9, 2, 9, PIL.helmetLo);
+  // 臉
+  p(8, 10, 9, 8, PIL.skin); p(9, 18, 7, 1, PIL.skin); p(16, 11, 1, 6, PIL.skinLo); p(8, 17, 1, 1, PIL.skinLo);
+  p(12, 12, 3, 3, PIL.eye); p(12, 12, 1, 1, "#ffffff");                       // 大眼睛＋反光
+  p(14, 15, 2, 1, PIL.blush); p(16, 15, 1, 2, "#c9785a");                    // 腮紅、微笑
+  // 飛行帽圓頂（左上受光、右下暗面）
+  for (let y = 0; y <= 10; y++) for (let x = 0; x <= 18; x++){
+    const dx = x - 9, dy = y - 9;
+    if (dx * dx + dy * dy > 72) continue;
+    let col = PIL.helmet;
+    if ((x - 6) ** 2 + (y - 4) ** 2 <= 8) col = PIL.helmetHi;
+    else if (dx * dx + dy * dy > 50 && (x > 11 || y > 7)) col = PIL.helmetLo;
+    p(x, y, 1, 1, col);
+  }
+  p(5, 3, 1, 5, PIL.helmetLo); p(10, 1, 1, 3, PIL.helmetLo);                 // 帽子縫線
+  p(15, 9, 5, 2, PIL.helmet); p(15, 10, 5, 1, PIL.helmetLo);                  // 帽簷
+  // 額頭上的護目鏡＋鏡帶
+  p(1, 6, 9, 2, PIL.strap); p(1, 6, 9, 1, PIL.strapHi);
+  p(9, 4, 9, 6, PIL.frame); p(10, 5, 7, 4, PIL.goggle); p(10, 8, 7, 1, PIL.goggleLo);
+  p(11, 5, 2, 1, "#ffffff"); p(11, 6, 1, 1, "#ffffff"); p(15, 7, 1, 1, "#e9fff6");
+  // 耳罩帶子＋黃扣子、下巴帶子
+  p(5, 10, 2, 9, PIL.strap); p(5, 10, 1, 9, PIL.strapHi); p(5, 12, 2, 2, PIL.dot); p(5, 16, 2, 2, PIL.dot);
+  p(12, 17, 2, 3, PIL.strap); p(12, 18, 2, 1, PIL.dot);
+  return withOutline(c, "#4a2a1a");
+})();
+const jet = (function(){                                                   // 面向左邊，寬約 104 格
+  const c = document.createElement("canvas"); c.width = 112; c.height = 66; const g = c.getContext("2d"), p = (x, y, w, h, col) => { g.fillStyle = col; g.fillRect(x + 3, y + 3, w, h); };
+  for (let i = 0; i < 26; i++){ const x = 82 + (i * .55 | 0), w = 13 - (i * .12 | 0) + (i > 20 ? 1 : 0); p(x - 2 + (26 - i) * 0, 26 - i, w, 1, i > 21 ? "#8fc0ec" : "#4f8fd0"); p(x - 2, 26 - i, 2, 1, "#8fc0ec"); p(x + w - 4, 26 - i, 2, 1, "#356fa8"); }   // 直尾翼
+  p(89, 9, 8, 1, "#fff"); p(91, 10, 6, 1, "#fff"); p(93, 11, 3, 2, "#fff");
+  for (let x = 0; x <= 100; x++){                                         // 圓胖機身：上亮下暗五階
+    const n = x < 26 ? Math.sqrt(1 - ((26 - x) / 26.5) ** 2) : x > 62 ? 1 - ((x - 62) / 41) ** 1.7 * .74 : 1, h = Math.max(4, Math.round(30 * n)), mid = 34 - (x > 62 ? ((x - 62) / 38) ** 1.5 * 7 : 0), top = Math.round(mid - h / 2);
+    for (let k = 0; k < h; k++){ const u = k / h; p(x, top + k, 1, 1, u < .1 ? "#ffffff" : u < .5 ? "#fbfbf7" : u < .7 ? "#e9edf0" : u < .87 ? "#cdd5dc" : "#a9b4be"); }
+    if (x > 5 && x < 98){ const y = Math.round(mid + h * .13); p(x, y, 1, 3, "#4f8fd0"); p(x, y, 1, 1, "#8fc0ec"); p(x, y + 4, 1, 1, "#ee7f2d"); }
+  }
+  [[5, 25, 13], [4, 26, 15], [3, 27, 16], [3, 28, 15], [2, 29, 15], [2, 30, 13]].forEach(([x, y, w]) => p(x, y, w, 1, y < 27 ? "#4a6390" : "#2d3a5a")); p(6, 26, 4, 1, "#bfe6f5"); p(5, 27, 2, 1, "#bfe6f5"); p(10, 25, 1, 6, "#1d2740"); p(14, 26, 1, 5, "#1d2740");       // 前擋風玻璃
+  p(6, 38, 5, 1, "#c9785a"); p(5, 37, 1, 1, "#c9785a"); p(9, 34, 3, 2, "#f7a8b8");                                                                                             // 微笑和腮紅
+  for (let x = 48; x < 82; x += 7){ p(x, 25, 5, 6, "#5b3424"); p(x + 1, 26, 3, 4, "#7fb6dc"); p(x + 1, 26, 2, 1, "#ffffff"); }                                                 // 圓窗
+  p(24, 17, 24, 4, "#3a2416"); p(22, 16, 28, 2, "#d9bb7c"); p(22, 16, 28, 1, "#f4dfa8"); p(22, 9, 2, 8, "#bfeee0"); p(22, 9, 1, 3, "#ffffff"); p(24, 11, 1, 6, "#5b3424");                 // 敞開的駕駛座
+  for (let i = 0; i < 13; i++){ const w = 34 - i * .7 | 0; p(36 + i * 1.6 | 0, 42 + i * .8 | 0, w, 1, i < 2 ? "#cfe3f7" : i < 8 ? "#8fc0ec" : "#4f8fd0"); } p(56, 52, 28, 2, "#356fa8"); p(84, 51, 3, 2, "#ff5a4a");   // 主翼
+  p(40, 48, 17, 9, "#e9edf0"); p(40, 48, 17, 2, "#ffffff"); p(40, 55, 17, 2, "#a9b4be"); p(38, 49, 3, 7, "#2d2d3a"); p(39, 50, 1, 5, "#8a929a"); p(48, 48, 2, 9, "#ee7f2d"); p(57, 50, 3, 5, "#8a929a");                // 引擎
+  p(82, 27, 20, 3, "#8fc0ec"); p(84, 30, 18, 1, "#356fa8");                                                                                                                    // 水平尾翼
+  withOutline(c, "#4a2a1a");
+  const o = document.createElement("canvas"); o.width = 112; o.height = 78; const q = o.getContext("2d"); q.imageSmoothingEnabled = false;
+  q.save(); q.translate(52, 2); q.scale(-1, 1); q.drawImage(pilotSprite, 0, 0); q.restore();                              // 飛行員坐在駕駛座，面向左邊
+  for (let i = 0; i < 15; i++){ const y = 21 + Math.round(Math.sin(i * .8) * 1.4) - (i / 7 | 0); q.fillStyle = "#4a2a1a"; q.fillRect(47 + i, y - 1, 1, 5); q.fillStyle = i % 4 ? "#d24a36" : "#f07a5f"; q.fillRect(47 + i, y, 1, 3); }   // 紅圍巾
+  q.drawImage(c, 0, 10); return o;
+})();
+/* 飛遠時用的小尺寸：每個大小各做一張、把邊緣修乾淨，不會糊 */
+const sizes = [1, .88, .76, .66, .56, .47, .38, .3, .22, .15].map(z => {
+  if (z === 1) return { z, c: jet }; const c = document.createElement("canvas"); c.width = Math.round(jet.width * z) + 2; c.height = Math.round(jet.height * z) + 2; const g = c.getContext("2d"); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = "high"; g.drawImage(jet, 1, 1, c.width - 2, c.height - 2);
+  const d = g.getImageData(0, 0, c.width, c.height); for (let i = 3; i < d.data.length; i += 4) d.data[i] = d.data[i] > 120 ? 255 : 0; g.putImageData(d, 0, 0); return { z, c: withOutline(c, "#4a2a1a") }; });
+function plane(x, y, z, rot){ const s = sizes.reduce((a, b) => Math.abs(b.z - z) < Math.abs(a.z - z) ? b : a).c; ctx.save(); ctx.translate(Math.round(x), Math.round(y)); if (rot) ctx.rotate(rot); ctx.drawImage(s, -Math.round(s.width / 2), -Math.round(s.height / 2)); ctx.restore(); }
+/* 遠方大閃一下的星星：p 從 0 到 1，S 是大小 */
+function bigStar(R, x, y, p, S){
+  x = Math.round(x); y = Math.round(y);
+  const s = Math.sin(Math.min(1, p * 1.45) * Math.PI) * 19 * S, dot = (a, b, w, c) => R(Math.round(a - w / 2), Math.round(b - w / 2), w, w, c);
+  if (p < .2) for (let q = -7 * S; q <= 7 * S; q++) for (let k = -7 * S; k <= 7 * S; k++) if (q * q + k * k <= (7 * S * (1 - p * 3)) ** 2 + 6) R(x + k, y + q, 1, 1, "rgba(255,255,255,.9)");   // 白光
+  if (s > 1) [["rgba(255,214,102,.55)", 5], ["#fff1b8", 3], ["#ffffff", 1]].forEach(([c, w]) => {                                                                                    // 長長的四角星
+    for (let i = 0; i < s; i++){ const k = Math.max(w === 5 ? 1 : 0, Math.round((1 - i / s) ** 1.6 * w * S)); if (!k && w !== 1) continue; const z = Math.max(1, k); [[i, 0], [-i, 0], [0, i], [0, -i]].forEach(([a, b]) => dot(x + a, y + b, z, c)); }
+    for (let i = 0; i < s * .45; i++) if (w < 5) [[i, i], [-i, i], [i, -i], [-i, -i]].forEach(([a, b]) => dot(x + a, y + b, 1, c)); });
+  const o = 1 - p; for (let i = 0; i < 14; i++){ const a = i / 14 * Math.PI * 2 + .2, d = (6 + 30 * Math.sqrt(p) * (i % 2 ? 1 : .72)) * S; dot(x + Math.cos(a) * d, y + Math.sin(a) * d, i % 2 ? Math.ceil(S) : Math.ceil(S * 1.6), i % 2 ? `rgba(255,255,255,${o})` : `rgba(255,209,102,${o})`); }   // 往外散開的光點
+  [[-15, -9, .15], [17, -13, .35], [12, 12, .5], [-12, 14, .65]].forEach(([a, b, q]) => { const k = p - q; if (k > 0 && k < .28){ const n = Math.round(Math.sin(k / .28 * Math.PI) * 4 * S), X = x + a * S, Y = y + b * S; R(Math.round(X) - n, Math.round(Y), n * 2 + 1, 1, "#ffffff"); R(Math.round(X), Math.round(Y) - n, 1, n * 2 + 1, "#ffffff"); } });   // 旁邊的小星星
+}
+/* 加速衝出去：拖一條越來越細的光，加上往目標集中的速度線 */
+function dashTrail(R, x0, y0, x, y, gx, gy, k, S){
+  const n = 40; for (let i = 0; i < n; i++){ const u = i / n; if (u < k * .55 - .1) continue; const w = Math.max(1, Math.round((.35 + u) * 3.4 * S * (1 - k * .55))); R(Math.round(x0 + (x - x0) * u - w / 2), Math.round(y0 + (y - y0) * u - w / 2), w + 1, w, u > .8 ? "#ffffff" : u > .45 ? "rgba(255,247,226,.8)" : "rgba(255,224,150,.5)"); }
+  for (let i = 0; i < 12; i++){ const a = i / 12 * Math.PI * 2 + .26, d0 = (46 - 30 * ((k * 2 + i * .37) % 1)) * S; for (let j = 0; j < 9 * S; j++) R(Math.round(gx + Math.cos(a) * (d0 + j)), Math.round(gy + Math.sin(a) * (d0 + j)), 1, 1, `rgba(255,255,255,${.75 * k})`); }
+}
+const roofArt = document.createElement("canvas"); roofArt.width = 156; roofArt.height = 48;                       // 圓拱鐵皮屋頂
+{ const g = roofArt.getContext("2d"), p = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(x, y, w, h); };
+  for (let i = 0; i < 156; i++){ const u = (i - 77.5) / 78, h = Math.round(44 * Math.sqrt(Math.max(0, 1 - u * u))) + 1; const k = i % 8; for (let y = 0; y < h; y++){ const s = y / 44; p(i, 47 - y, 1, 1, k === 0 ? "#5f7f96" : k === 1 ? "#c4dbe8" : k === 7 ? "#6d8fa6" : s > .75 ? "#9dbdd0" : s > .35 ? "#86a8bf" : "#7597ae"); } p(i, 46 - h, 1, 2, O); }
+  p(0, 46, 156, 2, O); p(66, 18, 26, 2, "#fff"); p(71, 20, 21, 2, "#fff"); p(76, 22, 14, 2, "#dfe6ec"); p(80, 24, 6, 3, "#dfe6ec"); p(78, 15, 9, 3, "#eef3f6"); }
+const GO = [96, 44], T = [1000, 1900, 2600, 600, 620, 1400];                                                   // 開屋頂、升空、飛遠、蓄力、衝刺、星星
 function draw(t){
-  const c = t % 9000, open = Math.max(0, Math.min(1, c < 4200 ? c / 1000 : 1 - (c - 4200) / 1000)), k = Math.max(0, Math.min(1, (c - 900) / 6600));
+  const c = t % 11000, open = c < 5200 ? smooth(c / T[0]) : 1 - smooth((c - 5200) / 1100); let m = c - T[0];
   ctx.drawImage(bg, 0, 0);
-  if (k > 0 && k < 1){ const a = Math.min(1, k / .3), b = Math.max(0, (k - .3) / .7), e = b * b * (3 - 2 * b); ctx.save(); if (b === 0){ ctx.beginPath(); ctx.rect(0, 0, W, 84); ctx.clip(); }
-    plane(120 - 66 * e, 98 - 48 * a - 0 * e, 1 - .82 * Math.pow(b, .8), b > .85 ? (1 - b) / .15 : 1); ctx.restore(); }
-  R(84, 80, 72, 5, "#2d2d3a"); R(88, 82, 64, 1, "#ffe9b8");
-  const w = Math.max(9, Math.round(38 * (1 - open * .76)));                // 圓拱屋頂分成兩半，往兩邊收
-  for (let i = 0; i < w; i++){ const u = i / w, h = Math.round(22 * Math.sqrt(Math.max(0, 1 - (1 - u) ** 2))) + 1, col = i % 5 === 0 ? "#a9c6d8" : i % 5 === 4 ? "#5f7f96" : "#7fa1b8";
-    [82 + i, 157 - i].forEach(x => { R(x, 84 - h, 1, h, col); R(x, 83 - h, 1, 1, O); }); }
-  R(81, 84, 78, 1, O);
+  const wx = 186, wy = 74, x0 = wx + 16, y0 = wy + 6; let star = -1;
+  if (m >= 0){
+    if (m < T[1]){ const a = m / T[1]; ctx.save(); ctx.beginPath(); ctx.rect(0, 0, W, 166); ctx.clip(); plane(240, 206 - 96 * a * (2 - a) + Math.sin(m / 140) * 1.2, 1, 0); ctx.restore(); }
+    else if ((m -= T[1]) < T[2]){ const e = smooth(m / T[2]); plane(240 + (wx - 240) * e, 110 + (wy - 110) * e - Math.sin(e * Math.PI) * 8, 1 - .5 * e, .12 * Math.sin(e * Math.PI)); }
+    else if ((m -= T[2]) < T[3]){ const e = Math.sin(m / T[3] * Math.PI / 2); plane(wx + 16 * e, wy + 6 * e + (Math.floor(m / 45) % 2 ? 1 : -1), .5 + .08 * e, .24 * e); for (let i = 0; i < 4; i++) R(Math.round(wx + 44 + i * 5 + m / 40 % 5), Math.round(wy + 4 + i * 4 - (i % 2) * 6), 4, 2, "rgba(255,255,255,.85)"); }
+    else if ((m -= T[3]) < T[4]){ const k = m / T[4], e = k * k * k, x = x0 + (GO[0] - x0) * e, y = y0 + (GO[1] - y0) * e; dashTrail(R, x0, y0, x, y, GO[0], GO[1], k, 2); plane(x, y, .58 - .45 * Math.pow(k, 1.4), .22); }
+    else if ((m -= T[4]) < T[5]) star = m / T[5];
+  }
+  R(166, 160, 148, 9, "#2d2d3a"); R(172, 164, 136, 2, "#ffe9b8"); R(172, 162, 136, 1, "#ffffff"); R(164, 167, 152, 2, O);
+  const w = Math.max(16, Math.round(78 * (1 - open * .8))); ctx.drawImage(roofArt, 0, 0, 78, 48, 162, 121, w, 48); ctx.drawImage(roofArt, 78, 0, 78, 48, 318 - w, 121, w, 48);
+  if (star >= 0) bigStar(R, GO[0], GO[1], star, 2);
+  if (Math.floor(t / 700) % 2) { R(353, 51, 8, 8, "rgba(255,120,100,.45)"); R(355, 53, 4, 4, "#ffd0c8"); }
 }
 const still = matchMedia("(prefers-reduced-motion:reduce)").matches; let last = -99;
-(function tick(t){ if (t - last > 80 || still){ last = t; draw(still ? 3000 : t); } if (!still) requestAnimationFrame(tick); })(0);
+(function tick(t){ if (t - last > 48 || still){ last = t; draw(still ? 3000 : t); } if (!still) requestAnimationFrame(tick); })(0);
 
 /* ===== 登出：和首頁相同，課輔紀錄系統也會一起登出 ===== */
 const KEFU_SESSION_KEY = "yl-cloud-session";

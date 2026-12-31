@@ -593,7 +593,7 @@ if (!window.KEFU_USER) document.documentElement.classList.add("locked");
 <footer>
   國立東華大學 永齡希望小學東華分校 ｜ 本頁不含任何老師個資；薪資與帳號資料僅於執秘電腦本機離線處理。
 </footer>
-<p class="ver" style="text-align:center;font-size:13px;margin:10px 0 18px;opacity:.75">東華航空啟航站 v0.97・12/31 更新</p>
+<p class="ver" style="text-align:center;font-size:13px;margin:10px 0 18px;opacity:.75">東華航空啟航站 v0.97.1・12/31 更新</p>
 
 <script>
 /* =====================================================================
@@ -666,11 +666,11 @@ const FLIGHTS = [
 
 /* ===================== 像素啟航站（Canvas） ===================== */
 /* 畫面下方留一條草地，插下排三塊木牌 */
-const W = 384, H = 242;
+const W = 384, H = 242, SKY = 28;                                // SKY：上方多出來的天空，大飛機拉高時用
 const cv = $("#scene");
-cv.height = H; $("#wrap").style.aspectRatio = W + " / " + H;
+cv.height = H + SKY; $("#wrap").style.aspectRatio = W + " / " + (H + SKY);
 const ctx = cv.getContext("2d");
-ctx.imageSmoothingEnabled = false;
+ctx.imageSmoothingEnabled = false; ctx.translate(0, SKY);
 
 const STATUS = {
   teach:  { label: "上課中",     color: "#4fc3f7", zone: "class"  },
@@ -698,6 +698,7 @@ function pixelText(rect, text, x, y, pitch, color, vertical){
 
 /* ---- 背景：只畫一次，存成離屏畫布 ---- */
 const bg = document.createElement("canvas"); bg.width = W; bg.height = H;
+const skyTop = document.createElement("canvas"); skyTop.width = W; skyTop.height = SKY;
 (function drawBackground(){
   const g = bg.getContext("2d");
   const r = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(x, y, w, h); };
@@ -710,6 +711,8 @@ const bg = document.createElement("canvas"); bg.width = W; bg.height = H;
     const f = y / 92 * (SKY.length - 1), i = Math.floor(f), t = f - i;
     for (let x = 0; x < W; x++) r(x, y, 1, 1, dither(x, y, t) ? SKY[Math.min(i + 1, SKY.length - 1)] : SKY[i]);
   }
+  { const g2 = skyTop.getContext("2d");                                    // 加高的那段天空，顏色接著往上變深
+    for (let y = 0; y < skyTop.height; y++) for (let x = 0; x < W; x++){ g2.fillStyle = dither(x, y, y / skyTop.height) ? "#7fb8cc" : "#68a8c2"; g2.fillRect(x, y, 1, 1); } }
   // 太陽＋光暈
   for (let y = -12; y <= 12; y++) for (let x = -12; x <= 12; x++){
     const d = x * x + y * y;
@@ -1251,7 +1254,7 @@ function goNext(s){
     else if (k === "picnic" || k === "chop"){ s.phase = "sit"; s.at = 0; }
   });
 })();
-const FLAG = { h: 0, up: false }, ROOF_MS = 900, FLY_ALL = 8200;
+const FLAG = { h: 0, up: false }, ROOF_MS = 900, RISE = 1700, GLIDE = 2500, CHARGE = 550, DASH = 620, STAR = 1300, FLY_ALL = ROOF_MS + RISE + GLIDE + CHARGE + DASH + STAR;
 let roofOpen = 0;                                                // 機棚屋頂：0 關、1 開
 /* 每一格更新：走路 → 等門開 → 走進去 → 在裡面 → 等門開 → 走出來 → 去下一個地方 */
 const DOOR_WALK = 800;
@@ -1275,7 +1278,7 @@ function visit(s, t, dt){
   else if (s.phase === "queue"){                                   // 等前一台飛走再起飛
     if (sprites.some(o => o.phase === "launch")) return;
     const sky = biplane.wait > 1500; s.phase = "launch"; s.at = 0; s.model = randModel();       // 大飛機經過時就往山裡飛，不擋到布條
-    s.goal = sky ? [rnd(190, 372), rnd(20, 40)] : [rnd(215, 372), rnd(66, 74)];
+    s.goal = sky ? [rnd(200, 366), rnd(-8, 26)] : [rnd(218, 366), rnd(58, 68)];
   }
   else if (s.phase === "launch"){ if ((s.at += dt) > FLY_ALL){ s.phase = "gone"; s.place = "away"; s.idle = rnd(5000, 14000); } }
   else if (s.phase === "gone"){                                    // 過一陣子從步道兩邊走回來
@@ -1414,14 +1417,35 @@ function drawHangarRoof(){
   R(278, 113, 45, 5, "#2d2d3a"); R(281, 115, 39, 1, "#ffe9b8"); R(278, 117, 45, 1, "#4a2a1a");
   ctx.drawImage(bg, 278, 105, 22, 13, 278, 105, w, 13); ctx.drawImage(bg, 300, 105, 23, 13, 323 - w, 105, w, 13);
 }
+/* 遠方大閃一下的星星：p 從 0 到 1，S 是大小 */
+function bigStar(R, x, y, p, S){
+  x = Math.round(x); y = Math.round(y);
+  const s = Math.sin(Math.min(1, p * 1.45) * Math.PI) * 19 * S, dot = (a, b, w, c) => R(Math.round(a - w / 2), Math.round(b - w / 2), w, w, c);
+  if (p < .2) for (let q = -7 * S; q <= 7 * S; q++) for (let k = -7 * S; k <= 7 * S; k++) if (q * q + k * k <= (7 * S * (1 - p * 3)) ** 2 + 6) R(x + k, y + q, 1, 1, "rgba(255,255,255,.9)");   // 白光
+  if (s > 1) [["rgba(255,214,102,.55)", 5], ["#fff1b8", 3], ["#ffffff", 1]].forEach(([c, w]) => {                                                                                    // 長長的四角星
+    for (let i = 0; i < s; i++){ const k = Math.max(w === 5 ? 1 : 0, Math.round((1 - i / s) ** 1.6 * w * S)); if (!k && w !== 1) continue; const z = Math.max(1, k); [[i, 0], [-i, 0], [0, i], [0, -i]].forEach(([a, b]) => dot(x + a, y + b, z, c)); }
+    for (let i = 0; i < s * .45; i++) if (w < 5) [[i, i], [-i, i], [i, -i], [-i, -i]].forEach(([a, b]) => dot(x + a, y + b, 1, c)); });
+  const o = 1 - p; for (let i = 0; i < 14; i++){ const a = i / 14 * Math.PI * 2 + .2, d = (6 + 30 * Math.sqrt(p) * (i % 2 ? 1 : .72)) * S; dot(x + Math.cos(a) * d, y + Math.sin(a) * d, i % 2 ? Math.ceil(S) : Math.ceil(S * 1.6), i % 2 ? `rgba(255,255,255,${o})` : `rgba(255,209,102,${o})`); }   // 往外散開的光點
+  [[-15, -9, .15], [17, -13, .35], [12, 12, .5], [-12, 14, .65]].forEach(([a, b, q]) => { const k = p - q; if (k > 0 && k < .28){ const n = Math.round(Math.sin(k / .28 * Math.PI) * 4 * S), X = x + a * S, Y = y + b * S; R(Math.round(X) - n, Math.round(Y), n * 2 + 1, 1, "#ffffff"); R(Math.round(X), Math.round(Y) - n, 1, n * 2 + 1, "#ffffff"); } });   // 旁邊的小星星
+}
+/* 加速衝出去：拖一條越來越細的光，加上往目標集中的速度線 */
+function dashTrail(R, x0, y0, x, y, gx, gy, k, S){
+  const n = 40; for (let i = 0; i < n; i++){ const u = i / n; if (u < k * .55 - .1) continue; const w = Math.max(1, Math.round((.35 + u) * 3.4 * S * (1 - k * .55))); R(Math.round(x0 + (x - x0) * u - w / 2), Math.round(y0 + (y - y0) * u - w / 2), w + 1, w, u > .8 ? "#ffffff" : u > .45 ? "rgba(255,247,226,.8)" : "rgba(255,224,150,.5)"); }
+  for (let i = 0; i < 12; i++){ const a = i / 12 * Math.PI * 2 + .26, d0 = (46 - 30 * ((k * 2 + i * .37) % 1)) * S; for (let j = 0; j < 9 * S; j++) R(Math.round(gx + Math.cos(a) * (d0 + j)), Math.round(gy + Math.sin(a) * (d0 + j)), 1, 1, `rgba(255,255,255,${.75 * k})`); }
+}
 function drawLaunch(t){
   const s = sprites.find(o => o.phase === "launch"); if (!s || s.at < ROOF_MS) return;
-  const k = Math.min(1, (s.at - ROOF_MS) / (FLY_ALL - ROOF_MS - 500)), [gx, gy] = s.goal, a = Math.min(1, k / .3), b = Math.max(0, (k - .3) / .7), e = b * b * (3 - 2 * b);
-  const dir = gx < 300 ? -1 : 1, x = 300 + (gx - 300) * e + dir * -14 * Math.sin(b * Math.PI), y = 134 - 40 * a + (gy - 94) * e, z = 1 - .86 * Math.pow(b, .8);
-  if (k >= 1){ const f = Math.floor(t / 110) % 2; R(Math.round(gx) - 2, Math.round(gy), 5, 1, f ? "#ffffff" : "#fff1b8"); R(Math.round(gx), Math.round(gy) - 2, 1, 5, f ? "#ffffff" : "#fff1b8"); return; }   // 遠方閃一下
-  ctx.save(); ctx.beginPath(); ctx.rect(0, 0, W, 118); ctx.clip(); ctx.globalAlpha = b > .85 ? (1 - b) / .15 : 1;
-  if (b > .05) for (let i = 1; i < 5; i++) R(Math.round(x - dir * i * 7 * z), Math.round(y - 6 * z + i * 1.5 * z), Math.max(1, Math.round(4 * z)), 1, "rgba(255,255,255,.7)");   // 飛行雲
-  ctx.translate(Math.round(x), Math.round(y)); ctx.rotate(dir * -.16 * Math.min(1, b * 4)); ctx.scale(dir * z, z);
+  const [gx, gy] = s.goal, dir = gx < 300 ? -1 : 1, wx = 300 + (gx - 300) * .34 + dir * 8, wy = 94 + (gy - 94) * .34; let m = s.at - ROOF_MS, x = 300, y, z = 1, rot = 0;
+  if (m < RISE){ const a = m / RISE; y = 134 - 40 * a * (2 - a); rot = Math.sin(m / 160) * .03; }                                     // 垂直升起
+  else if ((m -= RISE) < GLIDE){ const e = smooth(m / GLIDE); x = 300 + (wx - 300) * e; y = 94 + (wy - 94) * e - Math.sin(e * Math.PI) * 4; z = 1 - .42 * e; rot = -.14 * Math.sin(e * Math.PI); }   // 慢慢飛遠
+  else if ((m -= GLIDE) < CHARGE){ const e = Math.sin(m / CHARGE * Math.PI / 2); x = wx - dir * 7 * e; y = wy + 3 * e + (Math.floor(m / 45) % 2 ? 1 : 0); z = .58 + .05 * e; rot = -.32 * e; }        // 往後拉、抖動蓄力
+  else if ((m -= CHARGE) < DASH){                                                                                                    // 咻——加速衝向遠方
+    const k = m / DASH, e = k * k * k, x0 = wx - dir * 7, y0 = wy + 3; x = x0 + (gx - x0) * e; y = y0 + (gy - y0) * e; z = .63 - .53 * Math.pow(k, 1.4); rot = -.3;
+    dashTrail(R, x0, y0 - 5, x, y - 5 * z, gx, gy, k, 1);
+  }
+  else return bigStar(R, gx, gy, Math.min(1, (m - DASH) / STAR), 1);
+  ctx.save(); ctx.beginPath(); ctx.rect(0, -SKY, W, 118 + SKY); ctx.clip();
+  ctx.translate(Math.round(x), Math.round(y)); ctx.scale(dir * z, z); ctx.rotate(rot);
   ctx.drawImage(riderChibi(s, STATUS[s.status].color), 0, 0, 16, 15, -9, -27, 16, 15); ctx.drawImage(SCOOTERS[s.model].img, -14, -18); ctx.restore();
 }
 
@@ -1550,11 +1574,27 @@ function drawCloud(c){
 const AV = { cap: "#9b7d42", capDark: "#7a6132", capLight: "#b8995a", goggle: "#9ff5cf", strap: "#4a5656", dot: "#f2d25c", skin: "#fcd9be", ink: "#4a2a1a" };
 const biplane = { x: -400, y: 22, v: 0.03, wait: 1500, msg: 0, ropeLen: 14 };
 const banner = document.createElement("div");
-banner.className = "sky-banner"; banner.setAttribute("aria-live", "polite"); banner.hidden = true;
+banner.style.cssText = "position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)"; banner.setAttribute("aria-live", "polite"); banner.hidden = true;
 wrap.appendChild(banner);
-function bannerWidth(){ return banner.offsetWidth / wrap.clientWidth * W; }   // 布條寬度換算成畫布格數
+/* 布條：文字先印在一塊布上（cloth），飛的時候切成一小條一小條，各自跟著路線起伏、擺動
+   banner 只留給報讀軟體唸公告，畫面上看不到 */
+const Q = 4, CLOTH_H = 17, cloth = document.createElement("canvas"), clothG = cloth.getContext("2d");
+const flag = document.createElement("canvas"); flag.width = W * Q; flag.height = 104 * Q; flag.setAttribute("aria-hidden", "true");
+flag.style.cssText = `position:absolute;left:0;top:0;width:100%;height:${104 / (H + SKY) * 100}%;pointer-events:none;z-index:2`; wrap.appendChild(flag);
+const fx = flag.getContext("2d"); let clothW = 0;
+function bannerWidth(){ return clothW; }
+function printCloth(text){
+  const font = `800 ${10.4 * Q}px "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif`; clothG.font = font;
+  clothW = Math.ceil(clothG.measureText(text).width / Q) + 26; cloth.width = clothW * Q; cloth.height = CLOTH_H * Q;
+  const g = clothG, w = cloth.width, h = cloth.height, u = Q;
+  g.beginPath(); g.moveTo(0, 0); g.lineTo(w, 0); g.lineTo(w, h); g.lineTo(0, h); g.lineTo(9 * u, h / 2); g.closePath();             // 尾端剪成燕尾
+  g.fillStyle = "#5b3424"; g.fill(); g.save(); g.clip();
+  g.beginPath(); g.moveTo(3 * u, 1.3 * u); g.lineTo(w, 1.3 * u); g.lineTo(w, h - 1.3 * u); g.lineTo(3 * u, h - 1.3 * u); g.lineTo(10.8 * u, h / 2); g.closePath(); g.fillStyle = "#fff6e2"; g.fill(); g.clip();
+  g.fillStyle = "#ee7f2d"; g.fillRect(0, 2.4 * u, w, .8 * u); g.fillRect(0, h - 3.2 * u, w, .8 * u); g.restore();                  // 上下兩條縫線
+  g.font = font; g.fillStyle = "#c9552b"; g.textBaseline = "alphabetic"; const m = g.measureText(text); g.fillText(text, 16 * u, h / 2 + (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2);
+}
 function startFlight(){
-  banner.textContent = "📢 " + MARQUEE[biplane.msg % MARQUEE.length];
+  const msg = MARQUEE[biplane.msg % MARQUEE.length]; banner.textContent = msg; printCloth(msg);
   biplane.msg++;
   biplane.y = Math.round(rnd(0, 14));
   biplane.x = -100 - biplane.ropeLen - bannerWidth() - 4;
@@ -1653,6 +1693,9 @@ const planeSprite = (function(){
 const comp = document.createElement("canvas"); comp.width = 100; comp.height = 70;
 const cg = comp.getContext("2d"); cg.imageSmoothingEnabled = false;
 const TILT = -0.11;                                              // 機頭微微抬起（約 6 度）
+/* 飛行高度：接近摩天輪時爬升，過了再下降。x 是畫面位置，回傳要拉高幾格 */
+const smooth = v => { v = Math.max(0, Math.min(1, v)); return v * v * (3 - 2 * v); };
+const climb = x => (biplane.y + 30) * Math.min(smooth((x + 66) / 112), 1 - smooth((x - 218) / 150));
 function drawBiplane(t, dt){
   if (biplane.wait > 0){
     biplane.wait -= dt;
@@ -1661,8 +1704,9 @@ function drawBiplane(t, dt){
   const bw = bannerWidth();
   const k = (biplane.x + 100 + biplane.ropeLen + bw) / (W + 100 + 2 * (biplane.ropeLen + bw));   // 0＝剛進場、1＝離場
   biplane.x += biplane.v * (.8 + 1.1 * (2 * k - 1) ** 2) * dt;                                   // 緩動：進場、離場快一點，中間慢下來讓人看清楚公告
-  if (biplane.x - biplane.ropeLen - bw > W){ banner.hidden = true; biplane.wait = rnd(2500, 5000); return; }
-  const px = Math.round(biplane.x), py = Math.round(biplane.y + Math.sin(t / 700) * 1.5);
+  if (biplane.x - biplane.ropeLen - bw > W){ banner.hidden = true; fx.clearRect(0, 0, flag.width, flag.height); biplane.wait = rnd(2500, 5000); return; }
+  const mid = biplane.x + 45, bob = Math.sin(t / 700) * 1.5, tilt = TILT - Math.atan((climb(mid + 6) - climb(mid - 6)) / 12) * .8;   // 爬升時機頭抬高、下降時機頭朝下
+  const px = Math.round(biplane.x), py = Math.round(biplane.y + bob - climb(mid));
   // ---- 在小畫布上組合：飛機 → 飛行員（整顆頭露出來）→ 駕駛座邊緣 → 圍巾 → 螺旋槳 ----
   const C = (x, y, w, h, col) => { cg.fillStyle = col; cg.fillRect(x, y, w, h); };
   cg.clearRect(0, 0, comp.width, comp.height);
@@ -1683,14 +1727,26 @@ function drawBiplane(t, dt){
   // ---- 整台旋轉後畫到啟航站 ----
   const pivX = 50, pivY = 35;
   ctx.save(); ctx.imageSmoothingEnabled = false;
-  ctx.translate(px + pivX, py + pivY); ctx.rotate(TILT); ctx.drawImage(comp, -pivX, -pivY); ctx.restore();
+  ctx.translate(px + pivX, py + pivY); ctx.rotate(tilt); ctx.drawImage(comp, -pivX, -pivY); ctx.restore();
   // 拖曳繩接在尾巴（算出旋轉後尾巴的位置）
   const tx = ox + 3 - pivX, ty = oy + 20 - pivY;
-  const ax = Math.round(px + pivX + tx * Math.cos(TILT) - ty * Math.sin(TILT));
-  const ay = Math.round(py + pivY + tx * Math.sin(TILT) + ty * Math.cos(TILT));
-  R(ax - biplane.ropeLen, ay, biplane.ropeLen + 1, 1, "#8a6a52");
-  banner.style.left = ((ax - biplane.ropeLen - bw) / W * 100) + "%";
-  banner.style.top = (ay / H * 100) + "%";
+  const ax = Math.round(px + pivX + tx * Math.cos(tilt) - ty * Math.sin(tilt));
+  const ay = Math.round(py + pivY + tx * Math.sin(tilt) + ty * Math.cos(tilt));
+  // 每一小條布都跟著飛機走過的路線：前面緊、後面鬆，越到尾巴擺得越大
+  const front = ax - biplane.ropeLen, base = biplane.y + bob + 24, off = ay - (base - climb(ax));                              // off：讓布條前端剛好接到尾巴
+  const yAt = s => { const x = front - s, u = Math.min(1, s / 70); return base - climb(x) + off * Math.max(0, 1 - s / 40) + Math.sin(s * .105 - t * .0062) * (.5 + 3.4 * u) + Math.sin(s * .21 - t * .0097 + 1) * 1.1 * u; };
+  fx.clearRect(0, 0, flag.width, flag.height);
+  const step = 1, h = CLOTH_H * Q, Y = v => (v + SKY) * Q;
+  for (let s = bw - step; s >= 0; s -= step){
+    const x = front - s - step; if (x < -step || x > W) continue;
+    const y = yAt(s), sl = yAt(s + 1.5) - yAt(s - 1.5), hh = h * (1 - Math.min(.1, Math.abs(sl) * .06)), top = Math.round((Y(y) - hh / 2) / 2) * 2;       // 轉彎的地方看起來稍微窄一點
+    fx.drawImage(cloth, (bw - s - step) * Q, 0, step * Q, h, Math.round(x * Q), top, step * Q + 1, hh);
+    const notch = bw - s < 9.5; if (!notch && Math.abs(sl) > .12){ fx.fillStyle = sl > 0 ? `rgba(91,52,36,${Math.min(.2, sl * .13)})` : `rgba(255,255,255,${Math.min(.16, -sl * .1)})`; fx.fillRect(Math.round(x * Q), top, step * Q, hh); }      // 布面起伏的明暗
+  }
+  // 前端的木桿和兩條繫繩
+  const fy = yAt(0), px0 = Math.round(front * Q), line = (x1, y1, x2, y2) => { fx.beginPath(); fx.moveTo(x1, y1); fx.lineTo(x2, y2); fx.stroke(); };
+  fx.strokeStyle = "#6b4a3a"; fx.lineWidth = Q * .8; line(ax * Q, Y(ay), px0, Y(fy - 8)); line(ax * Q, Y(ay), px0, Y(fy + 8));
+  fx.fillStyle = "#4a2a1a"; fx.fillRect(px0 - Q, Y(fy - 10.5), Q * 3, 21 * Q); fx.fillStyle = "#c98a4b"; fx.fillRect(px0, Y(fy - 9.5), Q, 19 * Q);
 }
 const paperPlanes = [{ x: 300, y: 58, v: -0.018, base: 58 }, { x: 120, y: 74, v: -0.013, base: 74 }];
 function drawPaperPlane(p, dt){
@@ -1805,7 +1861,7 @@ function frame(t){
   updateDoors(dt);
   updatePassers(t, dt);
 
-  ctx.drawImage(bg, 0, 0);
+  ctx.drawImage(skyTop, 0, -SKY); ctx.drawImage(bg, 0, 0);
   clouds.forEach(c => { c.x += c.v * dt; if (c.x > W) c.x = -26; drawCloud(c); });
   drawWheel(t);
   paperPlanes.forEach(p => drawPaperPlane(p, dt));
@@ -1821,7 +1877,7 @@ function frame(t){
 const tip = $("#tip");
 function toCanvas(e){
   const b = cv.getBoundingClientRect();
-  return { x: (e.clientX - b.left) / b.width * W, y: (e.clientY - b.top) / b.height * H };
+  return { x: (e.clientX - b.left) / b.width * W, y: (e.clientY - b.top) / b.height * (H + SKY) - SKY };
 }
 function showTip(s){
   const st = STATUS[s.status];
@@ -1830,7 +1886,7 @@ function showTip(s){
 }
 function moveTip(s){
   tip.style.left = (s.x / W * 100) + "%";
-  tip.style.top = ((s.y - 15) / H * 100) + "%";
+  tip.style.top = ((s.y - 15 + SKY) / (H + SKY) * 100) + "%";
 }
 /* 點建築物：跳出小卡（小人是純動畫，點了不顯示任何狀態）
    要改連結或文字，改下面 SPOTS 就好；範圍是畫布上的座標（寬 384 × 高 216） */
@@ -1851,7 +1907,7 @@ const SPOTS = [
 function placeTip(cx, cy){
   tip.style.display = "block"; tip.style.transform = "none";
   const ww = wrap.clientWidth, wh = wrap.clientHeight, tw = tip.offsetWidth, th = tip.offsetHeight;
-  const px = cx / W * ww, py = cy / H * wh;
+  const px = cx / W * ww, py = (cy + SKY) / (H + SKY) * wh;
   let left = Math.min(Math.max(4, px - tw / 2), ww - tw - 4);
   let top = py - th - 8;
   if (top < 4) top = Math.min(py + 8, wh - th - 4);
