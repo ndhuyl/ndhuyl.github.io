@@ -383,10 +383,8 @@ html.locked #gate{ display:flex }
 .gate-help{ text-align:center; color:var(--muted); font-size:13px; line-height:1.8 }
 .gate-help a{ color:var(--brick); font-weight:700 }
 .gate-help .gate-retry{ margin:0; font-size:13px }
-/* 建築物上的招牌字：大小跟著畫面縮放（1 格＝畫面寬的 1/384） */
-#wrap{container-type:inline-size}
-.bsign{position:absolute;transform:translate(-50%,-50%);pointer-events:none;font-weight:900;line-height:1;white-space:nowrap;text-align:center;font-size:9px;font-size:calc(var(--n) * 100cqw / 384);z-index:1}
-.bsign.v{writing-mode:vertical-rl;text-orientation:upright}
+/* 建築物上的招牌字：疊在畫布上的小畫布，跟著畫面縮放 */
+.bsign{position:absolute;display:block;pointer-events:none;z-index:1}
 </style>
 <script>
 /* =====================================================================
@@ -546,7 +544,7 @@ if (!window.KEFU_USER) document.documentElement.classList.add("locked");
 <footer>
   國立東華大學 永齡希望小學東華分校 ｜ 本頁不含任何老師個資；薪資與帳號資料僅於執秘電腦本機離線處理。
 </footer>
-<p class="ver" style="text-align:center;font-size:13px;margin:10px 0 18px;opacity:.75">東華航空啟航站 v0.96・12/31 更新</p>
+<p class="ver" style="text-align:center;font-size:13px;margin:10px 0 18px;opacity:.75">東華航空啟航站 v0.96.1・12/31 更新</p>
 
 <script>
 /* =====================================================================
@@ -635,7 +633,7 @@ const R = (x, y, w, h, c) => { ctx.fillStyle = c; ctx.fillRect(x, y, w, h); };
 const rnd = (a, b) => a + Math.random() * (b - a);
 
 /* 🎡 遊戲摩天輪的位置與大小（中心點 x、y，半徑 r） */
-const WHEEL = { x: 118, y: 84, r: 37 };
+const WHEEL = { x: 133, y: 80, r: 37 };
 /* 摩天輪立在辦公室和國小的後方：fg 存「建築物那一層」，畫完摩天輪再蓋回去，建築就會在前面 */
 const fg = document.createElement("canvas"); fg.width = W; fg.height = H;
 const fgX = fg.getContext("2d", { willReadFrequently: true });
@@ -703,7 +701,7 @@ const bg = document.createElement("canvas"); bg.width = W; bg.height = H;
   // 物件下方的柔和陰影（抖色）
   (function(){ const so = (cx, cy, rx, ry) => { for (let y = -ry; y <= ry; y++) for (let x = -rx; x <= rx; x++)
     if (x * x / (rx * rx) + y * y / (ry * ry) <= 1 && dither(cx + x, cy + y, .5)) r(cx + x, cy + y, 1, 1, "#7fa856"); };
-    so(60, 153, 54, 4); so(196, 157, 72, 4); so(308, 152, 40, 3); so(324, 206, 58, 4); so(208, 204, 30, 3); so(157, 197, 8, 2); so(253, 199, 8, 2);
+    so(60, 153, 54, 4); so(211, 157, 56, 4); so(133, 154, 32, 3); so(308, 152, 40, 3); so(324, 206, 58, 4); so(208, 204, 30, 3); so(157, 197, 8, 2); so(253, 199, 8, 2);
   })();
   // 建築物共用：屋頂＋牆
   function building(x, y, w, h, wall, roof){
@@ -756,6 +754,7 @@ const bg = document.createElement("canvas"); bg.width = W; bg.height = H;
   const cone = (x, y) => { r(x + 2, y + 10, 1, 3, "#5a3b22"); for (let k = 0; k < 5; k++) r(x + 2 - (k >> 1), y + k * 2, 1 + (k >> 1) * 2, 2, k % 2 ? "#8fac5f" : "#a5bf72"); };
   cone(16, 139); cone(28, 139); cone(40, 139);
 
+  g.save(); g.translate(15, 0);                          // 校舍往右靠，左邊空間讓給摩天輪
   // 合作國小：繪本風小學（像素版）——打開的書本上有學校、鉛筆、書本和花叢
   const ink = "#4a2a1a";
   // 鉛筆（筆身＋削好的木頭筆尖＋筆芯）
@@ -769,9 +768,9 @@ const bg = document.createElement("canvas"); bg.width = W; bg.height = H;
     }
     for (let i = 0; i < 4; i++) r(x + i * 2, top + 9, 2, 1, i % 2 ? "#e8c48f" : c);   // 削過的波浪邊
   };
-  pencil(140, 98, 146, "#f2d25c", "#f8e48e", "#d9b43e");   // 黃鉛筆
-  pencil(151, 90, 146, "#8fb3e6", "#b6cff0", "#6d92c8");   // 藍鉛筆
-  pencil(236, 100, 146, "#ef9fa8", "#f7c3c8", "#d9808a");  // 粉紅鉛筆
+  pencil(147, 112, 146, "#f2d25c", "#f8e48e", "#d9b43e");   // 黃鉛筆
+  pencil(156, 104, 146, "#8fb3e6", "#b6cff0", "#6d92c8");   // 藍鉛筆
+  pencil(233, 100, 146, "#ef9fa8", "#f7c3c8", "#d9808a");  // 粉紅鉛筆
   // 後排深綠樹叢
   const blob = (cx, cy, rad, c) => { for (let y = -rad; y <= rad; y++) for (let x = -rad; x <= rad; x++) if (x * x + y * y <= rad * rad + rad) r(cx + x, cy + y, 1, 1, c); };
   const bush = (x, y, w, c, hi) => {                               // 圓圓蓬蓬的樹叢
@@ -792,33 +791,34 @@ const bg = document.createElement("canvas"); bg.width = W; bg.height = H;
   // 主建築
   r(175, 111, 42, 34, ink);
   r(176, 112, 40, 32, "#e2bf8a"); r(212, 112, 4, 32, "#c9a26f");
+  r(175, 103, 42, 9, ink); r(176, 103, 40, 9, "#e2bf8a");
   for (let i = 0; i < 16; i++){                                   // 紅色三角屋頂
     const w = 6 + i * 3, x0 = 196 - Math.floor(w / 2);
-    r(x0 - 1, 96 + i, w + 2, 1, ink);
-    r(x0, 96 + i, w, 1, i === 15 ? "#a8322a" : "#d9483b");
+    r(x0 - 1, 88 + i, w + 2, 1, ink);
+    r(x0, 88 + i, w, 1, i === 15 ? "#a8322a" : "#d9483b");
   }
   r(178, 112, 36, 4, "#e2bf8a");
   for (let y = -4; y <= 4; y++) for (let x = -4; x <= 4; x++){   // 山牆上的時鐘
     const d = x * x + y * y;
-    if (d <= 20) r(196 + x, 104 + y, 1, 1, d >= 13 ? "#e8892f" : "#ffffff");
+    if (d <= 20) r(196 + x, 96 + y, 1, 1, d >= 13 ? "#e8892f" : "#ffffff");
   }
-  r(196, 101, 1, 3, "#1F3326"); r(196, 104, 3, 1, "#1F3326");     // 時針、分針
+  r(196, 93, 1, 3, "#1F3326"); r(196, 96, 3, 1, "#1F3326");     // 時針、分針
   r(181, 114, 6, 1, "#8d6b43"); r(205, 114, 6, 1, "#8d6b43");     // 屋簷下的木條
   [181, 192, 203].forEach(x => { r(x - 1, 118, 10, 8, "#f3ead8"); r(x, 119, 8, 6, "#9fd3f0"); r(x + 4, 119, 1, 6, "#f3ead8"); });   // 藍色窗戶
   r(189, 131, 14, 13, "#f3ead8"); r(190, 132, 12, 12, "#8d5a2b"); r(196, 132, 1, 12, "#6b4423"); r(194, 138, 1, 1, "#ffd166"); r(198, 138, 1, 1, "#ffd166");   // 大門
   // 屋頂上的紅旗（紙飛機圖案）
-  r(195, 80, 1, 17, "#2d2d3a");
-  r(196, 80, 12, 8, ink); r(196, 81, 11, 6, "#d9483b");
-  r(199, 82, 5, 1, "#ffffff"); r(200, 83, 3, 1, "#ffffff"); r(201, 84, 1, 2, "#ffffff");
+  r(195, 72, 1, 17, "#2d2d3a");
+  r(196, 72, 12, 8, ink); r(196, 73, 11, 6, "#d9483b");
+  r(199, 74, 5, 1, "#ffffff"); r(200, 75, 3, 1, "#ffffff"); r(201, 76, 1, 2, "#ffffff");
   // 打開的書本（大家站在書頁上）
-  r(128, 152, 136, 5, ink); r(129, 152, 134, 4, "#d9483b"); r(129, 155, 134, 1, "#a8322a");   // 紅色書皮
+  r(143, 152, 106, 5, ink); r(144, 152, 104, 4, "#d9483b"); r(144, 155, 104, 1, "#a8322a");   // 紅色書皮
   for (let y = 143; y < 153; y++){                                  // 書頁：兩邊微微翹起
     const lift = y < 146 ? 3 - (y - 143) : 0;
-    r(132 + lift * 3, y, 62 - lift * 3, 1, "#f4e6c0"); r(198, y, 62 - lift * 3, 1, "#f4e6c0");
+    r(147 + lift * 3, y, 47 - lift * 3, 1, "#f4e6c0"); r(198, y, 48 - lift * 3, 1, "#f4e6c0");
   }
-  r(132, 143, 62, 1, ink); r(198, 143, 62, 1, ink);
+  r(147, 143, 47, 1, ink); r(198, 143, 48, 1, ink);
   r(194, 143, 4, 10, "#d8c08c");                                    // 書背中線
-  [147, 150].forEach(y => { r(138, y, 50, 1, "#e6d3a6"); r(204, y, 50, 1, "#e6d3a6"); });
+  [147, 150].forEach(y => { r(152, y, 37, 1, "#e6d3a6"); r(204, y, 38, 1, "#e6d3a6"); });
   // 右邊疊起來的書
   r(225, 133, 18, 11, ink); r(226, 134, 16, 9, "#6f9bd1"); r(226, 138, 16, 1, "#ffffff"); r(239, 134, 3, 9, "#5a85bd");
   r(227, 128, 14, 6, ink); r(228, 129, 12, 4, "#ef9fa8"); r(228, 131, 12, 1, "#ffffff");
@@ -827,14 +827,14 @@ const bg = document.createElement("canvas"); bg.width = W; bg.height = H;
     bush(x, y, w, "#5d9a46", "#7fb85a");
     for (let i = x + 3; i < x + w - 2; i += 6){ r(i, y + 4 + (i % 3), 1, 1, "#ffffff"); r(i + 1, y + 4 + (i % 3), 1, 1, "#ffd166"); }
   };
-  flowers(133, 135, 26); flowers(158, 139, 14); flowers(236, 136, 24);
+  flowers(144, 135, 15); flowers(158, 139, 14); flowers(233, 136, 15);
   // ===== 合作國小更豐富：屋瓦、彩旗串、窗台花箱、門燈、爬藤、ABC 積木、地球儀、蘋果、紙飛機、蝴蝶 =====
-  for (let i = 3; i < 15; i += 3){ const w = 6 + i * 3, x0 = 196 - Math.floor(w / 2); for (let x = x0 + 3; x < x0 + w - 2; x += 4) r(x, 96 + i, 2, 1, "#b8372a"); }   // 屋瓦紋
+  for (let i = 3; i < 15; i += 3){ const w = 6 + i * 3, x0 = 196 - Math.floor(w / 2); for (let x = x0 + 3; x < x0 + w - 2; x += 4) r(x, 88 + i, 2, 1, "#b8372a"); }   // 屋瓦紋
   // 從旗桿拉到兩側屋頂的彩色三角旗
   const bunt = (x1, y1, x2, y2) => { const n = Math.abs(x2 - x1);
     for (let k = 0; k <= n; k++){ const x = x1 + Math.sign(x2 - x1) * k, y = Math.round(y1 + (y2 - y1) * k / n + Math.sin(k / n * Math.PI) * 3); r(x, y, 1, 1, "#5b3424");
       if (k % 5 === 2){ const c = ["#ee7f2d", "#ffd166", "#4fc3f7", "#ef8fa8", "#7fb85a"][(k / 5 | 0) % 5]; r(x - 1, y + 1, 3, 1, c); r(x, y + 2, 1, 1, c); } } };
-  bunt(195, 90, 166, 120); bunt(196, 90, 228, 120);
+  bunt(195, 82, 166, 120); bunt(196, 82, 228, 120);
   // 窗台花箱
   [181, 192, 203].forEach((x, k) => { r(x - 1, 126, 10, 2, "#8d5a2b"); r(x - 1, 126, 10, 1, "#a8743f");
     for (let i = 0; i < 4; i++) r(x + i * 2, 125, 1, 1, ["#ef476f", "#ffd166", "#ffffff", "#ef8fa8"][(i + k) % 4]); });
@@ -858,11 +858,13 @@ const bg = document.createElement("canvas"); bg.width = W; bg.height = H;
   // 書堆上的蘋果
   r(231, 123, 5, 5, "#4a2a1a"); r(232, 124, 3, 3, "#d24a36"); r(232, 124, 1, 1, "#f07a5f"); r(233, 122, 1, 2, "#5a3b22"); r(234, 122, 2, 1, "#7fb85a");
   // 書頁上的小紙飛機
-  r(140, 147, 6, 1, "#ffffff"); r(141, 148, 4, 1, "#ffffff"); r(143, 149, 2, 1, "#dfe6ec"); r(146, 146, 1, 1, "#ffffff");
-  for (let k = 0; k < 4; k++) r(136 - k * 3, 149 + (k % 2), 1, 1, "#c9452f");
+  r(160, 147, 6, 1, "#ffffff"); r(161, 148, 4, 1, "#ffffff"); r(163, 149, 2, 1, "#dfe6ec"); r(166, 146, 1, 1, "#ffffff");
+  for (let k = 0; k < 4; k++) r(157 - k * 3, 149 + (k % 2), 1, 1, "#c9452f");
   // 花叢旁的蝴蝶
   r(160, 131, 1, 1, "#ef8fa8"); r(162, 131, 1, 1, "#ef8fa8"); r(161, 132, 1, 1, "#4a2a1a");
-  r(252, 132, 1, 1, "#ffd166"); r(254, 132, 1, 1, "#ffd166"); r(253, 133, 1, 1, "#4a2a1a");
+  r(244, 130, 1, 1, "#ffd166"); r(246, 130, 1, 1, "#ffd166"); r(245, 131, 1, 1, "#4a2a1a");
+
+  g.restore();
 
   // 右側草地：只留最右邊幾棵樹，中間是飛行訓練站
   const pine = (x, y) => {
@@ -1030,22 +1032,24 @@ const bg = document.createElement("canvas"); bg.width = W; bg.height = H;
   [112, 122, 132].forEach(y => { r(68, y, 28, 1, "#b4c3cd"); r(70, y + 1, 1, 2, "#dfe9ef"); r(85, y + 2, 1, 1, "#dfe9ef"); });
   r(59, 112, 9, 30, "rgba(74,42,26,.12)"); r(96, 112, 9, 30, "rgba(74,42,26,.22)");
   // 合作國小：牆面左亮右暗、屋頂受光邊、書頁中縫陰影
+  g.save(); g.translate(15, 0);
   r(176, 116, 3, 28, "#f2d7a8");
-  for (let i = 1; i < 15; i++){ const w = 6 + i * 3, x0 = 196 - Math.floor(w / 2); r(x0, 96 + i, 2, 1, "#f08066"); }
+  for (let i = 1; i < 15; i++){ const w = 6 + i * 3, x0 = 196 - Math.floor(w / 2); r(x0, 88 + i, 2, 1, "#f08066"); }
   r(189, 144, 5, 8, "#e9d3a2"); r(198, 144, 5, 8, "#e9d3a2");
   [181, 192, 203].forEach(x => { r(x + 1, 120, 1, 1, "#ffffff"); r(x + 2, 121, 1, 1, "#e9f6fb"); });
+  g.restore();
   // 餐車：駕駛座反光
   [272, 309, 346].forEach(x => { r(x + 25, 187, 2, 1, "#ffffff"); r(x + 25, 188, 1, 1, "#ffffff"); });
   // 餐車前的小桌子
   [[300, 207], [338, 207]].forEach(([x, y]) => { r(x, y, 6, 2, "#8d5a2b"); r(x + 2, y + 2, 2, 3, "#6b4423"); });
-  // ===== 招牌板 =====
-  const board = (x, y, w, h, c, hi, lo) => { r(x, y, w, h, O); r(x + 1, y + 1, w - 2, h - 2, c); r(x + 1, y + 1, w - 2, 1, hi); r(x + 1, y + h - 2, w - 2, 1, lo); };
-  // 永齡辦公室：塔樓左側的直式招牌（兩支鐵架固定在牆上）
-  [96, 130].forEach(y => r(68, y, 4, 2, "#5a6470")); board(57, 90, 12, 51, "#b5523b", "#d9745a", "#8a3a28");
-  // 合作國小：校門上方的木頭校名牌
-  board(173, 107, 46, 13, "#8a5528", "#b57a42", "#643a18"); [175, 216].forEach(x => { r(x, 109, 1, 1, "#ffd166"); r(x, 117, 1, 1, "#ffd166"); });
-  // 飛行訓練站：機棚正面的綠色招牌
-  board(276, 123, 49, 13, "#2f7d4a", "#4fae70", "#1f5a35");
+  // ===== 立體招牌：外框、內框、右下厚度 =====
+  const board = (x, y, w, h, c, hi, lo) => { r(x + 2, y + 2, w, h, "#2e180d"); r(x, y, w, h, O); r(x + 1, y + 1, w - 2, h - 2, hi); r(x + 2, y + 2, w - 4, h - 4, c); r(x + 2, y + h - 4, w - 4, 1, lo); r(x + 1, y + h - 2, w - 2, 1, lo); };
+  // 永齡辦公室：凸出在大樓側面的直式大招牌
+  [88, 134].forEach(y => { r(68, y, 6, 3, O); r(69, y + 1, 5, 1, "#aab4bd"); }); board(52, 79, 17, 64, "#b5402c", "#ffd9a0", "#7d2a1c");
+  // 合作國小：架在大門上方的木頭校名牌
+  [190, 230].forEach(x => { r(x, 100, 2, 5, O); }); board(182, 103, 58, 17, "#7a4722", "#e0ab6a", "#54300f");
+  // 飛行訓練站：立在機棚屋頂上的看板
+  [275, 288, 306, 319].forEach(x => { r(x, 121, 3, 7, O); r(x + 1, 121, 1, 7, "#aab4bd"); }); board(266, 105, 61, 17, "#1f6b3e", "#ffe28a", "#134a29");
   // 🎡 建築物那一層：和一開始的風景比對，有改變的像素就是建築
   const after = g.getImageData(0, 0, W, H), A = after.data, B = before.data;
   for (let i = 0; i < A.length; i += 4) if (A[i] === B[i] && A[i + 1] === B[i + 1] && A[i + 2] === B[i + 2]) A[i + 3] = 0;
@@ -1064,15 +1068,27 @@ const wrap = $("#wrap");
   wrap.appendChild(el);
 });
 
-/* 上排四個名稱做成建築物本身的招牌，天空留給飛機：[文字, 中心 x, 中心 y, 字的大小（格）, 顏色, 直式] */
-[
-  ["永齡辦公室", 63, 115.5, 9.2, "#fff7ea", 1], ["合作國小", 196, 113.6, 9.6, "#fff7ea"],
-  ["飛行訓練站", 300.5, 129.6, 9, "#fff7ea"], ["遊戲<br>摩天輪", 118.5, 124.5, 8.8, "#fff7ea"]
-].forEach(([t, x, y, n, c, v]) => {
-  const el = document.createElement("div");
-  el.className = "bsign" + (v ? " v" : ""); el.innerHTML = t; el.style.color = c; el.style.setProperty("--n", n);
-  el.style.left = (x / W * 100) + "%"; el.style.top = (y / H * 100) + "%";
-  wrap.appendChild(el);
+/* 招牌上的字：用高解析度小畫布寫，量出筆畫的實際範圍再置中，每支手機的字型都會在正中間
+   [文字, 招牌 x, y, 寬, 高（格）, 字的大小, 直式] */
+const signs = [
+  ["永齡辦公室", 52, 79, 17, 64, 12.4, 1], ["合作國小", 182, 103, 58, 17, 12.8], ["飛行訓練站", 266, 105, 61, 17, 11.4], ["遊戲摩天輪", 100, 122, 66, 17, 11.8]
+].map(([t, x, y, w, h, n, v]) => {
+  const el = document.createElement("canvas"), Q = 8, g = el.getContext("2d"); el.width = w * Q; el.height = h * Q;
+  el.className = "bsign"; el.setAttribute("role", "img"); el.setAttribute("aria-label", t);
+  el.style.cssText = `left:${x / W * 100}%;top:${y / H * 100}%;width:${w / W * 100}%;height:${h / H * 100}%`;
+  const draw = () => {
+    g.clearRect(0, 0, el.width, el.height); g.font = `900 ${n * Q}px "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif`; g.textBaseline = "alphabetic"; g.lineJoin = "round";
+    const ch = [...t], pitch = v ? (h - 6) / ch.length * Q : Math.min(n * 1.02, (w - 6) / ch.length) * Q;
+    const M = ch.map(c => g.measureText(c)), up = Math.max(...M.map(m => m.actualBoundingBoxAscent)), dn = Math.max(...M.map(m => m.actualBoundingBoxDescent));
+    ch.forEach((c, i) => {
+      const m = M[i], k = i - (ch.length - 1) / 2, cx = el.width / 2 + (v ? 0 : k * pitch), cy = el.height / 2 + (v ? k * pitch : 0);
+      const X = cx - (m.actualBoundingBoxRight - m.actualBoundingBoxLeft) / 2, Y = cy + (v ? m.actualBoundingBoxAscent - m.actualBoundingBoxDescent : up - dn) / 2;
+      g.strokeStyle = "#2e180d"; g.lineWidth = Q * 1.5; g.strokeText(c, X, Y);
+      g.strokeStyle = g.fillStyle = "#fffaf0"; g.lineWidth = Q * .28; g.fillText(c, X, Y); g.strokeText(c, X, Y);   // 筆畫再加粗一點
+    });
+  };
+  draw(); if (document.fonts && document.fonts.ready) document.fonts.ready.then(draw);
+  wrap.appendChild(el); return el;
 });
 
 /* ---- 模擬課輔老師 ---- */
@@ -1141,10 +1157,10 @@ const keys = Object.keys(STATUS);
 /* ---- 七個地點：小人會輪流走進去。front＝門口站的位置、door＝門洞範圍、size＝走進門時縮多小、cap＝最多幾人、stay＝待多久（毫秒） ---- */
 const PLACES = {
   office: { cap: 2, front: [82, 157],  door: [77, 141, 10, 11],  size: .62, stay: [3000, 8000], ms: 500 },
-  school: { cap: 3, front: [196, 151], door: [190, 132, 12, 12], size: .66, stay: [3000, 9000], ms: 550 },
+  school: { cap: 3, front: [211, 151], door: [205, 132, 12, 12], size: .66, stay: [3000, 9000], ms: 550 },
   hangar: { cap: 2, front: [300, 156], door: [287, 136, 27, 14], size: .76, stay: [3000, 8000], ms: 1300 },
   gear:   { cap: 2, front: [81, 208],  door: [75, 188, 11, 16],  size: .86, stay: [3000, 8000], ms: 550, via: [130, 208] },
-  wheel:  { cap: 2, front: [132, 157], door: [128, 139, 9, 13],  size: .7,  stay: [0, 0], ms: 450 },
+  wheel:  { cap: 2, front: [146, 157], door: [141, 139, 11, 14],  size: .7,  stay: [0, 0], ms: 450 },
   truck0: { cap: 1, front: [300, 200], truck: 272, stay: [5000, 10000], ms: 800 },
   truck1: { cap: 1, front: [337, 200], truck: 309, stay: [5000, 10000], ms: 800 },
   truck2: { cap: 1, front: [373, 200], truck: 346, stay: [5000, 10000], ms: 800 },
@@ -1237,7 +1253,7 @@ function drawDoors(){
   { const o = P.office.open, w = Math.round(5 * (1 - o));                         // 玻璃自動門往兩邊滑開
     if (o > 0){ R(77, 141, 10, 11, "#ffe9b8"); R(77, 149, 10, 3, "#d9b98a"); R(80, 143, 4, 1, "#fffaf0"); R(77, 141, w, 11, "#9fd3f0"); R(87 - w, 141, w, 11, "#9fd3f0"); if (w){ R(76 + w, 141, 1, 11, O); R(87 - w, 141, 1, 11, O); } } }
   { const o = P.school.open, w = Math.max(1, Math.round(6 * (1 - o)));            // 雙扇木門往外開
-    if (o > 0){ R(190, 132, 12, 12, "#ffe3a6"); R(190, 141, 12, 3, "#c99c62"); R(193, 134, 6, 1, "#fff7ea"); R(190, 132, w, 12, "#8d5a2b"); R(202 - w, 132, w, 12, "#8d5a2b"); R(189 + w, 132, 1, 12, "#6b4423"); R(202 - w, 132, 1, 12, "#6b4423"); } }
+    if (o > 0){ R(205, 132, 12, 12, "#ffe3a6"); R(205, 141, 12, 3, "#c99c62"); R(208, 134, 6, 1, "#fff7ea"); R(205, 132, w, 12, "#8d5a2b"); R(217 - w, 132, w, 12, "#8d5a2b"); R(204 + w, 132, 1, 12, "#6b4423"); R(217 - w, 132, 1, 12, "#6b4423"); } }
   { const o = P.hangar.open, h = Math.round(14 * (1 - o));                        // 鐵捲門往上拉
     if (o > 0){ R(287, 136, 27, 14, "#2d2d3a"); R(287, 147, 27, 3, "#4a4a58"); R(292, 136, 17, 1, "#ffe9b8");
       R(294, 142, 13, 3, "#e9e2d0"); R(296, 139, 2, 3, "#c9452f"); R(305, 141, 3, 2, "#9fd3f0"); R(298, 145, 6, 1, "#c9452f"); R(297, 146, 1, 2, "#1a1a22"); R(304, 146, 1, 2, "#1a1a22");
@@ -1245,8 +1261,8 @@ function drawDoors(){
   { const o = P.gear.open, w = Math.max(1, Math.round(11 * (1 - o)));             // 木板門往左開；有人在裡面時窗戶亮燈
     if (sprites.some(s => s.place === "gear" && ["inside", "in", "waitOut", "out"].includes(s.phase))) { R(50, 188, 15, 10, "rgba(255,206,92,.38)"); R(92, 190, 5, 5, "rgba(255,206,92,.7)"); }
     if (o > 0){ R(75, 188, 11, 16, "#ffdf9a"); R(75, 200, 11, 4, "#a46831"); R(80, 190, 5, 2, "#ef476f"); R(80, 194, 5, 2, "#4fa3c7"); R(79, 192, 7, 1, "#8d5a2b"); R(79, 196, 7, 1, "#8d5a2b"); R(75, 188, w, 16, "#b8733a"); R(74 + w, 188, 1, 16, O); } }
-  { const o = P.wheel.open, w = Math.round(9 * (1 - o));                          // 摩天輪入口的紅白閘門
-    for (let i = 0; i < w; i++){ R(128 + i, 144, 1, 2, i % 4 < 2 ? "#d9483b" : "#fff7ea"); R(128 + i, 149, 1, 1, "#d9483b"); } if (o > .5) R(128, 143, 1, 4, "#d9483b"); }
+  { const o = P.wheel.open, w = Math.round(11 * (1 - o));                          // 摩天輪入口的紅白閘門
+    for (let i = 0; i < w; i++){ R(141 + i, 145, 1, 2, i % 4 < 2 ? "#d9483b" : "#fff7ea"); R(141 + i, 150, 1, 1, "#d9483b"); } if (o > .5) R(141, 144, 1, 4, "#d9483b"); }
   ["truck0", "truck1", "truck2"].forEach(k => {                                   // 餐車：拉起鐵捲窗，老闆和小人一起在窗口
     const p = P[k], x = p.truck, y = 183, h = Math.round(6 * (1 - p.open)), who = sprites.find(s => s.place === k && s.phase === "inside");
     if (who && p.open > .3) ctx.drawImage(chibiSprite(who, STATUS[who.status].color), 2, 0, 13, 12, x + 14, y + 8, 6, 6);
@@ -1581,7 +1597,7 @@ const WHEEL_MS = 11000;
 function drawWheel(t){
   const { x: cx, y: cy, r: rr } = WHEEL, O = "#4a2a1a", TAU = Math.PI * 2, a0 = STILL ? .1 : t / WHEEL_MS % TAU, blink = STILL ? 0 : Math.floor(t / 420);
   // 支架：糖果條紋
-  for (let i = 0; i <= 66; i++){
+  for (let i = 0; i <= 62; i++){
     const w = Math.round(i * .3), y = cy + i, c = (i >> 2) % 2 ? "#fff7ea" : "#d9483b";
     R(cx - w - 3, y, 6, 1, O); R(cx - w - 2, y, 4, 1, c); R(cx + w - 2, y, 6, 1, O); R(cx + w - 1, y, 4, 1, c);
   }
@@ -1603,22 +1619,23 @@ function drawWheel(t){
     R(x + 1, y + 5, 7, 3, c); R(x + 1, y + 7, 7, 1, d); R(x + 4, y + 5, 1, 1, "#ffe28a");
   }
   // 周圍的小星光
-  [[74, 58, 0], [165, 66, 2], [160, 46, 1], [77, 84, 3], [70, 71, 1]].forEach(([x, y, k]) => {
+  [[88, 52, 0], [181, 62, 2], [175, 42, 1], [90, 82, 3], [84, 67, 1]].forEach(([x, y, k]) => {
     if ((blink + k) % 4 === 0){ R(x, y - 2, 1, 5, "#fff6c9"); R(x - 2, y, 5, 1, "#fff6c9"); R(x, y, 1, 1, "#ffffff"); }
     else if ((blink + k) % 4 === 1) R(x, y, 1, 1, "#fff6c9");
   });
   // 把前方的建築蓋回來
-  ctx.drawImage(fg, 60, 34, 120, 130, 60, 34, 120, 130);
-  // 售票亭（在兩棟建築中間的空地）
-  R(109, 152, 18, 2, "#7fa856"); R(110, 133, 16, 20, O); R(111, 140, 14, 12, "#fff1d6"); R(122, 140, 3, 12, "#e5cda4");
-  R(113, 142, 9, 5, O); R(114, 143, 7, 3, "#5a4636"); R(116, 143, 3, 2, "#f1c27d"); R(116, 142, 3, 1, "#c9452f"); R(112, 147, 11, 1, "#c98f55");
-  R(111, 149, 14, 3, "#c9452f"); for (let x = 112; x < 125; x += 3) R(x, 150, 1, 1, "#ffd166");
-  R(108, 133, 20, 7, O); for (let i = 0; i < 6; i++) R(109 + i * 3, 134, 3, i % 2 ? 4 : 5, i % 2 ? "#fffaf0" : "#d9483b");
-  // 售票亭上的雙排招牌＋一圈會閃的燈泡
-  R(102, 114, 33, 21, O); R(103, 115, 31, 19, "#c9452f"); R(103, 115, 31, 1, "#ef8a72"); R(103, 133, 31, 1, "#8f2a20");
-  for (let i = 0; i < 9; i++){ const c = (i + blink) % 2 ? "#ffd166" : "#fff7ea"; R(103 + i * 4 - (i > 7 ? 1 : 0), 114, 1, 1, c); R(103 + i * 4 - (i > 7 ? 1 : 0), 134, 1, 1, c); }
-  // 入口小閘門
-  R(126, 139, 2, 14, O); R(137, 139, 2, 14, O); R(126, 138, 2, 1, "#ffd166"); R(137, 138, 2, 1, "#ffd166");
+  ctx.drawImage(fg, 50, 34, 150, 130, 50, 34, 150, 130);
+  // 售票亭和入口（在兩棟建築中間的空地）
+  R(104, 138, 3, 16, O); R(105, 138, 1, 15, "#d9a24a"); R(160, 138, 3, 16, O); R(161, 138, 1, 15, "#d9a24a");
+  R(110, 139, 20, 15, O); R(111, 140, 18, 13, "#fff1d6"); R(126, 140, 3, 13, "#e5cda4");
+  R(113, 144, 12, 5, O); R(114, 145, 10, 3, "#5a4636"); R(117, 145, 3, 3, "#f1c27d"); R(117, 144, 3, 1, "#c9452f"); R(112, 149, 14, 1, "#c98f55");
+  R(111, 150, 18, 3, "#c9452f"); for (let x = 112; x < 129; x += 3) R(x, 151, 1, 1, "#ffd166");
+  R(108, 139, 24, 4, O); for (let i = 0; i < 7; i++) R(109 + i * 3, 139, i > 6 ? 1 : 3, 3, i % 2 ? "#fffaf0" : "#d9483b"); R(130, 139, 1, 3, "#d9483b");
+  R(139, 139, 2, 15, O); R(152, 139, 2, 15, O); R(139, 139, 2, 1, "#ffd166"); R(152, 139, 2, 1, "#ffd166");   // 入口小閘門
+  // 橫式大看板＋邊框燈泡輪流閃
+  R(102, 124, 66, 17, "#2e180d"); R(100, 122, 66, 17, O); R(101, 123, 64, 15, "#ffd166"); R(103, 125, 60, 11, "#c0392b"); R(103, 135, 60, 1, "#8f2a20");
+  for (let i = 0; i < 16; i++) [123, 137].forEach((y, k) => R(102 + i * 4 + (i > 14 ? 1 : 0), y, 2, 1, (i + blink + k) % 2 ? "#ffffff" : "#e0604a"));
+  for (let i = 0; i < 3; i++) [101, 164].forEach((x, k) => R(x, 126 + i * 4, 1, 2, (i + blink + k) % 2 ? "#ffffff" : "#e0604a"));
 }
 function frame(t){
   if (!running) return;
@@ -1674,11 +1691,11 @@ function moveTip(s){
    要改連結或文字，改下面 SPOTS 就好；範圍是畫布上的座標（寬 384 × 高 216） */
 const SPOTS = [
   // 摩天輪在建築後面：只有點到「看得見的摩天輪」、售票亭或它的字卡才算
-  { name: "🎡 遊戲摩天輪", x0: 72, x1: 164, y0: 20, y1: 154, nav: "./wheel/", hit: p =>
-      (p.y > 112 && p.x > 107 && p.x < 140) ||
+  { name: "🎡 遊戲摩天輪", x0: 86, x1: 180, y0: 30, y1: 155, nav: "./wheel/", hit: p =>
+      (p.y > 121 && p.x > 99 && p.x < 168) ||
       (Math.hypot(p.x - WHEEL.x, p.y - WHEEL.y) < WHEEL.r + 7 && fgX.getImageData(p.x | 0, p.y | 0, 1, 1).data[3] === 0) },
-  { name: "🏢 永齡辦公室", desc: "有事情想問，<br>歡迎來找我們聊聊 🌿", x0: 8,   x1: 112, y0: 84, y1: 152, tipX: 60,  tipY: 92 },
-  { name: "🏫 合作國小",   desc: "放學後，老師和孩子<br>一起努力的地方 🌱", x0: 124, x1: 266, y0: 62, y1: 152, tipX: 196, tipY: 76 },
+  { name: "🏢 永齡辦公室", desc: "有事情想問，<br>歡迎來找我們聊聊 🌿", x0: 8,   x1: 112, y0: 78, y1: 152, tipX: 60,  tipY: 92 },
+  { name: "🏫 合作國小",   desc: "放學後，老師和孩子<br>一起努力的地方 🌱", x0: 157, x1: 265, y0: 70, y1: 156, tipX: 211, tipY: 76 },
   { name: "🛫 飛行訓練站", desc: "課輔老師培訓資料<br>籌備中，敬請期待 ✈", x0: 266, x1: 348, y0: 82, y1: 156, tipX: 262, tipY: 96 },
   // 點了直接進新頁面（nav）
   { name: "🧰 教具小屋",   x0: 26,  x1: 128, y0: 168, y1: H, nav: "./gear/" },
