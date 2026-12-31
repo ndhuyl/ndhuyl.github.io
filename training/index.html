@@ -232,7 +232,7 @@ dialog::backdrop{background:rgba(58,42,34,.55)}dialog h2{font-size:22px;color:va
 </div></section>
 </div>
 
-<p class="ver" style="text-align:center;font-size:13px;margin:10px 0 18px;opacity:.75">東華航空啟航站 v0.95・12/31 更新</p>
+<p class="ver" style="text-align:center;font-size:13px;margin:10px 0 18px;opacity:.75">東華航空啟航站 v0.95.1・12/31 更新</p>
 <dialog id="remind" aria-labelledby="rT"><div class="bp1"><b id="rT"></b><svg width="64" height="44" viewBox="0 0 64 44" aria-hidden="true"><path d="M2 22 62 2 44 42 28 30Z" fill="#fff"/><path d="M62 2 28 30 26 42 34 34" fill="#F4C9A0"/></svg></div><div class="bp2"><div class="d" id="rD"></div><div class="n" id="rN"></div><div id="rP"></div><p class="m">現場掃 QR Code 就能簽到，期待和你一起出發。</p><button type="button" class="btn go" id="rOk">✓ 我知道了</button></div></dialog>
 
 <style>
@@ -537,7 +537,7 @@ $('#sDel').onclick=()=>{const c=ed;$('#sesDlg').close();undoable(`已刪除「${
 $('#cpForm').onsubmit=e=>{e.preventDefault();const l=S.C.filter(c=>c.p===S.prog);if(!l.length)return;const d0=l.map(c=>c.date).sort()[0],k=days(d0,$('#cp-date').value),id='p'+Date.now();
   S.P.unshift({id,name:$('#cp-name').value.trim(),due:add($('#cp-date').value,-4),team:{},sub:{}});l.forEach((c,i)=>S.C.push({...c,id:id+'c'+i,p:id,date:add(c.date,k),need:[...c.need],name:c.name.replace(/^\d{4} /,'')}));S.prog=id;S.cur=null;openG=null;$('#cpDlg').close();toast('新梯次建立好了，請檢查日期和講師');staff()};
 
-$('#logout').onclick=e=>{const b=e.target;if(!b.dataset.y){b.dataset.y=1;b.textContent='確定登出？';setTimeout(()=>{delete b.dataset.y;b.textContent='登出'},3000);return}try{localStorage.removeItem('yl-cloud-session');sessionStorage.removeItem('yl-cloud-session')}catch{}location.href='../'};
+$('#logout').onclick=e=>{const b=e.target;if(!b.dataset.y){b.dataset.y=1;b.textContent='確定登出？';setTimeout(()=>{delete b.dataset.y;b.textContent='登出'},3000);return}try{localStorage.removeItem('yl_board')}catch(e){}try{localStorage.removeItem('yl-cloud-session');sessionStorage.removeItem('yl-cloud-session')}catch{}location.href='../'};
 $('#who').innerHTML=WHO.map((w,i)=>`<option value="${i}">${w.n}</option>`).join('');
 $('#who').onchange=e=>{S.who=+e.target.value;S.view=null;staff()};
 $('#big2').onclick=e=>{const b=e.target.closest('button');if(b){S.tab=b.dataset.t;staff()}};
