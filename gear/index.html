@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f3dcb8">
+<title>教具小屋｜東華航空啟航站</title>
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/assets/icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="啟航站">
+<style>
+:root{
+  /* 和首頁同一套故事風：奶油米紙底、可可棕線條；這一區的主色是溫和的水藍 */
+  color-scheme:light;
+  --bg:#f6f1e4; --panel:#fffaf0; --panel2:#e3eff0; --field:#ffffff; --top:#f3dcb8; --ink:#3f2d24; --muted:#74604f;
+  --line:#6b4a3a; --edge:#b9a48f; --accent:#ffd792; --link:#a8481f; --danger:#c0392b;
+  --blue:#3f7f9b; --green:#4e7a5c; --purple:#8a6ab0; --orange:#e8833a;
+}
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+html,body{margin:0}
+body{
+  background:var(--bg); color:var(--ink); font-size:16px; line-height:1.55;
+  font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
+  background-image:
+    radial-gradient(ellipse 60% 320px at 0% 20%,rgba(156,201,220,.38),transparent 70%),
+    radial-gradient(ellipse 55% 340px at 100% 60%,rgba(143,179,154,.3),transparent 70%),
+    radial-gradient(ellipse 60% 260px at 50% 100%,rgba(244,201,160,.28),transparent 70%);
+  background-attachment:fixed; min-height:100vh;
+  padding-bottom:env(safe-area-inset-bottom);
+}
+a{color:inherit}
+.top{
+  position:sticky; top:0; z-index:20; background:var(--top); border-bottom:4px solid var(--line);
+  padding:8px 12px calc(0px);
+}
+.top-row{display:flex; align-items:center; gap:10px; max-width:600px; margin:0 auto}
+.back{font-weight:800; text-decoration:none; background:var(--panel2); border:3px solid var(--line); padding:4px 10px; white-space:nowrap}
+.title{font-weight:800; font-size:16px; flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.me{display:flex; align-items:center; gap:6px; max-width:600px; margin:8px auto 0; font-size:14px}
+.me b{flex:1; min-width:0; font-size:17px; padding:7px 12px; background:var(--panel); color:var(--ink); border:2px solid var(--edge); border-radius:8px; overflow-wrap:anywhere}
+.me-msg{max-width:600px; margin:6px auto 0; font-size:13px; font-weight:700; background:#fbe4e0; color:#8f2a20; border:2px solid #d98a7e; padding:6px 10px}
+.me-msg:empty{display:none}
+.notice a{color:var(--link); font-weight:800}
+.tabs{
+  display:flex; gap:6px; overflow-x:auto; max-width:600px; margin:8px auto 0; padding-bottom:8px;
+  scrollbar-width:none;
+}
+.tabs::-webkit-scrollbar{display:none}
+.tab{
+  flex:none; font:inherit; font-weight:800; font-size:14px; padding:6px 12px; cursor:pointer;
+  background:var(--panel2); color:var(--ink); border:3px solid var(--line);
+}
+.tab[aria-selected="true"]{background:var(--accent); color:var(--ink)}
+.wrap{max-width:600px; margin:0 auto; padding:12px}
+.banner{background:#fdf0d2; border:3px solid var(--line); padding:8px 12px; font-size:13px; margin-bottom:12px}
+.banner.q{background:#e0eef6}
+.card{
+  background:var(--panel); border:4px solid var(--line); padding:14px; margin-bottom:12px;
+  box-shadow:inset 0 0 0 3px #fffdf8, inset 0 0 0 5px #b9d9dd, 0 5px 0 rgba(107,74,58,.28); border-radius:12px;
+}
+h2{font-size:18px; margin:0 0 10px}
+h3{font-size:16px; margin:14px 0 8px; color:#8a4f1d}
+.muted{color:var(--muted); font-size:13px}
+.field{display:block; margin-bottom:12px}
+.field > span{display:block; font-weight:700; font-size:14px; margin-bottom:4px}
+.field > span em{color:var(--danger); font-style:normal}
+input,select,textarea{
+  width:100%; font:inherit; font-size:16px; padding:10px 12px; color:var(--ink);
+  background:var(--field); border:2px solid var(--edge); border-radius:8px;
+}
+textarea{min-height:76px; resize:vertical}
+select:disabled{opacity:.75; background:#f1ece2; cursor:not-allowed}
+input:focus,select:focus,textarea:focus{outline:3px solid #7fb6c9; outline-offset:0}
+.grid2{display:grid; grid-template-columns:1fr 1fr; gap:10px}
+.btn{
+  display:flex; align-items:center; justify-content:center; gap:8px; width:100%;
+  font:inherit; font-weight:900; font-size:17px; padding:14px; cursor:pointer; text-decoration:none;
+  color:var(--ink); background:var(--accent); border:3px solid var(--line); box-shadow:0 5px 0 var(--line);
+  margin-bottom:5px;
+}
+.btn:active{transform:translateY(5px); box-shadow:none}
+.btn:disabled{opacity:.5; cursor:not-allowed}
+.btn.big{font-size:22px; padding:22px 10px; flex-direction:column; gap:2px}
+.btn.big small{font-size:13px; font-weight:700}
+.btn.blue{background:var(--blue);color:#fff} .btn.green{background:var(--green);color:#fff} .btn.purple{background:var(--purple);color:#fff}
+.btn.ghost{background:var(--panel2); color:var(--ink)}
+.btn.sm{font-size:14px; padding:8px; box-shadow:0 3px 0 var(--line)}
+.info{display:flex; flex-wrap:wrap; gap:6px; margin-top:8px}
+.chip{display:inline-block; font-size:13px; font-weight:700; background:var(--panel2); border:2px solid var(--line); padding:1px 8px}
+.chip.hour{background:#dcecf4} .chip.period{background:#ece2f3}
+.notice{border:3px solid var(--line); padding:10px 12px; margin:10px 0; font-size:14px; background:#e5f2e6; color:#2c5138; border:2px solid #9cc3a4; border-radius:8px}
+.notice.warn{background:#fdf0d2;color:#70490a;border-color:#e3bd72} .notice.bad{background:#fbe4e0;color:#8f2a20;border-color:#d98a7e}
+.notice:empty{display:none}
+.check{
+  display:flex; gap:12px; align-items:flex-start; padding:12px; margin-bottom:8px; cursor:pointer;
+  background:var(--panel2); border:3px solid var(--line);
+}
+.check input{width:24px; height:24px; flex:none; margin:0; accent-color:var(--green)}
+.check:has(input:checked){background:#dcefdf}
+.seg{display:grid; grid-auto-flow:column; grid-auto-columns:1fr; gap:6px; margin-bottom:12px}
+.seg label{cursor:pointer}
+.seg input{position:absolute; opacity:0; pointer-events:none}
+.seg span{
+  display:block; text-align:center; font-weight:800; padding:10px 4px; font-size:15px;
+  background:var(--panel2); border:3px solid var(--line);
+}
+.seg span small{display:block; font-weight:600; font-size:12px; color:var(--muted)}
+.seg input:checked + span{background:var(--accent); color:var(--ink)}
+.seg input:checked + span small{color:#3a3a3a}
+.seg input:focus-visible + span{outline:3px dashed var(--blue)}
+.status-line{font-size:14px; padding:8px 10px; background:#eef5f5; border:2px solid #b9d3d6; border-radius:8px; margin:10px 0}
+.loan{background:#eef5f5; border:2px solid #b9d3d6; border-radius:8px; padding:10px 12px; margin:8px 0; font-size:15px}
+.loan b{color:#8a4f1d}
+.big-num{font-family:ui-monospace,monospace; font-size:28px; font-weight:900; color:var(--danger)}
+.result{text-align:center; padding:24px 14px}
+.result .icon{font-size:56px; line-height:1}
+.result h2{font-size:22px; margin:10px 0}
+.result ul{list-style:none; padding:0; margin:12px 0 18px; text-align:left}
+.result li{padding:6px 10px; border-bottom:2px dashed #d9c9b2; font-size:15px}
+.journal-bar{
+  position:sticky; bottom:0; margin:0 -12px -12px; padding:12px; background:var(--top); border-top:4px solid var(--line);
+}
+[hidden]{display:none !important}
+.spin{display:inline-block; animation:sp 1s steps(8) infinite} @keyframes sp{to{transform:rotate(360deg)}}
+
+
+/* 麵包屑導覽：告訴你現在在哪一層 */
+.bc{display:flex;flex-wrap:wrap;align-items:center;gap:0 6px;font-size:14px;line-height:1.4;color:var(--muted);max-width:600px;margin:0 auto}
+.bc a{color:inherit;display:inline-flex;align-items:center;min-height:36px;padding:0 2px;text-underline-offset:3px}
+.bc b{font-weight:800}
+
+/* 小問號說明 */
+.q{flex:none;width:44px;height:44px;margin:-11px -8px;padding:0;border:0;background:none;box-shadow:none;display:inline-grid;place-items:center;cursor:pointer;vertical-align:middle;min-height:0}
+.q::before{content:"?";width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font:800 14px/1 system-ui,sans-serif;background:#fff7ea;color:#3a2a22;border:2px solid #0b0f1a}
+#qTip{position:fixed;z-index:60;max-width:min(290px,calc(100vw - 24px));background:#fff7ea;color:#3a2a22;border:2px solid #0b0f1a;border-radius:12px;padding:10px 14px;font-size:14px;font-weight:600;line-height:1.6;box-shadow:0 4px 0 rgba(0,0,0,.2)}
+
+/* 觸控目標：至少 44px */
+.back,.tab,.btn.sm{min-height:44px}.back{display:inline-flex;align-items:center}
+.tab{padding:6px 14px}
+.btn,.tab{transition:transform .12s ease-out,background .2s ease}
+/* 費茲定律：手機上簽到、簽退固定在下方，大拇指直接按得到 */
+@media (max-width:640px){
+  #v-clock:not(:has(#outForm:not([hidden]))) .punch{position:fixed;left:0;right:0;bottom:0;z-index:15;background:var(--top);border-top:4px solid var(--line);padding:12px 12px calc(12px + env(safe-area-inset-bottom))}
+  #v-clock:not([hidden]){padding-bottom:140px}
+}
+/* 【全站按鈕規則】
+   1. 要「送出／執行」的主要按鈕：不撐滿整排，縮小置中、圓角、有亮邊和立體陰影，前面加圖示
+   2. 「已選取」的顏色，不能和主要按鈕同色（這頁：黃＝已選取、綠＝送出、藍＝前往別的地方）
+   3. 次要按鈕（取消、查詢）：同樣縮小，但用底色淡的樣式，不搶主要按鈕 */
+.btn.green,.btn.blue{text-shadow:0 1px 2px rgba(40,30,20,.35)}
+.btn.cta{width:fit-content;min-width:210px;max-width:100%;margin:22px auto 8px;padding:12px 30px;font-size:19px;border-radius:14px;border-color:#fff;outline:2px solid #3b5e46;box-shadow:0 6px 0 1px #3b5e46}
+.btn.cta:active{box-shadow:none}
+.btn.cta.blue{border-color:#fff;outline-color:#2c5f76;box-shadow:0 6px 0 1px #2c5f76}.btn.cta.blue:active{box-shadow:none}
+.btn.ghost.sm{width:fit-content;min-width:150px;max-width:100%;margin:10px auto 8px;padding:8px 22px;border-radius:12px;background:var(--panel);border-color:var(--line)}
+.btn.big{border-radius:14px}.btn.big.blue{border-color:#fff;outline:2px solid #2c5f76;box-shadow:0 6px 0 1px #2c5f76}.btn.big.green{border-color:#fff;outline:2px solid #3b5e46;box-shadow:0 6px 0 1px #3b5e46}.btn.big:active{box-shadow:none}
+/* 日期欄：只顯示月／日（實際存的仍是含年份的完整日期） */
+.dmd{position:relative;display:block}
+.dmd input[type=date]{color:transparent;caret-color:transparent}
+.dmd input[type=date]::-webkit-datetime-edit{opacity:0}
+.dmd input[type=date]::-webkit-date-and-time-value{opacity:0}
+.dmd>span{position:absolute;left:14px;top:50%;transform:translateY(-50%);pointer-events:none;font-weight:700;white-space:nowrap}
+/* 進度條 */
+.prog{margin:0 0 14px;font-size:14px;font-weight:800}
+.prog i{display:block;height:14px;margin-top:4px;border-radius:99px;overflow:hidden;background:#fff;border:2px solid var(--line)}
+.prog u{display:block;height:100%;width:0;background:var(--green);transition:width .4s cubic-bezier(.2,.8,.2,1)}
+/* 接近法則：同一件事的欄位收在同一塊 */
+.part{background:#f3f8f6;border:2px solid #c3dadb;border-radius:12px;padding:12px 12px 2px;margin:0 0 14px}
+.part h3{margin-top:0}
+.saved{display:flex;flex-wrap:wrap;align-items:center;gap:0 10px;font-size:13px;color:#3c6a49;margin:0 0 10px}
+.saved button{font:inherit;font-weight:800;background:none;border:0;color:var(--link);text-decoration:underline;min-height:44px;padding:0 4px;cursor:pointer}
+/* 快顯訊息 */
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));z-index:50;display:flex;align-items:center;gap:12px;width:max-content;max-width:calc(100vw - 24px);background:#fff7ea;color:#3a2a22;border:3px solid var(--line);padding:8px 16px;font-size:15px;font-weight:700;opacity:0;visibility:hidden;transform:translate(-50%,20px);transition:opacity .2s ease,transform .35s cubic-bezier(.2,.9,.3,1.2)}
+.toast.on{opacity:1;visibility:visible;transform:translate(-50%,0)}
+.toast button{font:inherit;font-weight:900;background:var(--accent);border:3px solid var(--line);min-height:44px;padding:4px 14px;color:#1a1a1a;white-space:nowrap;cursor:pointer}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important}}
+
+/* ===== 登入門禁畫面 ===== */
+html.locked body > *:not(#gate){ display:none !important }
+#gate{ display:none; min-height:100vh; padding:24px 16px; align-items:center; justify-content:center }
+html.locked #gate{ display:flex }
+.gate-card{ max-width:420px; width:100%; text-align:center; background:var(--panel); border:4px solid var(--line); padding:28px 22px }
+.gate-card .ico{ font-size:52px; line-height:1 }
+.gate-card h1{ font-size:21px; margin:10px 0 6px; color:#8a4f1d }
+.gate-card p{ font-size:15px; line-height:1.8; margin:8px 0 }
+.gate-card .btn{ margin:16px 0 10px }
+.gate-card small{ display:block; color:var(--muted); font-size:13px; line-height:1.7 }
+.gate-card .gate-retry{ margin-top:10px; font:inherit; font-size:14px; font-weight:700; background:none; border:0; color:var(--link); text-decoration:underline; cursor:pointer }
+.me-lock{ font-size:12px; color:var(--muted); white-space:nowrap }
+
+/* 登入框：直接嵌入課輔紀錄系統（督導的系統）的登入頁 */
+#gate{ padding:12px }
+.gate-wrap{ width:100%; max-width:560px; display:flex; flex-direction:column; gap:10px }
+.gate-head{ display:flex; align-items:center; gap:12px; background:var(--panel); border:4px solid var(--line); padding:12px 14px }
+.gate-head .ico{ font-size:36px; line-height:1 }
+.gate-head h1{ font-size:19px; margin:0 0 2px; color:#8a4f1d }
+.gate-head p{ margin:0; font-size:14px }
+.gate-frame{ border:4px solid var(--line); background:#0f1115; height:min(600px, calc(100vh - 170px)); min-height:420px }
+.gate-frame iframe{ display:block; width:100%; height:100%; border:0 }
+.gate-help{ text-align:center; color:var(--muted); font-size:13px; line-height:1.8 }
+.gate-help a{ color:var(--link); font-weight:700 }
+.gate-help .gate-retry{ margin:0; font-size:13px }
+.back,.tab,.chip,.check,.seg span,.banner{border-width:2px;border-radius:10px}
+.top{border-bottom-width:3px}.title{color:#8a4f1d;font-size:18px}
+.back,.tab{background:var(--panel);box-shadow:0 2px 0 var(--line)}
+@media (prefers-reduced-motion:no-preference){.btn:focus-visible,.tab:focus-visible{outline:3px solid #7fb6c9}}
+/* 櫃子：A～I 一櫃一格，點了就選 */
+.cabs{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:6px}
+@media(min-width:640px){.cabs{grid-template-columns:repeat(9,1fr)}}
+.cabs button{font:inherit;font-weight:900;font-size:22px;color:#fff7ea;min-height:74px;padding:6px 0 4px;cursor:pointer;border:3px solid var(--line);border-radius:10px;background:linear-gradient(#b98552 0 48%,#6b4a3a 48% 52%,#b98552 52%);box-shadow:0 4px 0 var(--line);text-shadow:0 1px 3px #3b2418;transition:transform .12s ease-out}
+.cabs button:active{transform:translateY(3px);box-shadow:none}
+.cabs button[aria-pressed="true"]{background:linear-gradient(#ffd792 0 48%,#6b4a3a 48% 52%,#ffd792 52%);color:var(--ink);text-shadow:none;outline:3px solid #fff;outline-offset:-6px}
+</style>
+<script>
+/* =====================================================================
+   【登入門禁】先在「課輔紀錄系統」登入，才進得了東華航空啟航站
+   - 兩個系統都在 ndhuyl.github.io 底下，課輔紀錄系統登入後會在瀏覽器記一筆「登入記號」
+     （yl-cloud-session）。這裡只「讀」這個記號，不改它；送出打卡時附給打卡後台，
+     讓後台向課輔紀錄系統確認「是不是本人」，後台不會存下來。
+   - 沒有登入記號 → 只顯示「請先登入」畫面。
+   - 課輔紀錄系統本身完全不用改。
+   ※ 這是入口門禁，用來擋一般誤入；真正的身分確認在打卡後台做。
+   ===================================================================== */
+const KEFU_URL = "https://ndhuyl.github.io/kefu/";
+const KEFU_SESSION_KEY = "yl-cloud-session";
+function kefuSession(){
+  for (const st of ["sessionStorage", "localStorage"]){
+    try {
+      const s = JSON.parse(window[st].getItem(KEFU_SESSION_KEY) || "null");
+      // 有登入記號（token）就算登入；名字有時要等課輔紀錄系統同步後才會寫進來，所以名字可以先是空的
+      if (s && s.token) return { name: String((s.me && s.me.name) || "").trim(), role: (s.me && s.me.role) || "", email: s.email || "" };
+    } catch (e) {}
+  }
+  return null;
+}
+/* 登入憑證：只在送出的當下讀取，不另外存、也不放進「等待補送」的資料裡 */
+function kefuToken(){
+  for (const st of ["sessionStorage", "localStorage"]){
+    try { const s = JSON.parse(window[st].getItem(KEFU_SESSION_KEY) || "null"); if (s && s.token) return s.token; } catch (e) {}
+  }
+  return "";
+}
+window.KEFU_USER = kefuSession();
+if (!window.KEFU_USER) document.documentElement.classList.add("locked");
+</script>
+</head>
+<body>
+<!-- ===== 登入門禁：沒有在課輔紀錄系統登入時，只看得到這一塊 ===== -->
+<div id="gate">
+  <div class="gate-wrap">
+    <div class="gate-head">
+      <div class="ico">🔐</div>
+      <div><h1>請先登入</h1><p>用永齡課輔系統用永齡課輔系統登入後，會自動進入教具小屋</p></div>
+    </div>
+    <div class="gate-frame" id="gateFrame"></div>
+    <small class="gate-help">登入框沒有出現？<a href="https://ndhuyl.github.io/kefu/" target="_blank" rel="noopener">點這裡另開登入頁</a>，登入後回到這裡按
+      <button class="gate-retry" type="button" onclick="location.reload()">我已經登入了</button></small>
+  </div>
+</div>
+
+
+<header class="top">
+  <nav class="bc" aria-label="你在這裡"><a href="../">首頁</a><span aria-hidden="true">›</span><b aria-current="page">教具小屋</b></nav>
+  <div class="top-row">
+    <a class="back" href="../">← 回首頁</a>
+    <div class="title">🧰 教具小屋</div>
+  </div>
+  <div class="me">👤 我是 <b id="me">讀取中…</b><span class="me-lock">🔒 登入身分</span></div>
+  <div class="me-msg" id="meMsg" role="status"></div>
+</header>
+
+<main class="wrap">
+  <div class="banner" id="demoBanner" hidden>🧪 目前是<b>示範模式</b>：資料只存在這支手機，不會送到試算表。部署 Code.gs 後，把網址填進程式最上方的 <code>API_URL</code> 就會正式啟用。</div>
+  <div class="banner q" id="queueBanner" hidden></div>
+
+  <!-- ========== 教具借還 ========== -->
+  <section id="v-gear" class="view">
+    <div class="card">
+      <h2>借教具・還教具<button type="button" class="q" aria-label="說明" data-tip="格位編號貼在櫃子的格子上，例如 A 櫃第 4 格就選 A、填 4。"></button></h2>
+      <h3>① 點選櫃子</h3>
+      <div class="cabs" id="cabs" role="group" aria-label="櫃位"></div>
+      <select id="t-slot" hidden></select>
+      <h3>② 輸入格位編號</h3>
+      <div>
+        <label class="field"><input id="t-no" aria-label="格位編號" inputmode="numeric" placeholder="例如 4"></label>
+      </div>
+      <button class="btn ghost sm" type="button" id="t-check">🔍 查詢這一格</button>
+      <div id="t-status"></div>
+    </div>
+
+    <form class="card" id="borrowForm" hidden novalidate>
+      <h2>借出 <span id="b-box" class="chip"></span></h2>
+      <div class="seg" id="catSeg"></div>
+      <label class="field"><span>物品名稱 <em>*</em></span><input id="b-item" placeholder="例如：分數磁鐵組"></label>
+      <div class="loan">應還日：<b id="b-due">—</b><br><span class="muted">逾期每日 5 元</span></div>
+      <div class="notice bad" id="bMsg"></div>
+      <button class="btn green cta" type="submit">✓ 確認借出</button>
+    </form>
+
+    <form class="card" id="returnForm" hidden novalidate>
+      <h2>歸還 <span id="r-box" class="chip"></span></h2>
+      <div class="loan" id="r-loan"></div>
+      <div class="notice" id="r-fee"></div>
+      <label class="field"><span>物品狀況</span>
+        <select id="r-cond"><option>完整無缺</option><option>有缺件</option><option>有損壞</option></select>
+      </label>
+      <label class="field"><span>備註</span><input id="r-note" placeholder="缺件或損壞請說明"></label>
+      <div class="notice bad" id="rMsg"></div>
+      <button class="btn green cta" type="submit">✓ 確認歸還</button>
+    </form>
+  </section>
+
+  <!-- ========== 完成頁 ========== -->
+  <section id="v-done" class="view" hidden>
+    <div class="card result">
+      <div class="icon" id="d-icon">✅</div>
+      <h2 id="d-title">完成</h2>
+      <div class="notice warn" id="d-note"></div>
+      <ul id="d-list"></ul>
+    </div>
+    <div class="journal-bar">
+      <button class="btn green cta" type="button" id="again">🧰 再借還一格</button>
+      <a class="btn ghost sm" href="../">回首頁</a>
+    </div>
+  </section>
+</main>
+<p class="ver" style="text-align:center;font-size:13px;margin:10px 0 18px;opacity:.75">東華航空啟航站 v0.9・12/31 更新</p>
+<div class="toast" id="toast" role="status"></div>
+
+
+<script>
+/* =====================================================================
+   ① 部署 Code.gs 後，把「網路應用程式網址」貼在下面引號中。
+      留空白 = 示範模式（資料只存在本機，方便先試用）。
+   ===================================================================== */
+const API_URL = "https://script.google.com/macros/s/AKfycbxIIU1cH0OUwsGMM_eMHXeDFBPo0kg37p0FE-F88OHuqN7RkGhjUIt8-6Muw36J-1s0/exec";  // 公用帳號（superndhuyl）的 Apps Script，2026-11-30 搬家
+
+/* =====================================================================
+   【全系統共用資料結構 SCHEMA】（與 ../index.html 同一份，修改時一起更新）
+   ※ 這支程式放在公開的 GitHub，只放公開的行政規則、班級與專員名字。
+     老師名單不寫在這裡，網頁也不會下載；送出時由後台核對試算表「人員名單」。
+     不收身分證字號、帳號、學生姓名等個資；學生資料只放在課輔紀錄系統。
+   ===================================================================== */
+const SCHEMA = {
+  loans: {
+    slots: ["A","B","C","D","E","F","G","H","I"],
+    types: { "教具": [2, "兩個月"], "桌遊": [1, "一個月"], "教師手冊": ["term", "一學期"] },
+    overdueFeePerDay: 5
+  },
+};
+
+/* ===================== 小工具 ===================== */
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const pad = n => String(n).padStart(2, "0");
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;" }[c]));
+const ymd = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const today = () => ymd(new Date());
+const nowHM = () => { const d = new Date(); return `${pad(d.getHours())}:${pad(d.getMinutes())}`; };
+const toUTC = s => { const [y, m, d] = s.split("-").map(Number); return Date.UTC(y, m - 1, d); };
+const addDays = (s, n) => { const d = new Date(toUTC(s) + n * 864e5); return `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}-${pad(d.getUTCDate())}`; };
+const diffDays = (a, b) => Math.round((toUTC(b) - toUTC(a)) / 864e5);  // b − a
+/* 借用期限：months＝借幾個月（同一天到期，沒有那天就取月底）；term＝到這學期結束（上學期 1/31、下學期 7/31） */
+function dueOf(d, rule) {
+  const y = Number(d.slice(0, 4)), m = Number(d.slice(5, 7)), day = Number(d.slice(8, 10));
+  if (rule === 'term') return m >= 8 ? (y + 1) + '-01-31' : m === 1 ? y + '-01-31' : y + '-07-31';
+  const n = m - 1 + rule, yy = y + Math.floor(n / 12), mm = n % 12 + 1;
+  const last = new Date(Date.UTC(yy, mm, 0)).getUTCDate();
+  return yy + '-' + ('0' + mm).slice(-2) + '-' + ('0' + Math.min(day, last)).slice(-2);
+}
+/* 學期：8～1 月為上學期、2～7 月為下學期，用民國學年表示，例如 115-1 */
+function termOf(s){
+  const [y, m] = s.split("-").map(Number);
+  if (m >= 8) return `${y - 1911}-1`;
+  if (m === 1) return `${y - 1912}-1`;
+  return `${y - 1912}-2`;
+}
+/* 給人看的日期：只要月／日 */
+const md = s => { const a = String(s || "").split("-"); return a.length === 3 ? `${+a[1]}/${+a[2]}` : String(s || ""); };
+const uid = () => (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2));
+const store = {
+  get(k, d){ try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } },
+  set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
+};
+/* 快顯訊息：幾秒後自己消失；有 undo 時多一個「復原」按鈕 */
+function toast(msg, undo){
+  const t = $("#toast"); t.textContent = msg;
+  if (undo){ const b = document.createElement("button"); b.type = "button"; b.textContent = "復原"; b.onclick = () => { t.classList.remove("on"); undo(); }; t.append(b); }
+  t.classList.add("on"); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove("on"), undo ? 7000 : 3000);
+}
+class AppError extends Error {}
+
+/* ===================== 與後端溝通 ===================== */
+const DEMO = !API_URL;
+
+/* 暫時性的問題（後端忙碌、有人正在存檔）：不算失敗，先存在手機、幾秒後自動重送 */
+const RETRYABLE = /忙碌|稍後再試|正在存檔|busy|timeout|逾時|Service invoked too many times/i;
+function enqueue(payload){
+  const q = store.get("yl_queue", []);
+  if (!q.some(x => x.id === payload.id)) q.push(payload);      // 同一筆只排一次（後端也會用 ID 擋重複）
+  store.set("yl_queue", q); showQueue(); scheduleFlush();
+}
+const send = p => fetch(API_URL, { method: "POST", body: JSON.stringify({ ...p, token: kefuToken() }) }).then(r => r.json());   // text/plain，避免跨網域預檢
+let needLogin = false;                                           // 登入過期：先存著，重新登入後再補送
+async function post(action, data){
+  const payload = { action, data, id: uid(), me: myName, sentAt: new Date().toISOString() };
+  if (DEMO) return demoPost(payload);
+  let j;
+  try {
+    j = await send(payload);
+  } catch (e) {
+    enqueue(payload);                                            // 沒網路 → 先存起來
+    return { ok: true, queued: true };
+  }
+  if (j.ok) return j;
+  if (j.code === "auth"){ needLogin = true; enqueue(payload); return { ok: true, queued: true, auth: true }; }
+  if (RETRYABLE.test(j.error || "")){ enqueue(payload); return { ok: true, queued: true, busy: true }; }
+  throw new AppError(j.error || "伺服器沒有接受這筆資料");
+}
+async function get(action, params = {}){
+  if (DEMO) return demoGet(action, params);
+  try {
+    const r = await fetch(API_URL + "?" + new URLSearchParams({ action, ...params }));
+    return await r.json();
+  } catch { return null; }
+}
+let flushing = false, flushTimer = null;
+function scheduleFlush(){                                        // 5～12 秒後重送（錯開時間，避免大家同時擠進來）
+  if (flushTimer || DEMO || needLogin) return;
+  flushTimer = setTimeout(() => { flushTimer = null; flushQueue(); }, 5000 + Math.random() * 7000);
+}
+async function flushQueue(){
+  if (DEMO || flushing) return;
+  if (!myName) return;
+  const q = store.get("yl_queue", []); if (!q.length) return;
+  flushing = true; needLogin = false;
+  const left = [], failed = store.get("yl_failed", []); let sent = 0;
+  try {
+    for (const p of q){
+      const owner = p.me || p.data.teacher || p.data.borrower || p.data.returner;
+      if (needLogin || (owner && owner !== myName)){ left.push(p); continue; }   // 別人留下的，等本人登入再送
+      try {
+        const j = await send(p);
+        if (j.ok){ sent++; continue; }
+        if (j.code === "auth"){ needLogin = true; left.push(p); continue; }
+        if (RETRYABLE.test(j.error || "")) left.push(p);             // 還在忙 → 等一下再送
+        else failed.push({ ...p, error: j.error, at: new Date().toISOString() });   // 伺服器拒收（例如重複借出）就不再重送
+      } catch { left.push(p); }                                    // 還是沒網路 → 下次再試
+    }
+    // 送的過程中又有新的排進來，也要留著
+    const now = store.get("yl_queue", []);
+    now.forEach(x => { if (!q.some(y => y.id === x.id)) left.push(x); });
+    store.set("yl_queue", left); store.set("yl_failed", failed.slice(-20));
+  } finally { flushing = false; }
+  showQueue();
+  if (sent) toast(`剛才暫存的 ${sent} 筆已經送出囉`);
+  if (left.some(p => !p.me || p.me === myName)) scheduleFlush();
+}
+function showQueue(){
+  const q = store.get("yl_queue", []).filter(p => !p.me || !myName || p.me === myName);
+  const b = $("#queueBanner");
+  const f = store.get("yl_failed", []).filter(x => !x.seen);
+  b.hidden = !q.length && !f.length;
+  b.innerHTML = (q.length && needLogin ? `🔑 登入已經過期，有 <b>${q.length}</b> 筆先存在這支手機。請<a href="../kefu/">重新登入課輔紀錄系統</a>，再回到這一頁就會自動送出。` : q.length ? `📶 有 <b>${q.length}</b> 筆資料等待送出（網路不穩或系統忙碌），會自動補送，<b>不用再按一次</b>。` : "")
+    + (f.length ? `${q.length ? "<br>" : ""}⚠️ 有 <b>${f.length}</b> 筆沒有送成功：${esc(f[f.length - 1].error || "")}　請聯絡主責專員。<button type="button" id="failOk" class="btn ghost sm" style="display:inline-flex;width:auto;margin:6px 0 0">知道了</button>` : "");
+  const ok = $("#failOk");
+  if (ok) ok.onclick = () => { store.set("yl_failed", store.get("yl_failed", []).map(x => ({ ...x, seen: true }))); showQueue(); };
+}
+
+/* ---- 示範模式：在手機本機模擬後端行為 ---- */
+function demoDB(){ return store.get("yl_demo", { clock: [], gear: [], leave: [], meeting: [] }); }
+function demoPost({ action, data }){
+  const db = demoDB();
+  if (action === "clock") db.clock.push(data);
+  else if (action === "meeting") db.meeting.push(data);
+  else if (action === "leave") db.leave.push(data);
+  else if (action === "gearBorrow"){
+    if (db.gear.find(g => g.box === data.box && g.status === "借出中")) throw new AppError("這一格的物品還沒歸還，不能重複借出喔");
+    db.gear.push({ ...data, status: "借出中" });
+  } else if (action === "gearReturn"){
+    const g = db.gear.find(g => g.box === data.box && g.status === "借出中");
+    if (!g) throw new AppError("這一格目前沒有借出紀錄");
+    g.returnDate = data.returnDate; g.overdueDays = Math.max(0, diffDays(g.due, data.returnDate));
+    g.fee = g.overdueDays * SCHEMA.loans.overdueFeePerDay; g.status = "已歸還";
+    store.set("yl_demo", db);
+    return { ok: true, demo: true, overdueDays: g.overdueDays, fee: g.fee };
+  }
+  store.set("yl_demo", db);
+  return { ok: true, demo: true };
+}
+function demoGet(action, p){
+  const db = demoDB();
+  if (action === "gearStatus") return { ok: true, loan: db.gear.find(g => g.box === p.box && g.status === "借出中") || null };
+  return { ok: true };
+}
+
+/* ===================== 「我是誰」：直接用登入的人 =====================
+   名字來自課輔紀錄系統的登入，不能改、也不能選別人；網頁不下載任何老師名單。
+   名字對不對，送出時由打卡後台和「人員名單」核對。 */
+const meEl = $("#me"), meMsg = $("#meMsg");
+let myName = "";
+function readMe(){
+  const u = kefuSession(); if (u) window.KEFU_USER = u;
+  myName = (u && u.name) || "";
+  meEl.textContent = myName || "讀取中…";
+  meMsg.textContent = !u || myName ? "" : "正在讀取你的姓名。如果停很久，請先到課輔紀錄系統打開一次，再回來這裡。";
+  if (!u || myName) return true;
+  return false;
+}
+["yl_staff", "yl_me"].forEach(k => { try { localStorage.removeItem(k); } catch {} });   // 清掉以前存在這支手機的老師名單
+function requireMe(msgEl){
+  if (myName) return myName;
+  msgEl.textContent = "還在讀取你的姓名，請等一下再按一次 🙏"; return null;
+}
+
+/* ===================== 切換畫面 ===================== */
+function show(v){ $$(".view").forEach(s => s.hidden = s.id !== "v-" + v); window.scrollTo(0, 0); }
+$("#again").addEventListener("click", () => { $("#t-status").innerHTML = ""; $("#borrowForm").hidden = $("#returnForm").hidden = true; $("#t-no").value = ""; show("gear"); });
+
+/* ===================== 完成頁 ===================== */
+function done(title, lines, res, icon = "✅"){
+  $("#d-icon").textContent = icon;
+  $("#d-title").textContent = title;
+  $("#d-list").innerHTML = lines.filter(Boolean).map(([k, v]) => `<li><b>${esc(k)}</b>：${esc(v)}</li>`).join("");
+  const note = $("#d-note");
+  note.textContent = res.busy ? "系統現在有點忙，這筆已先存在手機，幾秒後會自動送出，不用再按一次 🙏"
+                   : res.auth ? "登入已經過期，這筆已先存在手機。請重新登入課輔紀錄系統，再回到這一頁就會自動送出。"
+                   : res.queued ? "目前沒有網路，這筆已先存在手機，連線後會自動送出。"
+                   : res.demo ? "示範模式：這筆只存在這支手機。" : "";
+  show("done");
+}
+
+async function busy(btn, fn, onErr){
+  const old = btn.innerHTML; btn.disabled = true; btn.innerHTML = `<span class="spin">⏳</span> 送出中…`;
+  try { await fn(); }
+  catch (err){                                                   // 沒送成功一定要說清楚，避免老師以為已經打卡
+    const m = "沒有送成功：" + (err && err.message || err) + "（請截圖給主責專員）";
+    if (onErr) onErr(m); else alert(m);
+  }
+  finally { btn.disabled = false; btn.innerHTML = old; }
+}
+
+/* ===================== 借還 ===================== */
+$("#t-slot").innerHTML = SCHEMA.loans.slots.map(s => `<option>${s}</option>`).join("");
+$("#cabs").innerHTML = SCHEMA.loans.slots.map(s => `<button type="button" data-s="${s}" aria-label="${s} 櫃">${s}</button>`).join("");
+function pickCab(s){ $("#t-slot").value = s; $$("#cabs button").forEach(b => b.setAttribute("aria-pressed", b.dataset.s === s)); }
+$("#cabs").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; pickCab(b.dataset.s); if ($("#t-no").value.trim()) checkBox(); else $("#t-no").focus(); });
+pickCab("A");
+$("#catSeg").innerHTML = Object.entries(SCHEMA.loans.types).map(([k, d], i) =>
+  `<label><input type="radio" name="cat" value="${k}" ${i ? "" : "checked"}><span>${k}<small>${d[1]}</small></span></label>`).join("");
+$$('input[name="cat"]').forEach(r => r.addEventListener("change", updateDue));
+function updateDue(){
+  const cat = $('input[name="cat"]:checked').value;
+  const due = dueOf(today(), SCHEMA.loans.types[cat][0]);
+  $("#b-due").textContent = `${md(due)}（${cat === "教師手冊" ? "這學期結束" : SCHEMA.loans.types[cat][1] + "後"}）`;
+}
+const boxId = () => `${$("#t-slot").value}-${$("#t-no").value.trim()}`;
+function parseBox(s){
+  const m = String(s || "").toUpperCase().match(/^([A-I])\s*-?\s*(\d{1,3})$/);
+  return m ? { slot: m[1], no: m[2] } : null;
+}
+let currentLoan = null;
+async function checkBox(){
+  const st = $("#t-status");
+  $("#borrowForm").hidden = $("#returnForm").hidden = true;
+  if (!$("#t-no").value.trim()){ st.innerHTML = `<div class="notice warn">請輸入格位編號</div>`; return; }
+  const box = boxId();
+  st.innerHTML = `<div class="status-line"><span class="spin">⏳</span> 查詢 ${box} …</div>`;
+  const r = await get("gearStatus", { box });
+  if (!r || !r.ok){ st.innerHTML = `<div class="notice bad">暫時查不到這一格的狀態，請確認網路後再試一次。</div>`; return; }
+  currentLoan = r.loan;
+  if (r.loan){
+    st.innerHTML = `<div class="status-line">📦 ${box} 目前<b>借出中</b></div>`;
+    showReturn(box, r.loan);
+  } else {
+    st.innerHTML = `<div class="status-line">✅ ${box} 目前在櫃上，可以借出</div>`;
+    $("#b-box").textContent = box; $("#borrowForm").hidden = false; updateDue();
+  }
+}
+function showReturn(box, loan){
+  $("#r-box").textContent = box;
+  const late = Math.max(0, diffDays(loan.due, today()));
+  const fee = late * SCHEMA.loans.overdueFeePerDay;
+  $("#r-loan").innerHTML = `<b>${esc(loan.item)}</b>（${esc(loan.category)}）<br>借出日：${esc(md(loan.borrowDate))}<br>應還日：${esc(md(loan.due))}`;
+  const f = $("#r-fee");
+  if (late){ f.className = "notice bad"; f.innerHTML = `已逾期 <b>${late}</b> 天 × ${SCHEMA.loans.overdueFeePerDay} 元 ＝ <span class="big-num">${fee}</span> 元`; }
+  else { f.className = "notice"; f.textContent = `沒有逾期，謝謝你準時歸還 😊（還剩 ${diffDays(today(), loan.due)} 天）`; }
+  $("#returnForm").hidden = false;
+}
+$("#t-check").addEventListener("click", checkBox);
+$("#t-no").addEventListener("keydown", e => { if (e.key === "Enter"){ e.preventDefault(); checkBox(); } });
+
+$("#borrowForm").addEventListener("submit", e => {
+  e.preventDefault();
+  const msg = $("#bMsg"); msg.textContent = "";
+  const me = requireMe(msg); if (!me) return;
+  const item = $("#b-item").value.trim(), cat = $('input[name="cat"]:checked').value;
+  if (!item) return msg.textContent = "請填寫物品名稱";
+  const box = boxId(), d = today(), due = dueOf(d, SCHEMA.loans.types[cat][0]);
+  busy(e.submitter, async () => {
+    try {
+      const res = await post("gearBorrow", { box, slot: $("#t-slot").value, no: $("#t-no").value.trim(), category: cat, item, borrower: me, borrowDate: d, due });
+      $("#b-item").value = "";
+      done("借出完成", [["櫃位", box], ["物品", `${item}（${cat}）`], ["借用人", me], ["借出日", md(d)], ["應還日", md(res.due || due)]], res, "🧰");
+    } catch (err){ msg.textContent = err.message; }
+  });
+});
+$("#returnForm").addEventListener("submit", e => {
+  e.preventDefault();
+  const msg = $("#rMsg"); msg.textContent = "";
+  const me = requireMe(msg); if (!me) return;
+  const box = boxId(), d = today(), cond = $("#r-cond").value, note = $("#r-note").value.trim();
+  if (cond !== "完整無缺" && !note) return msg.textContent = "有缺件或損壞時，請在備註寫一下狀況";
+  busy(e.submitter, async () => {
+    try {
+      const res = await post("gearReturn", { box, returnDate: d, returner: me, condition: cond, note });
+      const late = res.overdueDays ?? Math.max(0, diffDays(currentLoan.due, d));
+      const fee = res.fee ?? late * SCHEMA.loans.overdueFeePerDay;
+      $("#r-note").value = ""; $("#r-cond").value = "完整無缺";
+      done("歸還完成", [["櫃位", box], ["物品", currentLoan ? currentLoan.item : ""], ["歸還日", md(d)],
+        ["逾期", late ? `${late} 天 × ${SCHEMA.loans.overdueFeePerDay} 元 ＝ ${fee} 元` : "無"], ["物品狀況", cond]], res, late ? "💰" : "🎉");
+    } catch (err){ msg.textContent = err.message; }
+  });
+});
+
+/* ===================== 開始 ===================== */
+if (!readMe()){ const h = setInterval(() => { if (readMe()){ clearInterval(h); showQueue(); flushQueue(); } }, 1000); }
+{
+  const b = parseBox(new URLSearchParams(location.search).get("box"));      // 掃櫃位 QR Code 進來：直接查那一格
+  if (b){ pickCab(b.slot); $("#t-no").value = b.no; checkBox(); }
+  $("#demoBanner").hidden = !DEMO;
+  showQueue(); flushQueue();
+  window.addEventListener("online", flushQueue);
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) flushQueue(); });
+}
+</script>
+<script>
+/* 小問號說明：手機點一下、電腦停上去都會出現；點別的地方就收起來 */
+(function(){
+  const box = document.createElement("div"); box.id = "qTip"; box.setAttribute("role", "status"); box.hidden = true; document.body.append(box);
+  let on = null;
+  const hide = () => { box.hidden = true; on = null; };
+  const show = b => {
+    on = b; box.textContent = b.dataset.tip; box.hidden = false;
+    const r = b.getBoundingClientRect(), w = box.offsetWidth, h = box.offsetHeight;
+    box.style.left = Math.max(12, Math.min(innerWidth - w - 12, r.left + r.width / 2 - w / 2)) + "px";
+    box.style.top = (r.bottom + h + 8 < innerHeight ? r.bottom - 4 : Math.max(8, r.top - h + 4)) + "px";
+  };
+  const canHover = matchMedia("(hover:hover)").matches;
+  document.addEventListener("click", e => {
+    const b = e.target.closest && e.target.closest(".q");
+    if (!b) return hide();
+    e.preventDefault(); e.stopPropagation();
+    if (on === b && !canHover) hide(); else show(b);
+  }, true);
+  if (canHover) {
+    document.addEventListener("mouseover", e => { const b = e.target.closest && e.target.closest(".q"); if (b) show(b); else if (on) hide(); });
+  }
+  document.addEventListener("keydown", e => { if (e.key === "Escape") hide(); });
+  addEventListener("scroll", hide, { passive: true, capture: true });
+})();
+</script>
+<script>
+/* 登入門禁：沒登入時，在最前面嵌入課輔紀錄系統的登入頁（督導的系統，原封不動）。
+   登入成功後瀏覽器會出現登入記號，這裡一偵測到就自動進入。
+   已經登入的人完全不會載入登入頁，不會增加負擔。 */
+(function(){
+  if (window.KEFU_USER) return;
+  const box = document.getElementById("gateFrame");
+  if (box){
+    const f = document.createElement("iframe");
+    f.src = "/kefu/"; f.title = "永齡課輔系統登入"; f.setAttribute("allow", "clipboard-write");
+    box.appendChild(f);
+  }
+  let done = false;
+  const recheck = () => {
+    if (done || !kefuSession()) return;
+    done = true;
+    if (box) box.innerHTML = "";          // 收起登入框（停止載入課輔紀錄系統的其他資料）
+    location.reload();
+  };
+  window.addEventListener("storage", e => { if (e.key === KEFU_SESSION_KEY) recheck(); });
+  window.addEventListener("focus", recheck);
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) recheck(); });
+  window.addEventListener("pageshow", recheck);
+  setInterval(recheck, 800);               // 備援：每 0.8 秒看一次有沒有登入
+})();
+</script>
+</body>
+</html>
