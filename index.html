@@ -573,7 +573,7 @@ if (!window.KEFU_USER) document.documentElement.classList.add("locked");
 <footer>
   國立東華大學 永齡希望小學東華分校 ｜ 本頁不含任何老師個資；薪資與帳號資料僅於執秘電腦本機離線處理。
 </footer>
-<p class="ver" style="text-align:center;font-size:13px;margin:10px 0 18px;opacity:.75">東華航空啟航站 v0.98・1/2 更新</p>
+<p class="ver" style="text-align:center;font-size:13px;margin:10px 0 18px;opacity:.75">東華航空啟航站 v0.98.1・1/2 更新</p>
 
 <script>
 /* =====================================================================
@@ -1042,6 +1042,7 @@ function buildNight(){
   keep(114, 145, 12, 4); pool(120, 148, 16, .13); [272, 309, 346].forEach(x => { keep(x + 1, 185 + LOW, 21, 14); lit(x + 25, 187 + LOW, 5, 4); pool(x + 12, 196 + LOW, 19, .12); });
   // 招牌都有燈照著
   [[52, 78, 17, 65], [182, 102, 58, 17], [262, 118, 65, 17], [98, 121, 68, 18], [48, 212 + LOW, 58, 18], [175, 212 + LOW, 66, 18], [291, 212 + LOW, 66, 18]].forEach(([x, y, w, h]) => { n.globalAlpha = .62; keep(x, y, w, h); n.globalAlpha = 1; });
+  nightArt.bg = mk2(W, H); { const q = nightArt.bg.getContext("2d"); q.drawImage(land, 0, -SKY); q.drawImage(town, 0, -SKY); }      // 機棚屋頂打開時用
   nightArt.town = town; nightArt.clouds = clouds.map(c => toNight(c.img)); nightArt.land = land;
 }
 /* 摩天輪後面的光暈：畫一次存起來 */
@@ -1385,18 +1386,20 @@ function updateDoors(dt){
     p.open = Math.max(0, Math.min(1, p.open + (want ? 1 : -1) * dt / p.ms));
   }
 }
+/* 晚上門板也要是夜色，門裡的燈光維持暖黃 */
+const dusk = h => { if (!night) return h; const v = parseInt(h.slice(1), 16); return `rgb(${(v >> 16) * .34 + 6 | 0},${(v >> 8 & 255) * .4 + 10 | 0},${(v & 255) * .56 + 34 | 0})`; };
 function drawDoors(){
   const O = "#4a2a1a", P = PLACES;
   { const o = P.office.open, w = Math.round(5 * (1 - o));                         // 玻璃自動門往兩邊滑開
-    if (o > 0){ R(77, 141, 10, 11, "#ffe9b8"); R(77, 149, 10, 3, "#d9b98a"); R(80, 143, 4, 1, "#fffaf0"); R(77, 141, w, 11, "#9fd3f0"); R(87 - w, 141, w, 11, "#9fd3f0"); if (w){ R(76 + w, 141, 1, 11, O); R(87 - w, 141, 1, 11, O); } } }
+    if (o > 0){ R(77, 141, 10, 11, "#ffe9b8"); R(77, 149, 10, 3, "#d9b98a"); R(80, 143, 4, 1, "#fffaf0"); R(77, 141, w, 11, night ? "#ffdd8c" : "#9fd3f0"); R(87 - w, 141, w, 11, night ? "#ffdd8c" : "#9fd3f0"); if (w){ R(76 + w, 141, 1, 11, O); R(87 - w, 141, 1, 11, O); } } }
   { const o = P.school.open, w = Math.max(1, Math.round(6 * (1 - o)));            // 雙扇木門往外開
-    if (o > 0){ R(205, 132, 12, 12, "#ffe3a6"); R(205, 141, 12, 3, "#c99c62"); R(208, 134, 6, 1, "#fff7ea"); R(205, 132, w, 12, "#a06a38"); R(217 - w, 132, w, 12, "#a06a38"); R(205, 132, 1, 12, "#c48e54"); R(217 - w, 132, 1, 12, "#c48e54"); R(204 + w, 132, 1, 12, "#6b4423"); R(217 - w, 132, 1, 12, "#6b4423"); } }
+    if (o > 0){ R(205, 132, 12, 12, "#ffe3a6"); R(205, 141, 12, 3, "#c99c62"); R(208, 134, 6, 1, "#fff7ea"); R(205, 132, w, 12, dusk("#a06a38")); R(217 - w, 132, w, 12, dusk("#a06a38")); R(205, 132, 1, 12, dusk("#c48e54")); R(217 - w, 132, 1, 12, dusk("#c48e54")); R(204 + w, 132, 1, 12, dusk("#6b4423")); R(217 - w, 132, 1, 12, dusk("#6b4423")); } }
   { const o = P.hangar.open, h = Math.round(14 * (1 - o));                        // 鐵捲門往上拉
     if (o > 0){ R(287, 136, 27, 14, "#2d2d3a"); R(287, 147, 27, 3, "#4a4a58"); R(292, 136, 17, 1, "#ffe9b8");
       R(294, 142, 13, 3, "#e9e2d0"); R(296, 139, 2, 3, "#c9452f"); R(305, 141, 3, 2, "#9fd3f0"); R(298, 145, 6, 1, "#c9452f"); R(297, 146, 1, 2, "#1a1a22"); R(304, 146, 1, 2, "#1a1a22");
-      for (let y = 0; y < h; y++) R(287, 136 + y, 27, 1, ["#dfe5ea", "#b4bcc4", "#8a929a"][(y + 15 - h) % 3]); if (h) R(287, 135 + h, 27, 1, "#5a636c"); } }
+      for (let y = 0; y < h; y++) R(287, 136 + y, 27, 1, dusk(["#dfe5ea", "#b4bcc4", "#8a929a"][(y + 15 - h) % 3])); if (h) R(287, 135 + h, 27, 1, dusk("#5a636c")); } }
   { const o = P.wheel.open, w = Math.round(10 * (1 - o));                          // 摩天輪入口的紅白閘門
-    for (let i = 0; i < w; i++){ R(142 + i, 145, 1, 2, i % 4 < 2 ? "#d9483b" : "#fff7ea"); R(142 + i, 150, 1, 1, "#d9483b"); } if (o > .5) R(142, 144, 1, 4, "#d9483b"); }
+    for (let i = 0; i < w; i++){ R(142 + i, 145, 1, 2, dusk(i % 4 < 2 ? "#d9483b" : "#fff7ea")); R(142 + i, 150, 1, 1, dusk("#d9483b")); } if (o > .5) R(142, 144, 1, 4, dusk("#d9483b")); }
   ["truck0", "truck1", "truck2"].forEach(k => {                                   // 餐車：拉起鐵捲窗，老闆和小人一起在窗口
     const p = P[k], x = p.truck, y = 183 + LOW, h = Math.round(6 * (1 - p.open)), who = sprites.find(s => s.place === k && s.phase === "inside");
     if (who && p.open > .3) ctx.drawImage(chibiSprite(who, STATUS[who.status].color), 2, 0, 13, 12, x + 14, y + 8, 6, 6);
@@ -1499,7 +1502,8 @@ function drawHangarRoof(){
   const w = Math.max(5, Math.round(22 * (1 - roofOpen * .78)));
   ctx.drawImage(night ? nightArt.land : bare, 278, 105 + (night ? SKY : 0), 45, 13, 278, 105, 45, 13);
   R(278, 113, 45, 5, "#2d2d3a"); R(281, 115, 39, 1, "#ffe9b8"); R(278, 117, 45, 1, "#4a2a1a");
-  ctx.drawImage(bg, 278, 105, 22, 13, 278, 105, w, 13); ctx.drawImage(bg, 300, 105, 23, 13, 323 - w, 105, w, 13);
+  const roof = night ? nightArt.bg : bg;                            // 晚上要用夜色的屋頂，不然會露出白天的顏色
+  ctx.drawImage(roof, 278, 105, 22, 13, 278, 105, w, 13); ctx.drawImage(roof, 300, 105, 23, 13, 323 - w, 105, w, 13);
 }
 /* 遠方大閃一下的星星：p 從 0 到 1，S 是大小 */
 function bigStar(R, x, y, p, S){
@@ -2084,8 +2088,8 @@ function frame(t){
   const acts = [...sprites, ...passers.map(p => ({ passer: p, y: ROAD_Y }))].sort((a, b) => a.y - b.y), act = s => s.passer ? drawScooterRider(Math.round(s.passer.x), ROAD_Y, s.passer.dir, s.passer.model, s.passer.img, s.passer.pants, s.passer.shoe, t) : drawSprite(s, t);
   paperPlanes.forEach(p => drawPaperPlane(p, dt)); drawSchoolFlag(t); flush(.4);
   drawBiplane(t, dt); flush(.2);
-  drawRoof(t); drawHangarRoof(); drawLaunch(t); flush(.38);
-  drawDoors(); flush(.12);
+  drawHangarRoof(); flush(0); drawRoof(t); drawLaunch(t); flush(.38);
+  drawDoors(); flush(0);
   acts.filter(s => s.y < 182 + LOW).forEach(act); flush(.42);                             // 步道和上排的小人
   drawCabin(t); ctx.drawImage(truckSigns, 270, 160 + LOW); flush(0);                      // 小屋、餐車招牌在步道前面
   acts.filter(s => s.y >= 182 + LOW).forEach(act); flush(.34);
